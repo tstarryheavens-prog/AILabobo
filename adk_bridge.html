@@ -390,6 +390,12 @@
       border: 1px solid #3b4d75 !important;
     }
 
+  
+    /* Right pane: Prompt on top, Execution below + better typography */
+    #mainContainer { display: flex !important; flex-direction: column !important; gap: 12px; font-size: 13px !important; }
+    #mainContainer > *:has(#promptInput) { order: -1 !important; }
+    #promptInput { min-height: 130px !important; font-size: 13px !important; line-height: 1.55 !important; padding: 10px 12px !important; }
+
   </style>
 </head>
 <body>
@@ -935,12 +941,21 @@
           const pr = await fetch("/api/antigravity_prompts?session_id=" + encodeURIComponent(sid));
           const pd = await pr.json();
           currentPrompts = pd.prompts || [];
-          body.innerHTML = currentPrompts.map(p => `
-            <div style="background:#0b0f19;border:1px solid #26304a;border-radius:8px;padding:8px 10px;">
-              <div style="font-size:10px;color:#8b949e;margin-bottom:4px;">#${p.seq} ・ ${escHtml(String(p.ts || "").replace("T"," ").slice(0,19))}</div>
-              <div style="font-size:12px;color:#e6edf3;white-space:pre-wrap;word-break:break-word;">${escHtml(p.prompt_text)}</div>
-            </div>
-          `).join("");
+          body.innerHTML = currentPrompts.map(p => {
+            const isUser = (p.role || "user") === "user";
+            const bg = isUser ? "#162447" : "#111827";
+            const border = isUser ? "#3b82f6" : "#2d3a59";
+            const badge = isUser ? "👤 あなた" : "🤖 Antigravity";
+            const badgeColor = isUser ? "#60a5fa" : "#34d399";
+            return `
+            <div style="background:${bg};border:1px solid ${border};border-radius:10px;padding:10px 14px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:6px;">
+                <span style="color:${badgeColor};font-weight:700;">${badge}</span>
+                <span>#${p.seq} ・ ${escHtml(String(p.ts || "").replace("T"," ").slice(0,19))}</span>
+              </div>
+              <div style="font-size:13px;line-height:1.6;color:#f1f5f9;white-space:pre-wrap;word-break:break-word;">${escHtml(p.prompt_text)}</div>
+            </div>`;
+          }).join("");
         };
       });
     } catch (e) {
