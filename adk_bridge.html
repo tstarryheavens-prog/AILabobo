@@ -8,19 +8,19 @@
   <title>Gemini Hydrogen + 2-Tier Local LLM 統合開発環境 | AILabobo HUD</title>
   <style>
     :root {
-      --bg-page: #f7f5f0;
-      --bg-panel: #ffffff;
-      --bg-subtle: #efece6;
-      --text-main: #232220;
-      --text-muted: #66635d;
-      --border: #dcd7cd;
-      --accent: #2c5e4f;
-      --accent-hover: #21473c;
-      --danger: #b83a2d;
-      --danger-hover: #962c21;
-      --code-bg: #1e1f22;
-      --code-fg: #e6e4df;
-      --radius: 8px;
+      --bg-page: #0b0f19;
+      --bg-panel: #131826;
+      --bg-subtle: #1b2234;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+      --border: #26304a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --code-bg: #090d16;
+      --code-fg: #e6edf3;
+      --radius: 10px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -328,6 +328,30 @@
   </style>
 </head>
 <body>
+<div id="agyLayout" style="display:flex;min-height:100vh;width:100%;">
+  <aside id="agySidebar" style="width:300px;min-width:260px;background:#0f1422;border-right:1px solid #26304a;display:flex;flex-direction:column;height:100vh;position:sticky;top:0;">
+    <div style="padding:14px 14px 10px;border-bottom:1px solid #26304a;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:800;font-size:13px;color:#e6edf3;">🚀 Antigravity Clone</span>
+        <a href="/" style="font-size:11px;color:#60a5fa;text-decoration:none;border:1px solid #26304a;padding:2px 8px;border-radius:6px;">← オフィス</a>
+      </div>
+      <div id="agySideCounts" style="font-size:11px;color:#8b949e;">履歴読み込み中...</div>
+      <input id="agySideSearch" type="text" placeholder="過去のプロンプト/IDを検索..." style="width:100%;background:#090d16;border:1px solid #26304a;color:#e6edf3;border-radius:6px;padding:6px 10px;font-size:12px;">
+    </div>
+    <div id="agySideList" style="flex:1;overflow-y:auto;padding:8px;"></div>
+  </aside>
+  <div id="agyMainPane" style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div id="agyThreadViewer" style="display:none;margin:12px 16px 0;background:#131826;border:1px solid #26304a;border-radius:10px;padding:12px 14px;max-height:360px;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span id="agyThreadTitle" style="font-size:12px;font-weight:700;color:#60a5fa;"></span>
+        <div style="display:flex;gap:6px;">
+          <button id="agyContinueBtn" type="button" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">⬇ この文脈を入力欄へ引き継ぐ</button>
+          <button id="agyCloseThreadBtn" type="button" style="background:#1b2234;color:#8b949e;border:1px solid #26304a;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="agyThreadBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
 
 <header>
   <div class="header-left">
@@ -805,5 +829,81 @@
     }
   }
 </script>
+
+<script>
+(function() {
+  let currentPrompts = [];
+  function escHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  async function loadAgySessions(q = "") {
+    try {
+      const res = await fetch("/api/antigravity_sessions?limit=300&q=" + encodeURIComponent(q));
+      const d = await res.json();
+      const cnt = document.getElementById("agySideCounts");
+      if (cnt) cnt.textContent = `全 ${d.total_sessions || 0} セッション / ${d.total_prompts || 0} プロンプト`;
+      const list = document.getElementById("agySideList");
+      if (!list) return;
+      list.innerHTML = (d.sessions || []).map(sess => {
+        const dt = String(sess.updated_at || "").replace("T", " ").slice(5, 16);
+        return `<div class="agy-item" data-sid="${escHtml(sess.session_id)}" style="padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#8b949e;margin-bottom:2px;">
+            <span>${escHtml(dt)}</span>
+            <span style="color:#fbbf24;font-weight:700;">${sess.prompt_count}件</span>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:#e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(sess.first_prompt)}</div>
+        </div>`;
+      }).join("") || '<div style="color:#8b949e;font-size:12px;padding:10px;">該当なし</div>';
+
+      list.querySelectorAll(".agy-item").forEach(el => {
+        el.onclick = async () => {
+          list.querySelectorAll(".agy-item").forEach(x => { x.style.background = ""; x.style.borderColor = "transparent"; });
+          el.style.background = "#1b2234";
+          el.style.borderColor = "#3b82f6";
+          const sid = el.dataset.sid;
+          const viewer = document.getElementById("agyThreadViewer");
+          const body = document.getElementById("agyThreadBody");
+          const title = document.getElementById("agyThreadTitle");
+          viewer.style.display = "block";
+          title.textContent = "Session: " + sid;
+          body.innerHTML = '<div style="color:#8b949e;font-size:12px;">読み込み中...</div>';
+          const pr = await fetch("/api/antigravity_prompts?session_id=" + encodeURIComponent(sid));
+          const pd = await pr.json();
+          currentPrompts = pd.prompts || [];
+          body.innerHTML = currentPrompts.map(p => `
+            <div style="background:#0b0f19;border:1px solid #26304a;border-radius:8px;padding:8px 10px;">
+              <div style="font-size:10px;color:#8b949e;margin-bottom:4px;">#${p.seq} ・ ${escHtml(String(p.ts || "").replace("T"," ").slice(0,19))}</div>
+              <div style="font-size:12px;color:#e6edf3;white-space:pre-wrap;word-break:break-word;">${escHtml(p.prompt_text)}</div>
+            </div>
+          `).join("");
+        };
+      });
+    } catch (e) {
+      const cnt = document.getElementById("agySideCounts");
+      if (cnt) cnt.textContent = "履歴取得エラー";
+    }
+  }
+  const searchEl = document.getElementById("agySideSearch");
+  if (searchEl) searchEl.oninput = (e) => loadAgySessions(e.target.value);
+  const closeBtn = document.getElementById("agyCloseThreadBtn");
+  if (closeBtn) closeBtn.onclick = () => { document.getElementById("agyThreadViewer").style.display = "none"; };
+  const contBtn = document.getElementById("agyContinueBtn");
+  if (contBtn) contBtn.onclick = () => {
+    const inp = document.getElementById("promptInput");
+    if (!inp || !currentPrompts.length) return;
+    const latest = currentPrompts[0]?.prompt_text || "";
+    const first = currentPrompts[currentPrompts.length - 1]?.prompt_text || "";
+    inp.value = `【前回セッション引き継ぎ】
+最初の指示: ${first.slice(0,200)}
+直近の指示: ${latest.slice(0,300)}
+
+続きの指示: `;
+    inp.focus();
+  };
+  loadAgySessions();
+})();
+</script>
+  </div>
+</div>
 </body>
 </html>
