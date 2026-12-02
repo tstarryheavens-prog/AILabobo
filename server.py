@@ -764,6 +764,61 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             except Exception:
                 lim = 50
             self.send_json_response(self.get_llm_history(eng, limit=lim))
+        elif url.path == "/api/llm_node_logs":
+            qs = urllib.parse.parse_qs(url.query)
+            engine_q = (qs.get("engine", [""])[0] or "").strip().lower()
+            limit = min(int(qs.get("limit", ["100"])[0] or 100), 300)
+            hist_path = BASE_DIR / "dashboard" / "llm_usage_history.jsonl"
+            rows = []
+            if hist_path.exists():
+                for line in hist_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    eng = str(rec.get("engine", "")).lower()
+                    if engine_q and engine_q not in eng and eng not in engine_q:
+                        continue
+                    rows.append(rec)
+            total_wall = sum(float(r.get("wall_sec") or 0) for r in rows)
+            total_tokens = sum(int(r.get("total_tokens") or r.get("completion_tokens") or r.get("est_tokens") or 0) for r in rows)
+            real_uptime_pct = 0.0
+            span_hours = 0.0
+            if rows:
+                try:
+                    t0 = datetime.fromisoformat(rows[0].get("ts", ""))
+                    t_now = datetime.now(t0.tzinfo) if t0.tzinfo else datetime.now()
+                    span_sec = max((t_now - t0).total_seconds(), 1.0)
+                    span_hours = round(span_sec / 3600.0, 2)
+                    real_uptime_pct = round(min(100.0, (total_wall / span_sec) * 100.0), 2)
+                except Exception:
+                    pass
+            recent = list(reversed(rows[-limit:]))
+            logs = []
+            for r in recent:
+                tok = int(r.get("total_tokens") or r.get("completion_tokens") or r.get("est_tokens") or 0)
+                logs.append({
+                    "ts": r.get("ts", ""),
+                    "caller": r.get("caller") or r.get("source") or "-",
+                    "tokens": tok,
+                    "tps": round(float(r.get("tps") or 0), 1),
+                    "wall_sec": round(float(r.get("wall_sec") or 0), 2),
+                    "ok": bool(r.get("ok", True)),
+                    "model": r.get("model", ""),
+                    "error": r.get("error", ""),
+                })
+            self.send_json_response({
+                "engine": engine_q,
+                "total_calls": len(rows),
+                "total_wall_sec": round(total_wall, 1),
+                "total_tokens": total_tokens,
+                "span_hours": span_hours,
+                "real_uptime_pct": real_uptime_pct,
+                "logs": logs,
+            })
         elif url.path == "/api/office_live":
             self.send_json_response(self.get_office_live())
         elif url.path == "/api/public_boundary":
