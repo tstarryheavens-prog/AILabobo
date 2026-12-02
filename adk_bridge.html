@@ -621,6 +621,28 @@
       line-height: 1.38 !important;
     }
 
+  
+    /* Split top pane: Left=Prompt/Controls (50%), Right=Execution Output (50%) */
+    #mainContainer {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 12px !important;
+      align-items: stretch !important;
+      padding: 8px 14px !important;
+    }
+    #controlPanel { min-width: 0; }
+    #outputPanel {
+      display: flex !important;
+      flex-direction: column !important;
+      margin: 0 !important;
+      min-width: 0;
+      max-height: 360px !important;
+      overflow-y: auto !important;
+    }
+    #outputPanel.tab-hidden { display: flex !important; }
+    #agyBottomTabs { display: none !important; }
+    #agyThreadViewer.tab-hidden { display: flex !important; }
+
   </style>
 </head>
 <body>
@@ -711,7 +733,12 @@
         <div class="row-2">
           <div>
             <label for="primaryLocalModel"><span class="tier-badge">Tier 0</span>主力ローカルLLM (Strata)</label>
-            <input type="text" id="primaryLocalModel" value="openai/qwen3.8-flash-next" />
+            <select id="primaryLocalModel">
+              <option value="openai/qwen3.8-flash-next" selected>openai/qwen3.8-flash-next (Strata)</option>
+              <option value="openai/qwen3.8-27b">openai/qwen3.8-27b (YASAKANI)</option>
+              <option value="openai/phi-4">openai/phi-4 (BC-250)</option>
+              <option value="openai/mistral-nemo-12b">openai/mistral-nemo-12b (BC-250)</option>
+            </select>
           </div>
           <div>
             <label for="primaryLocalBase">Tier 0 API URL</label>
@@ -1237,7 +1264,7 @@
       <button type="button" class="agy-tab-btn" data-tab="exec">⚡ ADK実行結果</button>
     `;
     mainPane.insertBefore(tabBar, threadV);
-    mainPane.appendChild(outP);
+    document.getElementById('mainContainer').appendChild(outP); outP.classList.remove('tab-hidden');
     outP.classList.add("tab-hidden");
     tabBar.querySelectorAll(".agy-tab-btn").forEach(btn => {
       btn.onclick = () => {
