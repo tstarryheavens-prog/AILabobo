@@ -1,3 +1,4 @@
+import sys
 import subprocess
 import tempfile
 import os
@@ -224,7 +225,7 @@ def _execute_pytest(raw_code: str, raw_test: str) -> tuple[bool, str]:
             f.write(test_body)
 
         result = subprocess.run(
-            ["pytest", test_path, "--tb=short", "-q"],
+            [sys.executable, "-m", "pytest", test_path, "--tb=short", "-q"],
             capture_output=True, text=True, timeout=15
         )
 
