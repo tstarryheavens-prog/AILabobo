@@ -292,9 +292,11 @@ class FinalRegressionGateAgent(BaseAgent):
 
 def skip_if_passed(callback_context: CallbackContext) -> Optional[types.Content]:
     if "ALL_TESTS_PASSED" in callback_context.state.get("test_result", ""):
+        _cur = callback_context.state.get("current_code", "")
+        _py = _cur.get("python_code", "") if isinstance(_cur, dict) else str(_cur)
         return types.Content(
             role="model",
-            parts=[types.Part.from_text(text=json.dumps({"python_code": callback_context.state.get("generated_code", "") or callback_context.state.get("code_draft", "")}))]
+            parts=[types.Part.from_text(text=json.dumps({"python_code": _py}))]
         )
     return None
 
