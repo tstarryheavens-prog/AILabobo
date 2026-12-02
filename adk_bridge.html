@@ -1040,7 +1040,7 @@
     const text = currentTab === "diff"
       ? rawDiffCache
       : document.getElementById("view-" + currentTab).textContent;
-    navigator.clipboard.writeText(text);
+    window.safeCopyText(text);
     const copyBtn = document.getElementById("copyBtn");
     const orig = copyBtn.textContent;
     copyBtn.textContent = "完了";
@@ -1481,6 +1481,25 @@ async function restartServer() {
   } catch (e) {}
   setTimeout(() => location.reload(), 2000);
 }
+</script>
+
+
+<script>
+window.safeCopyText = async function(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await window.safeCopyText(text); return true; } catch (e) {}
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+};
 </script>
 
 </body>
