@@ -722,7 +722,12 @@
         <div class="row-2">
           <div>
             <label for="secondaryLocalModel"><span class="tier-badge">Tier 1</span>予備ローカルノード (BC-250)</label>
-            <input type="text" id="secondaryLocalModel" value="openai/phi-4" />
+            <select id="secondaryLocalModel">
+              <option value="openai/phi-4" selected>openai/phi-4 (BC-250)</option>
+              <option value="openai/mistral-nemo-12b">openai/mistral-nemo-12b (BC-250)</option>
+              <option value="openai/qwen3.8-flash-next">openai/qwen3.8-flash-next (Strata)</option>
+              <option value="openai/qwen3.8-27b">openai/qwen3.8-27b (YASAKANI)</option>
+            </select>
           </div>
           <div>
             <label for="secondaryLocalBase">Tier 1 API URL</label>
@@ -771,7 +776,10 @@
           <label><span class="tier-badge">GitHub</span>リポジトリ連携・自動PR作成（任意）</label>
           <div class="row-2" style="margin-bottom: 6px;">
             <div>
-              <input type="text" id="repoDir" value="/home/miner/apps/AILabobo" placeholder="ローカルリポジトリパス (~/work/repo)" />
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="text" id="repoDir" value="/home/miner/apps/AILabobo" placeholder="ローカルリポジトリパス (~/work/repo)" style="flex:1;min-width:0;" />
+                <button type="button" onclick="openFilePicker('repoDir', true)" style="white-space:nowrap;padding:4px 8px;font-size:11px;">📂 参照</button>
+              </div>
             </div>
             <div>
               <input type="text" id="repoUrl" value="https://github.com/tstarryheavens-prog/AILabobo" placeholder="未クローン時のGitHub URL" />
@@ -1266,7 +1274,7 @@
 </div>
 
 <script>
-async function openFilePicker(inputId) {
+async function openFilePicker(inputId, selectDir = false) {
   let modal = document.getElementById("agyFilePickerModal");
   if (!modal) {
     modal = document.createElement("div");
@@ -1290,7 +1298,10 @@ async function openFilePicker(inputId) {
       </div>
       <div id="fpPathBar" style="padding:8px 14px;font-size:11.5px;color:#60a5fa;border-bottom:1px solid #26304a;display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${dirPath}</span>
-        <button type="button" id="fpUpBtn" style="background:#1e293b;color:#e6edf3;border:1px solid #3b4d75;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">⬆ 上へ</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          ${selectDir ? `<button type="button" id="fpSelectDirBtn" style="background:#2563eb;color:#fff;border:none;border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">✓ このフォルダを選択</button>` : ''}
+          <button type="button" id="fpUpBtn" style="background:#1e293b;color:#e6edf3;border:1px solid #3b4d75;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">⬆ 上へ</button>
+        </div>
       </div>
       <div id="fpList" style="flex:1;overflow-y:auto;padding:6px 10px;font-size:12.5px;">読み込み中...</div>
     </div>`;
@@ -1298,6 +1309,8 @@ async function openFilePicker(inputId) {
     const res = await fetch("/api/browse_files?dir=" + encodeURIComponent(dirPath));
     const d = await res.json();
     document.getElementById("fpUpBtn").onclick = () => loadDir(d.parent || "/home/miner/apps");
+    const selDirBtn = document.getElementById("fpSelectDirBtn");
+    if (selDirBtn) selDirBtn.onclick = () => { if (inp) inp.value = d.dir; modal.style.display = "none"; };
     const listEl = document.getElementById("fpList");
     listEl.innerHTML = (d.items || []).map(it => {
       const icon = it.is_dir ? "📁" : (it.name.endsWith(".py") ? "🐍" : "📄");
