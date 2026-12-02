@@ -605,6 +605,22 @@
       flex: 0 1 auto !important;
     }
 
+  
+    /* Global high-legibility font & dense bottom pane */
+    body, input, select, textarea, button {
+      font-family: 'M PLUS 3', 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    #agyThreadBody { gap: 5px !important; }
+    #agyThreadBody > div { padding: 7px 10px !important; border-radius: 7px !important; }
+    #agyThreadBody > div > div:first-child { font-size: 10.5px !important; margin-bottom: 3px !important; }
+    #agyThreadBody > div > div:last-child { font-size: 12px !important; line-height: 1.42 !important; letter-spacing: -0.01em; }
+    #outputPanel pre, #outputPanel code, #outputPanel .log-box {
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important;
+      font-size: 11.5px !important;
+      line-height: 1.38 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1126,12 +1142,10 @@
       if (!list) return;
       list.innerHTML = (d.sessions || []).map(sess => {
         const dt = String(sess.updated_at || "").replace("T", " ").slice(5, 16);
-        return `<div class="agy-item" data-sid="${escHtml(sess.session_id)}" style="padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;">
-          <div style="display:flex;justify-content:space-between;font-size:10px;color:#8b949e;margin-bottom:2px;">
-            <span>${escHtml(dt)}</span>
-            <span style="color:#fbbf24;font-weight:700;">${sess.prompt_count}件</span>
+        return `<div class="agy-item" data-sid="${escHtml(sess.session_id)}" style="padding:6px 8px;border-radius:6px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;">
+          <div style="font-size:11.5px;line-height:1.38;color:#e6edf3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+            <span style="font-size:10.5px;color:#60a5fa;font-weight:700;margin-right:5px;">${escHtml(dt)}</span>${escHtml(sess.first_prompt)}
           </div>
-          <div style="font-size:12px;font-weight:600;color:#e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(sess.first_prompt)}</div>
         </div>`;
       }).join("") || '<div style="color:#8b949e;font-size:12px;padding:10px;">該当なし</div>';
 
