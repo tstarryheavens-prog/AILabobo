@@ -2,6 +2,7 @@ import asyncio
 import argparse
 import difflib
 import os
+os.environ.setdefault("GEMINI_API_KEY", "local-adk-dummy-key")
 import re
 import shutil
 import subprocess
