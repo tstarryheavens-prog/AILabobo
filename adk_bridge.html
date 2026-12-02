@@ -561,6 +561,29 @@
       max-width: fit-content !important;
     }
 
+  
+    /* Compact action row: Run button + Auto-approve checkbox side-by-side */
+    .agy-action-row {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 12px !important;
+      flex-wrap: wrap !important;
+      margin: 2px 0 !important;
+    }
+    .agy-action-row label {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      margin: 0 !important;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #promptInput {
+      min-height: 150px !important;
+      max-height: 260px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1183,6 +1206,19 @@
         }
       };
     });
+  }
+
+
+  // Place Run button and Auto-approve checkbox side-by-side
+  const runBtn = document.getElementById("runBtn") || document.querySelector("#controlPanel button[type='submit'], #controlPanel button.primary, #controlPanel button");
+  const autoCb = document.getElementById("autoApproveCheck") || document.querySelector("#controlPanel input[type='checkbox']");
+  if (runBtn && autoCb && cBody) {
+    const autoWrap = autoCb.closest("label") || autoCb.parentElement;
+    const row = document.createElement("div");
+    row.className = "agy-action-row";
+    runBtn.parentElement.insertBefore(row, runBtn);
+    row.appendChild(runBtn);
+    if (autoWrap) row.appendChild(autoWrap);
   }
 
   loadAgySessions();
