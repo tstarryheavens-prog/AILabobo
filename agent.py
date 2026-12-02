@@ -1,3 +1,4 @@
+import json
 import sys
 import subprocess
 import tempfile
@@ -293,7 +294,7 @@ def skip_if_passed(callback_context: CallbackContext) -> Optional[types.Content]
     if "ALL_TESTS_PASSED" in callback_context.state.get("test_result", ""):
         return types.Content(
             role="model",
-            parts=[types.Part.from_text(text="Skipped Hydrogen fallback: already passed local tests.")]
+            parts=[types.Part.from_text(text=json.dumps({"python_code": callback_context.state.get("generated_code", "") or callback_context.state.get("code_draft", "")}))]
         )
     return None
 
