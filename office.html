@@ -1845,7 +1845,7 @@
       document.getElementById("closeLlmNodeModal").onclick = () => { modal.style.display = "none"; };
 
       try {
-        const res = await fetch("/api/llm_node_logs?engine=" + encodeURIComponent(eng) + "&limit=100");
+        const res = await fetch("/api/llm_node_logs?engine=" + encodeURIComponent(eng) + "&limit=100limit=2000&days=3");
         const d = await res.json();
         const body = document.getElementById("llmNodeModalBody");
         if (!body) return;

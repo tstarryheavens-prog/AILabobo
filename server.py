@@ -765,63 +765,104 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
                 lim = 50
             self.send_json_response(self.get_llm_history(eng, limit=lim))
         elif url.path == "/api/llm_node_logs":
+            import sqlite3
             qs = urllib.parse.parse_qs(url.query)
             engine_q = (qs.get("engine", [""])[0] or "").strip().lower()
-            limit = min(int(qs.get("limit", ["100"])[0] or 100), 300)
+            limit = min(int(qs.get("limit", ["500"])[0] or 500), 5000)
+            days = min(int(qs.get("days", ["3"])[0] or 3), 30)
+            db_path = BASE_DIR / "dashboard" / "llm_usage.db"
             hist_path = BASE_DIR / "dashboard" / "llm_usage_history.jsonl"
-            rows = []
+            conn = sqlite3.connect(db_path, timeout=5.0)
+            conn.row_factory = sqlite3.Row
+            # 差分同期: 直近100行のみ軽量チェックしてDBへ反映
             if hist_path.exists():
-                for line in hist_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except Exception:
-                        continue
-                    eng = str(rec.get("engine", "")).lower()
-                    if engine_q and engine_q not in eng and eng not in engine_q:
-                        continue
-                    rows.append(rec)
-            total_wall = sum(float(r.get("wall_sec") or 0) for r in rows)
-            total_tokens = sum(int(r.get("total_tokens") or r.get("completion_tokens") or r.get("est_tokens") or 0) for r in rows)
-            ok_count = sum(1 for r in rows if bool(r.get("ok", True)))
-            fail_count = len(rows) - ok_count
-            success_rate_pct = round((ok_count / len(rows)) * 100.0, 1) if rows else 0.0
-            tps_vals = [float(r.get("tps") or 0) for r in rows if float(r.get("tps") or 0) > 0]
-            avg_tps = round(sum(tps_vals) / len(tps_vals), 1) if tps_vals else 0.0
+                try:
+                    lines = hist_path.read_text(encoding="utf-8", errors="ignore").splitlines()[-100:]
+                    for line in lines:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        try:
+                            r = json.loads(line)
+                        except Exception:
+                            continue
+                        tok = int(r.get("total_tokens") or r.get("completion_tokens") or r.get("est_tokens") or 0)
+                        conn.execute(
+                            """INSERT OR IGNORE INTO llm_usage_logs
+                            (ts, engine, ok, wall_sec, output_chars, prompt_tokens, completion_tokens, total_tokens, tps, model, caller, source, error)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                            (
+                                str(r.get("ts") or ""),
+                                str(r.get("engine") or "").lower(),
+                                1 if bool(r.get("ok", True)) else 0,
+                                float(r.get("wall_sec") or 0.0),
+                                int(r.get("output_chars") or 0),
+                                int(r.get("prompt_tokens") or 0),
+                                int(r.get("completion_tokens") or r.get("est_tokens") or 0),
+                                tok,
+                                float(r.get("tps") or 0.0),
+                                str(r.get("model") or ""),
+                                str(r.get("caller") or r.get("source") or "-"),
+                                str(r.get("source") or ""),
+                                str(r.get("error") or ""),
+                            ),
+                        )
+                    conn.commit()
+                except Exception:
+                    pass
+            cutoff = (datetime.datetime.now() - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
+            like_pat = f"%{engine_q}%" if engine_q else "%"
+            agg = conn.execute(
+                """SELECT COUNT(*) AS cnt, COALESCE(SUM(ok),0) AS ok_cnt,
+                   COALESCE(SUM(wall_sec),0) AS wall_sum, COALESCE(SUM(total_tokens),0) AS tok_sum,
+                   COALESCE(AVG(CASE WHEN tps > 0 THEN tps END), 0) AS avg_tps,
+                   MIN(ts) AS min_ts
+                   FROM llm_usage_logs WHERE engine LIKE ? AND ts >= ?""",
+                (like_pat, cutoff),
+            ).fetchone()
+            total_calls = int(agg["cnt"] or 0)
+            ok_count = int(agg["ok_cnt"] or 0)
+            fail_count = total_calls - ok_count
+            success_rate_pct = round((ok_count / total_calls) * 100.0, 1) if total_calls else 0.0
+            total_wall = float(agg["wall_sum"] or 0.0)
+            total_tokens = int(agg["tok_sum"] or 0)
+            avg_tps = round(float(agg["avg_tps"] or 0.0), 1)
             real_uptime_pct = 0.0
             span_hours = 0.0
-            if rows:
+            if agg["min_ts"]:
                 try:
-                    t0 = datetime.datetime.fromisoformat(rows[0].get("ts", ""))
+                    t0 = datetime.datetime.fromisoformat(agg["min_ts"])
                     t_now = datetime.datetime.now(t0.tzinfo) if t0.tzinfo else datetime.datetime.now()
                     span_sec = max((t_now - t0).total_seconds(), 1.0)
                     span_hours = round(span_sec / 3600.0, 2)
                     real_uptime_pct = round(min(100.0, (total_wall / span_sec) * 100.0), 2)
                 except Exception:
                     pass
-            recent = list(reversed(rows[-limit:]))
-            logs = []
-            for r in recent:
-                tok = int(r.get("total_tokens") or r.get("completion_tokens") or r.get("est_tokens") or 0)
-                logs.append({
-                    "ts": r.get("ts", ""),
-                    "caller": r.get("caller") or r.get("source") or "-",
-                    "source": r.get("source") or "",
-                    "prompt_tokens": int(r.get("prompt_tokens") or 0),
-                    "completion_tokens": int(r.get("completion_tokens") or r.get("est_tokens") or 0),
-                    "tokens": tok,
-                    "output_chars": int(r.get("output_chars") or 0),
-                    "tps": round(float(r.get("tps") or 0), 1),
-                    "wall_sec": round(float(r.get("wall_sec") or 0), 2),
-                    "ok": bool(r.get("ok", True)),
-                    "model": r.get("model", ""),
-                    "error": str(r.get("error") or ""),
-                })
+            cur_rows = conn.execute(
+                """SELECT ts, caller, source, prompt_tokens, completion_tokens, total_tokens, output_chars, tps, wall_sec, ok, model, error
+                   FROM llm_usage_logs WHERE engine LIKE ? AND ts >= ?
+                   ORDER BY ts DESC LIMIT ?""",
+                (like_pat, cutoff, limit),
+            ).fetchall()
+            logs = [{
+                "ts": r["ts"],
+                "caller": r["caller"],
+                "source": r["source"],
+                "prompt_tokens": r["prompt_tokens"],
+                "completion_tokens": r["completion_tokens"],
+                "tokens": r["total_tokens"],
+                "output_chars": r["output_chars"],
+                "tps": round(float(r["tps"] or 0), 1),
+                "wall_sec": round(float(r["wall_sec"] or 0), 2),
+                "ok": bool(r["ok"]),
+                "model": r["model"],
+                "error": r["error"],
+            } for r in cur_rows]
+            conn.close()
             self.send_json_response({
                 "engine": engine_q,
-                "total_calls": len(rows),
+                "days": days,
+                "total_calls": total_calls,
                 "ok_count": ok_count,
                 "fail_count": fail_count,
                 "success_rate_pct": success_rate_pct,
