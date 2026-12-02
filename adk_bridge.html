@@ -445,6 +445,71 @@
       flex: 1 0 auto !important;
     }
 
+  
+    /* Clean 1-Screen (100vh) Workspace Design */
+    #agyMainPane {
+      overflow: hidden !important;
+      height: 100vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background: #0b0f19 !important;
+    }
+    #agyMainPane > header {
+      padding: 8px 16px !important;
+      min-height: 44px !important;
+      border-bottom: 1px solid #26304a !important;
+    }
+    #mainContainer {
+      padding: 10px 16px 6px !important;
+      flex: 0 0 auto !important;
+      max-height: 42vh !important;
+      overflow-y: auto !important;
+      border-bottom: 1px solid #26304a !important;
+    }
+    #controlPanel { margin-bottom: 0 !important; }
+    #controlPanel .panel-body { padding: 10px 12px !important; gap: 8px !important; }
+    #promptInput { min-height: 82px !important; max-height: 120px !important; }
+    #agyBottomTabs {
+      display: flex;
+      gap: 8px;
+      padding: 6px 16px 0;
+      background: #0f1422;
+      border-bottom: 1px solid #26304a;
+      flex-shrink: 0;
+    }
+    .agy-tab-btn {
+      background: transparent;
+      color: #8b949e;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .agy-tab-btn.active {
+      color: #60a5fa;
+      border-bottom-color: #3b82f6;
+    }
+    #agyThreadViewer {
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      padding: 10px 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #outputPanel.tab-hidden, #agyThreadViewer.tab-hidden { display: none !important; }
+    #outputPanel {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      margin: 10px 16px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1037,6 +1102,36 @@
     let grp = pInp.parentElement;
     while (grp && grp.parentElement !== cBody) grp = grp.parentElement;
     if (grp && grp.parentElement === cBody) cBody.prepend(grp);
+  }
+
+
+  // 1-Screen Bottom Tabs (Chat History vs ADK Execution Output)
+  const mainPane = document.getElementById("agyMainPane");
+  const threadV = document.getElementById("agyThreadViewer");
+  const outP = document.getElementById("outputPanel");
+  if (mainPane && threadV && outP) {
+    const tabBar = document.createElement("div");
+    tabBar.id = "agyBottomTabs";
+    tabBar.innerHTML = `
+      <button type="button" class="agy-tab-btn active" data-tab="chat">💬 会話履歴</button>
+      <button type="button" class="agy-tab-btn" data-tab="exec">⚡ ADK実行結果</button>
+    `;
+    mainPane.insertBefore(tabBar, threadV);
+    mainPane.appendChild(outP);
+    outP.classList.add("tab-hidden");
+    tabBar.querySelectorAll(".agy-tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        tabBar.querySelectorAll(".agy-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (btn.dataset.tab === "chat") {
+          threadV.classList.remove("tab-hidden");
+          outP.classList.add("tab-hidden");
+        } else {
+          threadV.classList.add("tab-hidden");
+          outP.classList.remove("tab-hidden");
+        }
+      };
+    });
   }
 
   loadAgySessions();
