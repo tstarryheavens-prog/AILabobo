@@ -584,6 +584,27 @@
       max-height: 260px !important;
     }
 
+  
+    /* Inline label + control for engine toggle and Tier2 model select */
+    #controlPanel .form-group:not(:has(#promptInput)) {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+      margin-bottom: 4px !important;
+    }
+    #controlPanel .form-group:not(:has(#promptInput)) > label {
+      margin-bottom: 0 !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    #controlPanel .form-group:not(:has(#promptInput)) > select {
+      width: auto !important;
+      min-width: 200px !important;
+      flex: 0 1 auto !important;
+    }
+
   </style>
 </head>
 <body>
