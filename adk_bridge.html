@@ -980,6 +980,16 @@
 続きの指示: `;
     inp.focus();
   };
+
+  // Move promptInput group to top of #controlPanel .panel-body
+  const pInp = document.getElementById("promptInput");
+  const cBody = document.querySelector("#controlPanel .panel-body");
+  if (pInp && cBody) {
+    let grp = pInp.parentElement;
+    while (grp && grp.parentElement !== cBody) grp = grp.parentElement;
+    if (grp && grp.parentElement === cBody) cBody.prepend(grp);
+  }
+
   loadAgySessions();
 })();
 </script>
