@@ -1838,11 +1838,26 @@
             <div style="font-size:16px;font-weight:800;">🖥️ ${esc(node.name || eng)} 実行実績・実稼働率</div>
             <div style="font-size:11px;color:#9aa5ce;">${esc(node.model || "")} ・ ${esc(node.cost || "")}</div>
           </div>
-          <button id="closeLlmNodeModal" style="background:#232b48;color:#eef2ff;border:1px solid #39446e;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;">✕ 閉じる</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="prevLlmNodeBtn" style="background:#1b2442;color:#4deeea;border:1px solid #39446e;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;">◀ 前へ</button>
+            <button id="nextLlmNodeBtn" style="background:#1b2442;color:#4deeea;border:1px solid #39446e;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;">次へ ▶</button>
+            <button id="closeLlmNodeModal" style="background:#232b48;color:#eef2ff;border:1px solid #39446e;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;">✕ 閉じる</button>
+          </div>
         </div>
         <div id="llmNodeModalBody" style="padding:16px 18px;overflow-y:auto;font-size:12px;">読み込み中...</div>
       </div>`;
       document.getElementById("closeLlmNodeModal").onclick = () => { modal.style.display = "none"; };
+      const list = window._lastLlms || [];
+      const idx = list.findIndex(x => (x.name || x.id) === (node.name || node.id));
+      const prevBtn = document.getElementById("prevLlmNodeBtn");
+      const nextBtn = document.getElementById("nextLlmNodeBtn");
+      if (list.length > 1 && idx !== -1) {
+        prevBtn.onclick = () => openLlmNodeModal(list[(idx - 1 + list.length) % list.length]);
+        nextBtn.onclick = () => openLlmNodeModal(list[(idx + 1) % list.length]);
+      } else {
+        prevBtn.style.display = "none";
+        nextBtn.style.display = "none";
+      }
 
       try {
         const res = await fetch("/api/llm_node_logs?engine=" + encodeURIComponent(eng) + "&limit=2000&days=3");
@@ -1936,6 +1951,7 @@
     }
 
     function renderLlmStatus(llms) {
+      window._lastLlms = llms || [];
       const bar = document.getElementById("llmStatusBar");
       if (!bar) return;
       bar.innerHTML = "";
