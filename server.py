@@ -4348,7 +4348,7 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
 
         if mode == "gemini_cli":
             prompt_text = f"対象ファイル: {target_file}\n{prompt}" if target_file else prompt
-            cmd = [shutil.which("gemini") or "/home/miner/.local/bin/gemini", "-m", hydrogen_model, "-p", prompt_text]
+            cmd = [shutil.which("gemini") or "/home/miner/.local/bin/gemini"] + (["-m", hydrogen_model] if hydrogen_model and hydrogen_model != "auto" else []) + ["-p", prompt_text]
             if body.get("yolo", True):
                 cmd.append("-y")
         elif mode == "adk_pipeline":
