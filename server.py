@@ -24,6 +24,7 @@ import sqlite3
 import threading
 from pathlib import Path
 from http.server import HTTPServer, ThreadingHTTPServer, SimpleHTTPRequestHandler
+import AILabobo  # ロードマップ進捗リーダー（roadmap_data.json と共有）
 
 import sys as _sla_sys, pathlib as _sla_pathlib  # noqa: E402
 _sla_sys.path.insert(0, str(_sla_pathlib.Path(__file__).resolve().parent.parent / "scripts"))  # noqa: E402
@@ -968,6 +969,8 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             self.send_json_response(self._public_boundary_report())
         elif url.path == "/api/divisions_data":
             self.send_json_response(self.get_divisions_data())
+        elif url.path == "/api/roadmap_progress":
+            self.send_json_response(AILabobo.get_roadmap_progress())
         elif url.path == "/api/device_power_stats":
             self.send_json_response(self.get_device_power_stats())
         elif url.path == "/api/state":
@@ -4957,154 +4960,15 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
         }
 
     def get_divisions_data(self) -> dict:
-        """全8ラボのミッション、進捗、機能、最新記事一覧"""
-        divisions = [
-            {
-                "id": "smartailife",
-                "name": "くらしAIラボ",
-                "shortName": "くらしAI",
-                "color": "#4338ca",
-                "icon": "🐼",
-                "mission": "生成AIとローカルLLMを生活・実務の道具として使い倒すための実践的自動化アーキテクチャの確立",
-                "url": "https://ai-living-lab.pages.dev",
-                "features": ["自律エージェント運用", "ローカルLLM(Strata)連携", "ハードウェアハック", "AI文字起こし"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "Astro 5.x ＆ Cloudflare D1 統合", "done": True, "desc": "D1ハイブリッドデータベースとSSR移行完了"},
-                    {"phase": "Phase 2", "title": "Strata Z790 ＆ Hermes ACP 統合", "done": True, "desc": "自宅RTX 3060推論とHermes Agentタスク共有確立"},
-                    {"phase": "Phase 3", "title": "全8ラボスカウト＆EmDash自動入稿センター", "done": True, "desc": "自律発掘からコメント注入・D1即時公開まで完備"},
-                    {"phase": "Phase 4", "title": "自律型SEO分析＆自動リライトエンジン", "done": False, "desc": "検索トレンド動的検知と既存記事の自律更新"},
-                    {"phase": "Phase 5", "title": "YouTube Shorts＆X自動ポストの自律ループ", "done": False, "desc": "ブログ公開と同時にショート動画とSNSポスト全自動化"},
-                    {"phase": "Phase 6", "title": "行動解析に基づく自律リコメンド", "done": False, "desc": "読者の回遊動線に合わせた他のラボ相互案内"}
-                ]
-            },
-            {
-                "id": "aichi-high",
-                "name": "まなびラボ",
-                "shortName": "まなび",
-                "color": "#0284c7",
-                "icon": "🎓",
-                "mission": "愛知県公立・私立高校入試のデータ解析、倍率速報、内申点ボーダーと合格戦略の完全可視化",
-                "url": "https://ai-living-lab.pages.dev/divisions/aichi-high",
-                "features": ["公立・私立倍率速報", "内申点・当日点シミュレータ", "W出願組み合わせ判定", "自動入稿(承認不要)"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "W出願シミュレータ公開 & AdSense承認", "done": True, "desc": "複合選抜判定機実装とAdSense本番収益化達成"},
-                    {"phase": "Phase 2", "title": "私立無償化・学費シミュレータ追加", "done": True, "desc": "世帯年収別補助金・実質負担額計算ツール拡充"},
-                    {"phase": "Phase 3", "title": "承認不要 自律即時パブリッシング稼働", "done": True, "desc": "高校受験ニュースの自律スカウト・即時公開ライン確立"},
-                    {"phase": "Phase 4", "title": "2026年度最新進学希望倍率＆定員減速報分析", "done": False, "desc": "進路希望状況からの各校倍率変動自律解説"},
-                    {"phase": "Phase 5", "title": "全県模試ボーダーデータ連携・合否可能性マップ", "done": False, "desc": "内申点と当日点クロス集計による安全校判定"},
-                    {"phase": "Phase 6", "title": "私立推薦基準・特待生奨学金データベース", "done": False, "desc": "尾張・名古屋市内主要私立の推薦条件完全網羅"}
-                ]
-            },
-            {
-                "id": "toyotahome",
-                "name": "すまいラボ",
-                "shortName": "すまい",
-                "color": "#b45309",
-                "icon": "🏡",
-                "mission": "鉄骨ユニット工法の耐久性、スマートエアーズの実測光熱費、52Mフルローン返済のリアルな施主知見の体系化",
-                "url": "https://ai-living-lab.pages.dev/divisions/toyotahome",
-                "features": ["スマートエアーズ電気代実測", "ユニット工法耐震解析", "10年維持費シミュレータ", "オプション採用採否レビュー"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "52Mフルローン実録アーカイブ公開", "done": True, "desc": "18本の10年実録記事をD1/Pages化完了"},
-                    {"phase": "Phase 2", "title": "設備交換・メンテナンス時期台帳の整備", "done": True, "desc": "水回り・空調機器の更新費用プール指針策定"},
-                    {"phase": "Phase 3", "title": "スマートエアーズ年間電気代データベース化", "done": True, "desc": "全館空調の暖房・冷房別消費電力完全可視化"},
-                    {"phase": "Phase 4", "title": "10年目点検・外壁目地・防蟻見積もり検証", "done": False, "desc": "保証延長にかかる実費見積もりと相場比較公開"},
-                    {"phase": "Phase 5", "title": "鉄骨ユニット vs 他社（積水・ヘーベル）比較", "done": False, "desc": "工場生産ユニット工法の耐震性能・間取り制約比較"},
-                    {"phase": "Phase 6", "title": "オプション採用満足度ランキング公開", "done": False, "desc": "10年使って本当に元が取れた神設備の格付け"}
-                ]
-            },
-            {
-                "id": "wakwak-money",
-                "name": "お金のラボ",
-                "shortName": "お金",
-                "color": "#15803d",
-                "icon": "📈",
-                "mission": "住宅ローン返済と教育費ダブルピーク（夫47〜53歳）を克服し、100歳まで純資産プラスを維持するキャッシュフロー設計",
-                "url": "https://ai-living-lab.pages.dev/divisions/wakwak-money",
-                "features": ["100歳キャッシュフロー予測", "口座分離自動仕分けルール", "金利上昇耐性ストレステスト", "新NISA vs 繰上返済", "ふるさと納税・税額控除最適化"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "100歳キャッシュフロー数理モデル構築", "done": True, "desc": "夫42歳〜100歳教育費ピークと公的年金反映CF完成"},
-                    {"phase": "Phase 2", "title": "残高監視デーモン & リバランサー稼働", "done": True, "desc": "引き落とし前の口座残高不足アラート自動化"},
-                    {"phase": "Phase 3", "title": "三菱UFJ×SMBC口座分離ルール確立", "done": True, "desc": "生活決済とオルカン積立口座の完全分離ルール体系化"},
-                    {"phase": "Phase 4", "title": "夫47〜53歳教育費ダブルピーク耐久テスト", "done": False, "desc": "高校・大学重なり期の年間400万円支出乗り切り試算"},
-                    {"phase": "Phase 5", "title": "住宅ローン変動金利上昇ストレステスト", "done": False, "desc": "利上げに伴う返済増と繰上返済判断マップ公開"},
-                    {"phase": "Phase 6", "title": "Web版100歳CFシミュレータの一般公開", "done": False, "desc": "老後資金・教育費ピークを試算できるSPAツール公開"}
-                ]
-            },
-            {
-                "id": "nanbyo",
-                "name": "難病とからだラボ",
-                "shortName": "医療",
-                "color": "#be123c",
-                "icon": "🩺",
-                "mission": "好酸球性胃腸炎・重症喘息などの希少・指定難病当事者へ、医療費助成申請・生活QOL知見・最新医学論文を迅速に届ける",
-                "url": "https://ai-living-lab.pages.dev/divisions/nanbyo",
-                "features": ["医療費助成手続きナビ", "好酸球性胃腸炎生活知見", "抗体薬助成シミュレータ", "バイタル・服薬ログ管理"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "Note 15記事の自動インポート & Pages公開", "done": True, "desc": "好酸球性胃腸炎闘病記をPagesへ移譲完了"},
-                    {"phase": "Phase 2", "title": "特定医療費受給者証 申請チェックリスト", "done": True, "desc": "臨床調査個人票手順と自己負担上限管理票の解説公開"},
-                    {"phase": "Phase 3", "title": "重症難病当事者の就労・テレワークガイド", "done": False, "desc": "体調不良時の業務調整やオープン就労の実践知見"},
-                    {"phase": "Phase 4", "title": "最新抗体薬（デュピクセント等）助成併用試算", "done": False, "desc": "高額療養費と難病助成を組み合わせた実質負担額算出"},
-                    {"phase": "Phase 5", "title": "群発頭痛・激痛期対処と在宅酸素手配マニュアル", "done": False, "desc": "群発期の予防薬スケジュールと酸素濃縮器導入ノウハウ"},
-                    {"phase": "Phase 6", "title": "医師面談スムーズ化シートの提供", "done": False, "desc": "診察時間で症状変化を的確に伝えるレポート生成"}
-                ]
-            },
-            {
-                "id": "ai-hems",
-                "name": "でんきラボ",
-                "shortName": "でんき",
-                "color": "#0f766e",
-                "icon": "⚡",
-                "mission": "ニチコン14.9kWh蓄電池とECHONET LiteによるJIT深夜充電OSで、年間電気代30万円削減と買電ゼロ化を実現する",
-                "url": "https://ai-living-lab.pages.dev/divisions/ai-hems",
-                "features": ["JIT深夜充電アルゴリズム", "ECHONET Lite直接制御", "Wi-SUN Bルート瞬時電力", "卒FIT自家消費最適化"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "ニチコンTCP 3610＆HEMSプロトコル解析", "done": True, "desc": "ECHONET Lite仕様に基づき直接制御コード構築完了"},
-                    {"phase": "Phase 2", "title": "IP自動追従＆復旧ボタン実装", "done": True, "desc": "ネットワーク変動時の自動復旧とUIボタン配備完了"},
-                    {"phase": "Phase 3", "title": "JIT深夜充電アルゴリズム本番稼働", "done": True, "desc": "深夜16.3円帯に翌朝太陽光余剰を見越した最適充電"},
-                    {"phase": "Phase 4", "title": "卒FIT売電終了後のエコキュート昼間沸き上げシフト", "done": False, "desc": "余剰電力をエコキュートに振り向け買電ゼロ化"},
-                    {"phase": "Phase 5", "title": "年間電気代30万円削減の実測インフォグラフィック", "done": False, "desc": "買電・売電・蓄電池稼働実績を毎月自動図解化"},
-                    {"phase": "Phase 6", "title": "停電時自立運転全負荷切り替えガイダンス", "done": False, "desc": "非常時のIH・エコキュート・空調の負荷管理ガイド"}
-                ]
-            },
-            {
-                "id": "motor-paper",
-                "name": "モータ研究ラボ",
-                "shortName": "モータ",
-                "color": "#334155",
-                "icon": "⚙️",
-                "mission": "EV駆動用IPMSM・SynRMおよびSiCインバータに関する国内外の最新学術論文を自律収集・精読・技術解説する",
-                "url": self._motor_workbench_url(),
-                "localOnly": True,
-                "features": ["ArXiv・IEEE論文自律探索", "高調波鉄損・サージ解析", "希土類フリーモータ動向", "自動入稿(承認不要)"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "1,664件メタデータDB化 & NAS連携", "done": True, "desc": "NAS内PDF全文インデックスとPort 8520配備完了"},
-                    {"phase": "Phase 2", "title": "モータ技術用語体系・損失低減タクソノミ構築", "done": True, "desc": "IPMSM, SynRM, WF-FSMの専門用語マッピング辞書完成"},
-                    {"phase": "Phase 3", "title": "承認不要 自律即時パブリッシング稼働", "done": True, "desc": "ArXiv・IEEE論文の自動探索・精読・自動公開確立"},
-                    {"phase": "Phase 4", "title": "巻線界磁同期機（WF-FSM）深層サーベイ公開", "done": False, "desc": "ステータ界磁・回転子界磁のトルク密度向上論文解説"},
-                    {"phase": "Phase 5", "title": "SiCインバータ高dv/dtサージ電圧抑制の数理解析", "done": False, "desc": "高スイッチング周波数化に伴うモータ巻線絶縁設計"},
-                    {"phase": "Phase 6", "title": "効率マップ・磁気回路比較ビューアのWeb統合", "done": False, "desc": "論文中の効率等高線・トルクリプル波形をインタラクティブ表示"}
-                ]
-            },
-            {
-                "id": "hobby-labs",
-                "name": "ウルトラマンラボ",
-                "shortName": "ウルトラマン",
-                "color": "#dc2626",
-                "icon": "👾",
-                "mission": "ウルトラマンソフビ（怪獣・ヒーローシリーズ）の精巧な造形美解析およびウルトラマンカードゲーム（UCG）の環境攻略",
-                "url": "https://ai-living-lab.pages.dev/divisions/hobby-labs",
-                "features": ["怪獣ソフビ造形・塗装解析", "UCGカードゲーム環境攻略", "コレクション保護・展示術", "昭和・平成・令和ソフビ変遷"],
-                "roadmap": [
-                    {"phase": "Phase 1", "title": "カード検索ツール & ソフビ造形アーカイブ公開", "done": True, "desc": "UCG高速検索エンジンと初期ソフビ造形レビュー配備完了"},
-                    {"phase": "Phase 2", "title": "特撮ホビーから「ウルトラマン」へ専門改称", "done": True, "desc": "ソフビ＆カードゲーム特化のラボのリブランディング完了"},
-                    {"phase": "Phase 3", "title": "UCG最新ブースター環境デッキ（ティガ軸）分析", "done": False, "desc": "大会上位入賞デッキのテンポアドバンテージとプレイング公開"},
-                    {"phase": "Phase 4", "title": "歴代怪獣ソフビ（旧800 vs 現500）金型進化比較", "done": False, "desc": "縮小化に伴う造形ディテール・塗装省略とプロップ再現度検証"},
-                    {"phase": "Phase 5", "title": "ソフビ紫外線退色防止＆アクリルケース展示ガイド", "done": False, "desc": "退色・可塑剤ブリードを防ぐ最適な保管環境設計"},
-                    {"phase": "Phase 6", "title": "スマホカメラによるUCGデッキ画像認識・一括リスト化", "done": False, "desc": "実物カード写真からデッキレシピを即座にデジタル化"}
-                ]
-            }
-        ]
+        """8ラボ全部門のミッション・進捗・機能・最新記事一覧（唯一のデータ源: roadmap_data.json）"""
+        try:
+            divisions = AILabobo.load_divisions()
+        except Exception as e:  # noqa: BLE001
+            self.log_message("roadmap_data.json 読み込み失敗: %s", e)
+            return {"status": "error", "error": str(e)}
+        for d in divisions:
+            if d.get("localOnly"):
+                d["url"] = self._motor_workbench_url()
         return {"status": "ok", "divisions": divisions}
 
     # /api/file で読んでよいルート（これ以外は 403）。運営認証情報や .git は絶対に読ませない。
