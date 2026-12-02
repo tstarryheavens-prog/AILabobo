@@ -1856,13 +1856,20 @@
               const tStr = String(l.ts || "").replace("T", " ").slice(5, 19);
               const st = l.ok ? "✅" : "❌";
               const tpsColor = l.tps >= 30 ? "#70e000" : (l.tps >= 15 ? "#4deeea" : "#ffd166");
-              return `<div style="display:flex;gap:10px;align-items:center;padding:5px 8px;border-bottom:1px solid #1c233d;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              const ioStr = (l.prompt_tokens || l.completion_tokens)
+                ? `${Number(l.prompt_tokens || 0)}→${Number(l.completion_tokens || 0)} (${Number(l.tokens || 0).toLocaleString()})`
+                : `${Number(l.tokens || 0).toLocaleString()} tok`;
+              const extra = !l.ok && l.error
+                ? `<span style="color:#ff6b9d;overflow:hidden;text-overflow:ellipsis;" title="${esc(l.error)}">ERR: ${esc(l.error)}</span>`
+                : `<span style="color:#7aa2f7;flex-shrink:0;">${Number(l.output_chars || 0).toLocaleString()}字</span>`;
+              return `<div style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid #1c233d;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 <span style="color:#9aa5ce;flex-shrink:0;">[${esc(tStr)}]</span>
                 <span style="flex-shrink:0;">${st}</span>
-                <span style="color:#eef2ff;font-weight:700;min-width:140px;max-width:240px;overflow:hidden;text-overflow:ellipsis;" title="${esc(l.caller)}">${esc(l.caller)}</span>
-                <span style="color:#ffd166;flex-shrink:0;min-width:80px;text-align:right;">${Number(l.tokens || 0).toLocaleString()} tok</span>
-                <span style="color:${tpsColor};font-weight:700;flex-shrink:0;min-width:85px;text-align:right;">${Number(l.tps || 0).toFixed(1)} tok/s</span>
-                <span style="color:#9aa5ce;flex-shrink:0;min-width:55px;text-align:right;">${Number(l.wall_sec || 0).toFixed(1)}s</span>
+                <span style="color:#eef2ff;font-weight:700;min-width:120px;max-width:200px;overflow:hidden;text-overflow:ellipsis;" title="${esc(l.caller)} (${esc(l.model || "")})">${esc(l.caller)}</span>
+                <span style="color:#ffd166;flex-shrink:0;min-width:130px;text-align:right;" title="入力→出力 (合計トークン)">${ioStr}</span>
+                <span style="color:${tpsColor};font-weight:700;flex-shrink:0;min-width:78px;text-align:right;">${Number(l.tps || 0).toFixed(1)} tok/s</span>
+                <span style="color:#9aa5ce;flex-shrink:0;min-width:50px;text-align:right;">${Number(l.wall_sec || 0).toFixed(1)}s</span>
+                ${extra}
               </div>`;
             }).join("");
         body.innerHTML = `
@@ -1876,8 +1883,12 @@
               <div style="font-size:20px;font-weight:800;color:#70e000;">${duty}</div>
             </div>
             <div style="background:#18203c;border:1px solid #2b3558;border-radius:8px;padding:10px 12px;">
-              <div style="font-size:10px;color:#9aa5ce;">総実行回数 / 累計時間</div>
-              <div style="font-size:18px;font-weight:800;color:#eef2ff;">${Number(d.total_calls || 0).toLocaleString()}回 <span style="font-size:12px;color:#9aa5ce;">(${d.total_wall_sec || 0}s)</span></div>
+              <div style="font-size:10px;color:#9aa5ce;">成功 / 失敗 (成功率 ${Number(d.success_rate_pct || 0).toFixed(1)}%)</div>
+              <div style="font-size:18px;font-weight:800;"><span style="color:#70e000;">✅${Number(d.ok_count || 0).toLocaleString()}</span> <span style="color:#9aa5ce;">/</span> <span style="color:#ff6b9d;">❌${Number(d.fail_count || 0).toLocaleString()}</span></div>
+            </div>
+            <div style="background:#18203c;border:1px solid #2b3558;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:10px;color:#9aa5ce;">平均速度 / 累計時間</div>
+              <div style="font-size:18px;font-weight:800;color:#eef2ff;">${Number(d.avg_tps || 0).toFixed(1)} <span style="font-size:11px;color:#9aa5ce;">tok/s (${d.total_wall_sec || 0}s)</span></div>
             </div>
             <div style="background:#18203c;border:1px solid #2b3558;border-radius:8px;padding:10px 12px;">
               <div style="font-size:10px;color:#9aa5ce;">累計トークン数</div>

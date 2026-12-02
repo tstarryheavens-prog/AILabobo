@@ -785,12 +785,17 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
                     rows.append(rec)
             total_wall = sum(float(r.get("wall_sec") or 0) for r in rows)
             total_tokens = sum(int(r.get("total_tokens") or r.get("completion_tokens") or r.get("est_tokens") or 0) for r in rows)
+            ok_count = sum(1 for r in rows if bool(r.get("ok", True)))
+            fail_count = len(rows) - ok_count
+            success_rate_pct = round((ok_count / len(rows)) * 100.0, 1) if rows else 0.0
+            tps_vals = [float(r.get("tps") or 0) for r in rows if float(r.get("tps") or 0) > 0]
+            avg_tps = round(sum(tps_vals) / len(tps_vals), 1) if tps_vals else 0.0
             real_uptime_pct = 0.0
             span_hours = 0.0
             if rows:
                 try:
-                    t0 = datetime.fromisoformat(rows[0].get("ts", ""))
-                    t_now = datetime.now(t0.tzinfo) if t0.tzinfo else datetime.now()
+                    t0 = datetime.datetime.fromisoformat(rows[0].get("ts", ""))
+                    t_now = datetime.datetime.now(t0.tzinfo) if t0.tzinfo else datetime.datetime.now()
                     span_sec = max((t_now - t0).total_seconds(), 1.0)
                     span_hours = round(span_sec / 3600.0, 2)
                     real_uptime_pct = round(min(100.0, (total_wall / span_sec) * 100.0), 2)
@@ -803,16 +808,24 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
                 logs.append({
                     "ts": r.get("ts", ""),
                     "caller": r.get("caller") or r.get("source") or "-",
+                    "source": r.get("source") or "",
+                    "prompt_tokens": int(r.get("prompt_tokens") or 0),
+                    "completion_tokens": int(r.get("completion_tokens") or r.get("est_tokens") or 0),
                     "tokens": tok,
+                    "output_chars": int(r.get("output_chars") or 0),
                     "tps": round(float(r.get("tps") or 0), 1),
                     "wall_sec": round(float(r.get("wall_sec") or 0), 2),
                     "ok": bool(r.get("ok", True)),
                     "model": r.get("model", ""),
-                    "error": r.get("error", ""),
+                    "error": str(r.get("error") or ""),
                 })
             self.send_json_response({
                 "engine": engine_q,
                 "total_calls": len(rows),
+                "ok_count": ok_count,
+                "fail_count": fail_count,
+                "success_rate_pct": success_rate_pct,
+                "avg_tps": avg_tps,
                 "total_wall_sec": round(total_wall, 1),
                 "total_tokens": total_tokens,
                 "span_hours": span_hours,
