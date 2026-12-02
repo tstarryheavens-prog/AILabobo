@@ -415,6 +415,36 @@
       gap: 10px !important;
     }
 
+  
+    /* 2-Pane Layout: Left=Sessions, Right=Top(Prompt) + Bottom(Chat/Execution) */
+    #agyLayout { display: flex !important; flex-direction: row !important; height: 100vh; width: 100vw; overflow: hidden; }
+    #agySidebar { width: 280px !important; min-width: 260px !important; height: 100vh; overflow: hidden; flex-shrink: 0; }
+    #agyMainPane {
+      flex: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100vh !important;
+      overflow-y: auto !important;
+      grid-template-columns: none !important;
+      grid-template-rows: none !important;
+    }
+    #agyMainPane > header { order: 1; flex-shrink: 0; }
+    #mainContainer {
+      order: 2 !important;
+      height: auto !important;
+      overflow: visible !important;
+      flex-shrink: 0 !important;
+      padding: 12px 16px !important;
+    }
+    #agyThreadViewer {
+      order: 3 !important;
+      margin: 0 16px 16px 16px !important;
+      height: auto !important;
+      min-height: 360px !important;
+      max-height: 60vh !important;
+      flex: 1 0 auto !important;
+    }
+
   </style>
 </head>
 <body>
