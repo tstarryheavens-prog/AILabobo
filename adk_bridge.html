@@ -704,7 +704,11 @@
     <div style="padding:14px 14px 10px;border-bottom:1px solid #26304a;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="font-weight:800;font-size:13px;color:#e6edf3;">🚀 Antigravity Clone</span>
-        <a href="/" style="font-size:11px;color:#60a5fa;text-decoration:none;border:1px solid #26304a;padding:2px 8px;border-radius:6px;">← オフィス</a>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <button type="button" onclick="openEnvEditor()" title="環境変数(.env)を編集" style="font-size:11px;color:#fbbf24;background:#1b2234;border:1px solid #26304a;padding:2px 7px;border-radius:6px;cursor:pointer;">🔑 .env</button>
+          <button type="button" onclick="restartServer()" title="server.pyを再起動" style="font-size:11px;color:#f87171;background:#1b2234;border:1px solid #26304a;padding:2px 7px;border-radius:6px;cursor:pointer;">🔄 再起動</button>
+          <a href="/" style="font-size:11px;color:#60a5fa;text-decoration:none;border:1px solid #26304a;padding:2px 7px;border-radius:6px;">← オフィス</a>
+        </div>
       </div>
       <div id="agySideCounts" style="font-size:11px;color:#8b949e;">履歴読み込み中...</div>
       <input id="agySideSearch" type="text" placeholder="過去のプロンプト/IDを検索..." style="width:100%;background:#090d16;border:1px solid #26304a;color:#e6edf3;border-radius:6px;padding:6px 10px;font-size:12px;">
@@ -1420,6 +1424,50 @@ async function openFilePicker(inputId, selectDir = false) {
     });
   }
   loadDir(startDir);
+}
+</script>
+
+
+<script>
+async function openEnvEditor() {
+  let modal = document.getElementById("agyEnvModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "agyEnvModal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(7,10,20,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+    document.body.appendChild(modal);
+  }
+  modal.style.display = "flex";
+  modal.innerHTML = `<div style="background:#131826;border:1px solid #2d3a59;border-radius:10px;width:540px;max-width:95vw;padding:14px 16px;color:#e6edf3;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:800;">🔑 環境変数編集 (~/apps/AILabobo/.env)</span>
+      <button type="button" onclick="document.getElementById('agyEnvModal').style.display='none'" style="background:#26304a;color:#e6edf3;border:none;border-radius:5px;padding:3px 9px;cursor:pointer;">✕</button>
+    </div>
+    <textarea id="agyEnvText" style="width:100%;height:180px;background:#090d16;color:#f8fafc;border:1px solid #3b4d75;border-radius:6px;padding:8px 10px;font-family:monospace;font-size:12px;">読み込み中...</textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" id="agyEnvSaveBtn" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">💾 保存して即時反映</button>
+    </div>
+  </div>`;
+  const res = await fetch("/api/env_config");
+  const d = await res.json();
+  document.getElementById("agyEnvText").value = d.content || "GEMINI_API_KEY=\n";
+  document.getElementById("agyEnvSaveBtn").onclick = async () => {
+    const content = document.getElementById("agyEnvText").value;
+    const r = await fetch("/api/env_config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content}) });
+    const rd = await r.json();
+    if (rd.ok) {
+      alert("保存して環境変数へ即時反映しました");
+      modal.style.display = "none";
+    }
+  };
+}
+async function restartServer() {
+  if (!confirm("server.py を再起動しますか？")) return;
+  try {
+    await fetch("/api/restart_server", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" });
+  } catch (e) {}
+  setTimeout(() => location.reload(), 2000);
 }
 </script>
 

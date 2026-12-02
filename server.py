@@ -33,6 +33,17 @@ import workload_policy  # noqa: E402
 import llm_usage_tracker  # noqa: E402
 import comfyui_client  # noqa: E402
 PORT = int(os.environ.get("HUD_PORT", "8899"))
+
+# Load .env into os.environ at startup
+_env_file = Path(__file__).resolve().parent / ".env"
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+        _line = _line.strip()
+        if not _line or _line.startswith("#") or "=" not in _line:
+            continue
+        _k, _v = _line.split("=", 1)
+        os.environ[_k.strip()] = _v.strip().strip('"').strip("'")
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BASE_DIR.parent
 PIPELINE_IDEAS = BASE_DIR / "pipeline" / "01_ideas"
@@ -764,6 +775,10 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             except Exception:
                 lim = 50
             self.send_json_response(self.get_llm_history(eng, limit=lim))
+        elif url.path == "/api/env_config":
+            env_path = Path(__file__).resolve().parent / ".env"
+            content = env_path.read_text(encoding="utf-8", errors="ignore") if env_path.exists() else "GEMINI_API_KEY=\n"
+            self.send_json_response({"content": content, "path": str(env_path)})
         elif url.path == "/api/browse_files":
             qs = urllib.parse.parse_qs(url.query)
             req_dir = (qs.get("dir", [""])[0] or "/home/miner/apps/AILabobo").strip()
@@ -1079,6 +1094,27 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
         except Exception:
             body = {}
 
+        if url.path == "/api/env_config":
+            body = self._read_json_body()
+            content = str(body.get("content") or "")
+            env_path = Path(__file__).resolve().parent / ".env"
+            env_path.write_text(content, encoding="utf-8")
+            for _line in content.splitlines():
+                _line = _line.strip()
+                if not _line or _line.startswith("#") or "=" not in _line:
+                    continue
+                _k, _v = _line.split("=", 1)
+                os.environ[_k.strip()] = _v.strip().strip('"').strip("'")
+            self.send_json_response({"ok": True, "path": str(env_path)})
+            return
+        if url.path == "/api/restart_server":
+            self.send_json_response({"ok": True, "message": "Restarting server.py..."})
+            def _do_restart():
+                import time
+                time.sleep(0.5)
+                os.execv(sys.executable, [sys.executable] + sys.argv)
+            threading.Thread(target=_do_restart, daemon=True).start()
+            return
         if url.path == "/api/bridge/run":
             if not self._bridge_authorized(url.query):
                 self.send_json_response({"error": "認証エラー: 有効な BRIDGE_AUTH_TOKEN が必要です。"}, status=401)
