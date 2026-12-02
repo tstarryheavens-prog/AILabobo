@@ -649,8 +649,9 @@
       display: flex !important;
       flex-direction: row !important;
       align-items: center !important;
-      gap: 10px !important;
-      flex-wrap: wrap !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
     }
     #controlPanel .panel-body > div:has(.mode-switch) > label {
       margin: 0 !important;
@@ -724,11 +725,10 @@
         <label>実行エンジン切替（Antigravity トークン非消費）</label>
         <div class="mode-switch">
           <button type="button" class="mode-btn active" data-mode="gemini_cli" onclick="setMode('gemini_cli')">
-            Gemini CLI（Hydrogen）
+            Gemini CLI
           </button>
           <button type="button" class="mode-btn" data-mode="adk_pipeline" onclick="setMode('adk_pipeline')">
-            ADK 2段階TDDチーム
-          </button>
+            ADK TDD</button>
         </div>
       </div>
 
