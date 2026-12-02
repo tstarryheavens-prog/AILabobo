@@ -172,6 +172,15 @@ async def execute_and_save(
     issues = review_result.get("issues", []) if isinstance(review_result, dict) else []
 
     if not final_code:
+        _cur = final_session.state.get("current_code")
+        if isinstance(_cur, dict):
+            final_code = _cur.get("python_code", "")
+        elif isinstance(_cur, str):
+            try:
+                final_code = json.loads(_cur).get("python_code", _cur)
+            except Exception:
+                final_code = _cur
+    if not final_code:
         raise RuntimeError("パイプラインは終了しましたが、state['final_code'] が空です。")
 
     clean_final_code = _strip_code_fences(final_code) + "\n"
