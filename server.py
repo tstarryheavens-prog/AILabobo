@@ -1095,7 +1095,7 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             body = {}
 
         if url.path == "/api/env_config":
-            body = self._read_json_body()
+            length = int(self.headers.get("Content-Length", 0)); body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             content = str(body.get("content") or "")
             env_path = Path(__file__).resolve().parent / ".env"
             env_path.write_text(content, encoding="utf-8")
