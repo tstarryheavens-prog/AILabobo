@@ -322,10 +322,12 @@ else:
     )
     coder_base_context = ""
 
+coder_base_context = coder_base_context.replace("{", "｛").replace("}", "｝")
+
 spec_agent = LlmAgent(
     name="hydrogen_spec_architect",
     model=HYDROGEN_MODEL,
-    instruction=spec_instruction,
+    instruction=lambda _ctx: spec_instruction,
     output_schema=DesignSpec,
     output_key="design_spec"
 )

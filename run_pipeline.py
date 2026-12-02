@@ -146,7 +146,7 @@ async def execute_and_save(
 
     runner = InMemoryRunner(agent=root_agent, app_name=APP_NAME)
     session = await runner.session_service.create_session(app_name=APP_NAME, user_id=USER_ID)
-    user_message = types.Content(role="user", parts=[types.Part.from_text(text=prompt)])
+    user_message = types.Content(role="user", parts=[types.Part.from_text(text=prompt.replace("{", "{ ").replace("}", " }"))])
 
     print("=== ADK ハイブリッドパイプライン実行開始 ===")
     async for event in runner.run_async(
