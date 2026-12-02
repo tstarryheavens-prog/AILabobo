@@ -1,0 +1,132 @@
+{
+  "updated_at": "2026-11-30 06:00:34",
+  "period": "2026-11-23 ~ 2026-11-30",
+  "property_id": "properties/561761427",
+  "status_label": "実データ本格運用フェーズ",
+  "summary": {
+    "active_users": 37,
+    "sessions": 45,
+    "page_views": 67,
+    "avg_duration_sec": 95.8,
+    "bounce_rate_pct": 53.3
+  },
+  "top_pages": [
+    {
+      "path": "/articles/yasakani-history-and-architecture-2026",
+      "title": "【完全解説】国産最速LLMエンジン「YASAKANI」の歴史と技術構造——RTX 5090専用から4070 Ti SUPER対応・自宅4ノード並列の現在まで ｜ Smart AI Life",
+      "views": 26,
+      "users": 20,
+      "avg_stay_sec": 80.3,
+      "bounce_rate": 39.1
+    },
+    {
+      "path": "/ai-living-lab",
+      "title": "Smart AI Life / AI Living Lab ｜ ローカルGPU・自律AI＆実用ツール統合ハブ",
+      "views": 13,
+      "users": 6,
+      "avg_stay_sec": 35.7,
+      "bounce_rate": 37.5
+    },
+    {
+      "path": "/",
+      "title": "Smart AI Life ｜ 暮らしとAIの実験室（Support & Documentation Hub）",
+      "views": 5,
+      "users": 5,
+      "avg_stay_sec": 3.6,
+      "bounce_rate": 100.0
+    },
+    {
+      "path": "/",
+      "title": "Smart AI Life / AI Living Lab ｜ ローカルGPU・自律AI＆実用ツール統合ハブ",
+      "views": 4,
+      "users": 4,
+      "avg_stay_sec": 0.0,
+      "bounce_rate": 100.0
+    },
+    {
+      "path": "/articles/home-gpu-cluster-refresh-strata-0223-yasakani-recovery-2026",
+      "title": "【自宅 GPU クラスタ刷新】Strata 0.2.23 + Inkling-2-Mini 導入と YASAKANI 565回 OOM ループ修復の全記録 ｜ Smart AI Life",
+      "views": 3,
+      "users": 1,
+      "avg_stay_sec": 166.0,
+      "bounce_rate": 50.0
+    },
+    {
+      "path": "/articles/z790-al-dual-brain-yasakani-strata-coexistence-2026",
+      "title": "1台の PC に「YASAKANI（153 tok/s）」と「Strata Inkling-2-Mini（Vision 対応）」を完全分離共存させる自宅 AI サーバー設計 ｜ Smart AI Life",
+      "views": 3,
+      "users": 2,
+      "avg_stay_sec": 35.0,
+      "bounce_rate": 0.0
+    },
+    {
+      "path": "/articles",
+      "title": "実践ハック記事一覧 ｜ Smart AI Life Knowledge Base",
+      "views": 2,
+      "users": 1,
+      "avg_stay_sec": 23.0,
+      "bounce_rate": 100.0
+    },
+    {
+      "path": "/articles/yasakani-rtx4070tis-home-gpu-cluster-benchmark-2026",
+      "title": "【2026実測】自宅GPUクラスタにYASAKANI（RTX 4070 Ti SUPER）参戦！英語211 t/s・日本語79 t/s＆3ノード並列110 t/sの衝撃 ｜ Smart AI Life",
+      "views": 2,
+      "users": 2,
+      "avg_stay_sec": 86.5,
+      "bounce_rate": 0.0
+    },
+    {
+      "path": "/articles/cline-roo-code-qwen3-local-coding-2026",
+      "title": "【脱クラウド課金開発】Cline・Roo Code×Qwen3.8-27B / Qwen3-Coderで構築する完全ローカルAIコーディング環境とVRAM別モデル選定 ｜ Smart AI Life",
+      "views": 1,
+      "users": 1,
+      "avg_stay_sec": 0.0,
+      "bounce_rate": 50.0
+    },
+    {
+      "path": "/articles/lymphocytic-esophagitis-differential-diagnosis-2027",
+      "title": "リンパ球性食道炎は「偽装者」か？好酸球性食道炎やカンジダ症との鑑別における最新知見（2027年4月時点） ｜ Smart AI Life",
+      "views": 1,
+      "users": 1,
+      "avg_stay_sec": 0.0,
+      "bounce_rate": 0.0
+    }
+  ],
+  "channels": [
+    {
+      "channel": "Organic Social",
+      "sessions": 23,
+      "users": 19
+    },
+    {
+      "channel": "Direct",
+      "sessions": 16,
+      "users": 14
+    },
+    {
+      "channel": "Referral",
+      "sessions": 5,
+      "users": 3
+    },
+    {
+      "channel": "Unassigned",
+      "sessions": 2,
+      "users": 1
+    },
+    {
+      "channel": "Organic Search",
+      "sessions": 1,
+      "users": 1
+    }
+  ],
+  "strategic_summary": "過去7日間の総PV数は 67 PV、アクティブユーザーは 37 人です。",
+  "strategic_priorities": [],
+  "rewrite_candidates": [
+    {
+      "path": "/",
+      "title": "Smart AI Life ｜ 暮らしとAIの実験室（Support & Documentation Hub）",
+      "reason": "高PV（5）に対して平均滞在時間が短め（3.6秒）。リード文と見出しを再構成推奨。"
+    }
+  ],
+  "new_content_proposals": []
+}

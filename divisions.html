@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart AI Life Lab ｜ 8つのラボ 進捗＆機能ボード</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-base: #06090e;
+      --bg-surface: #0b1118;
+      --bg-card: #0f1722;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .mc-layout {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .mc-topbar {
+      height: 48px;
+      background: #0b1118;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+    .mc-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    .mc-sidebar {
+      width: 260px;
+      background: #0b1118;
+      border-right: 1px solid var(--border-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .mc-main-board {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: var(--bg-base);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    
+    .division-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .division-card:hover {
+      border-color: var(--card-theme, #38bdf8);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(0,0,0,0.5);
+    }
+    .card-stripe {
+      height: 4px;
+      width: 100%;
+      background: var(--card-theme, #38bdf8);
+    }
+    @media (max-width: 900px) {
+      body, .mc-layout {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .mc-topbar {
+        height: auto;
+        min-height: 48px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+      }
+      .mc-workspace {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .mc-sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        max-height: none;
+        overflow-y: visible;
+      }
+      .mc-sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .mc-main-board {
+        overflow-y: visible;
+      }
+    }
+  </style>
+</head>
+<body class="custom-scrollbar">
+
+  <div class="mc-layout">
+    
+    <!-- Topbar -->
+    <header class="mc-topbar">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2 hover:opacity-80 transition">
+          <span class="text-xl">🐼</span>
+          <span class="font-black text-sm text-white tracking-tight">Smart AI Life</span>
+        </a>
+        <span class="text-slate-600">/</span>
+        <div class="flex items-center gap-1.5 bg-sky-950/80 border border-sky-800/80 px-2.5 py-0.5 rounded-full text-xs font-bold text-sky-300">
+          <i class="fa-solid fa-building-columns"></i>
+          <span>AI Company Mission Control (/divisions)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="/" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow transition">
+          <i class="fa-solid fa-list-check"></i> 承認・自動入稿センターへ
+        </a>
+        <a href="https://ai-living-lab.pages.dev/divisions" target="_blank" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1 transition">
+          <i class="fa-solid fa-up-right-from-square text-[10px]"></i> Pages本番
+        </a>
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <div class="mc-workspace">
+
+      <!-- Left Sidebar -->
+      <aside class="mc-sidebar custom-scrollbar">
+        <!-- KPI Card -->
+        <div class="bg-[#0f1722] p-3 rounded-xl border border-slate-800">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">PORTFOLIO SUMMARY</div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-[#0b1118] p-1.5 rounded-lg border border-slate-800/80">
+              <span class="block text-base font-black text-white">8</span>
+              <span class="text-[9px] text-slate-400">ラボ</span>
+            </div>
+            <div class="bg-[#0b1118] p-1.5 rounded-lg border border-slate-800/80">
+              <span class="block text-base font-black text-sky-400">32</span>
+              <span class="text-[9px] text-slate-400">機能群</span>
+            </div>
+            <div class="bg-[#0b1118] p-1.5 rounded-lg border border-slate-800/80">
+              <span class="block text-base font-black text-emerald-400">¥0</span>
+              <span class="text-[9px] text-slate-400">API消費</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Division Nav -->
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ラボセレクター</span>
+          <button onclick="filterDivision('all')" class="text-[10px] text-sky-400 hover:underline">すべて表示</button>
+        </div>
+
+        <nav id="sidebarNav" class="space-y-1">
+          <!-- JSでレンダリング -->
+        </nav>
+
+        <!-- External HP Quick Links -->
+        <div class="pt-2 border-t border-slate-800 mt-auto">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">特設サイト直通 ↗</div>
+          <div class="flex flex-col gap-1 text-[11px]">
+            <a href="https://ikomainagoyaaichihighschool.pages.dev" target="_blank" class="px-2 py-1 rounded bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
+              <span>🎓 高校受験HP</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-500"></i>
+            </a>
+            <a href="https://mytoyotahomebottle.pages.dev" target="_blank" class="px-2 py-1 rounded bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
+              <span>🏠 トヨタホームHP</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-500"></i>
+            </a>
+            <a href="https://eosinophilicgastroenteritis-ege.pages.dev" target="_blank" class="px-2 py-1 rounded bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
+              <span>🩺 難病EGE HP</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-500"></i>
+            </a>
+            <a href="https://corestation.pages.dev" target="_blank" class="px-2 py-1 rounded bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
+              <span>💻 CoreStation</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-500"></i>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Board: 4x2 Matrix Grid -->
+      <main class="mc-main-board custom-scrollbar">
+        <div id="divisionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- JSでレンダリング -->
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DIVISIONS = [{"id": "smartailife", "name": "くらしAIラボ", "shortName": "くらしAI", "color": "#4338ca", "icon": "🐼", "mission": "生成AIとローカルLLMを生活・実務の道具として使い倒すための実践的自動化アーキテクチャの確立", "url": "https://ai-living-lab.pages.dev", "features": ["自律エージェント運用", "ローカルLLM(Strata)連携", "ハードウェアハック", "AI文字起こし"], "roadmap": [{"phase": "Phase 1", "title": "Astro 5.x ＆ Cloudflare D1 統合", "done": true, "desc": "D1ハイブリッドデータベースとSSR移行完了"}, {"phase": "Phase 2", "title": "Strata Z790 ＆ Hermes ACP 統合", "done": true, "desc": "自宅RTX 3060推論とHermes Agentタスク共有確立"}, {"phase": "Phase 3", "title": "全8ラボスカウト＆EmDash自動入稿センター", "done": true, "desc": "自律発掘からコメント注入・D1即時公開まで完備"}, {"phase": "Phase 4", "title": "自律型SEO分析＆自動リライトエンジン", "done": false, "desc": "検索トレンド動的検知と既存記事の自律更新"}, {"phase": "Phase 5", "title": "YouTube Shorts＆X自動ポストの自律ループ", "done": false, "desc": "ブログ公開と同時にショート動画とSNSポスト全自動化"}, {"phase": "Phase 6", "title": "行動解析に基づく自律リコメンド", "done": false, "desc": "読者の回遊動線に合わせた他のラボ相互案内"}]}, {"id": "aichi-high", "name": "まなびラボ", "shortName": "まなび", "color": "#0284c7", "icon": "🎓", "mission": "愛知県公立・私立高校入試のデータ解析、倍率速報、内申点ボーダーと合格戦略の完全可視化", "url": "https://ai-living-lab.pages.dev/divisions/aichi-high", "features": ["公立・私立倍率速報", "内申点・当日点シミュレータ", "W出願組み合わせ判定", "自動入稿(承認不要)"], "roadmap": [{"phase": "Phase 1", "title": "W出願シミュレータ公開 & AdSense承認", "done": true, "desc": "複合選抜判定機実装とAdSense本番収益化達成"}, {"phase": "Phase 2", "title": "私立無償化・学費シミュレータ追加", "done": true, "desc": "世帯年収別補助金・実質負担額計算ツール拡充"}, {"phase": "Phase 3", "title": "承認不要 自律即時パブリッシング稼働", "done": true, "desc": "高校受験ニュースの自律スカウト・即時公開ライン確立"}, {"phase": "Phase 4", "title": "2026年度最新進学希望倍率＆定員減速報分析", "done": false, "desc": "進路希望状況からの各校倍率変動自律解説"}, {"phase": "Phase 5", "title": "全県模試ボーダーデータ連携・合否可能性マップ", "done": false, "desc": "内申点と当日点クロス集計による安全校判定"}, {"phase": "Phase 6", "title": "私立推薦基準・特待生奨学金データベース", "done": false, "desc": "尾張・名古屋市内主要私立の推薦条件完全網羅"}]}, {"id": "toyotahome", "name": "すまいラボ", "shortName": "すまい", "color": "#b45309", "icon": "🏡", "mission": "鉄骨ユニット工法の耐久性、個別エアコン＆パッシブ換気の実測光熱費、52Mフルローン返済のリアルな施主知見の体系化", "url": "https://ai-living-lab.pages.dev/divisions/toyotahome", "features": ["個別エアコン＆換気電気代実測", "ユニット工法耐震解析", "10年維持費シミュレータ", "オプション採用採否レビュー"], "roadmap": [{"phase": "Phase 1", "title": "52Mフルローン実録アーカイブ公開", "done": true, "desc": "18本の10年実録記事をD1/Pages化完了"}, {"phase": "Phase 2", "title": "設備交換・メンテナンス時期台帳の整備", "done": true, "desc": "水回り・空調機器の更新費用プール指針策定"}, {"phase": "Phase 3", "title": "個別エアコン＆パッシブ換気年間電気代データベース化", "done": true, "desc": "個別エアコンの暖房・冷房別消費電力と換気ファン実動完全可視化"}, {"phase": "Phase 4", "title": "10年目点検・外壁目地・防蟻見積もり検証", "done": false, "desc": "保証延長にかかる実費見積もりと相場比較公開"}, {"phase": "Phase 5", "title": "鉄骨ユニット vs 他社（積水・ヘーベル）比較", "done": false, "desc": "工場生産ユニット工法の耐震性能・間取り制約比較"}, {"phase": "Phase 6", "title": "オプション採用満足度ランキング公開", "done": false, "desc": "10年使って本当に元が取れた神設備の格付け"}]}, {"id": "wakwak-money", "name": "お金のラボ", "shortName": "お金", "color": "#15803d", "icon": "📈", "mission": "住宅ローン返済と教育費ダブルピーク（夫47〜53歳）を克服し、100歳まで純資産プラスを維持するキャッシュフロー設計", "url": "https://ai-living-lab.pages.dev/divisions/wakwak-money", "features": ["100歳キャッシュフロー予測", "口座分離自動仕分けルール", "金利上昇耐性ストレステスト", "新NISA vs 繰上返済"], "roadmap": [{"phase": "Phase 1", "title": "100歳キャッシュフロー数理モデル構築", "done": true, "desc": "夫42歳〜100歳教育費ピークと公的年金反映CF完成"}, {"phase": "Phase 2", "title": "残高監視デーモン & リバランサー稼働", "done": true, "desc": "引き落とし前の口座残高不足アラート自動化"}, {"phase": "Phase 3", "title": "三菱UFJ×SMBC口座分離ルール確立", "done": true, "desc": "生活決済とオルカン積立口座の完全分離ルール体系化"}, {"phase": "Phase 4", "title": "夫47〜53歳教育費ダブルピーク耐久テスト", "done": false, "desc": "高校・大学重なり期の年間400万円支出乗り切り試算"}, {"phase": "Phase 5", "title": "住宅ローン変動金利上昇ストレステスト", "done": false, "desc": "利上げに伴う返済増と繰上返済判断マップ公開"}, {"phase": "Phase 6", "title": "Web版100歳CFシミュレータの一般公開", "done": false, "desc": "老後資金・教育費ピークを試算できるSPAツール公開"}]}, {"id": "nanbyo", "name": "難病とからだラボ", "shortName": "医療", "color": "#be123c", "icon": "🩺", "mission": "好酸球性胃腸炎・重症喘息などの希少・指定難病当事者へ、医療費助成申請・生活QOL知見・最新医学論文を迅速に届ける", "url": "https://ai-living-lab.pages.dev/divisions/nanbyo", "features": ["医療費助成手続きナビ", "好酸球性胃腸炎生活知見", "抗体薬助成シミュレータ", "バイタル・服薬ログ管理"], "roadmap": [{"phase": "Phase 1", "title": "Note 15記事の自動インポート & Pages公開", "done": true, "desc": "好酸球性胃腸炎闘病記をPagesへ移譲完了"}, {"phase": "Phase 2", "title": "特定医療費受給者証 申請チェックリスト", "done": true, "desc": "臨床調査個人票手順と自己負担上限管理票の解説公開"}, {"phase": "Phase 3", "title": "重症難病当事者の就労・テレワークガイド", "done": false, "desc": "体調不良時の業務調整やオープン就労の実践知見"}, {"phase": "Phase 4", "title": "最新抗体薬（デュピクセント等）助成併用試算", "done": false, "desc": "高額療養費と難病助成を組み合わせた実質負担額算出"}, {"phase": "Phase 5", "title": "群発頭痛・激痛期対処と在宅酸素手配マニュアル", "done": false, "desc": "群発期の予防薬スケジュールと酸素濃縮器導入ノウハウ"}, {"phase": "Phase 6", "title": "医師面談スムーズ化シートの提供", "done": false, "desc": "診察時間で症状変化を的確に伝えるレポート生成"}]}, {"id": "ai-hems", "name": "でんきラボ", "shortName": "でんき", "color": "#0f766e", "icon": "⚡", "mission": "ニチコン14.9kWh蓄電池とECHONET LiteによるJIT深夜充電OSで、年間電気代30万円削減と買電ゼロ化を実現する", "url": "https://ai-living-lab.pages.dev/divisions/ai-hems", "features": ["JIT深夜充電アルゴリズム", "ECHONET Lite直接制御", "Wi-SUN Bルート瞬時電力", "卒FIT自家消費最適化"], "roadmap": [{"phase": "Phase 1", "title": "ニチコンTCP 3610＆HEMSプロトコル解析", "done": true, "desc": "ECHONET Lite仕様に基づき直接制御コード構築完了"}, {"phase": "Phase 2", "title": "IP自動追従＆復旧ボタン実装", "done": true, "desc": "ネットワーク変動時の自動復旧とUIボタン配備完了"}, {"phase": "Phase 3", "title": "JIT深夜充電アルゴリズム本番稼働", "done": true, "desc": "深夜16.3円帯に翌朝太陽光余剰を見越した最適充電"}, {"phase": "Phase 4", "title": "卒FIT売電終了後の個別エアコン・生活家電昼間自家消費シフト", "done": false, "desc": "余剰電力を蓄電池・生活家電に振り向け昼間買電ゼロ化"}, {"phase": "Phase 5", "title": "年間電気代30万円削減の実測インフォグラフィック", "done": false, "desc": "買電・売電・蓄電池稼働実績を毎月自動図解化"}, {"phase": "Phase 6", "title": "停電時自立運転全負荷切り替えガイダンス", "done": false, "desc": "非常時のIH・個別エアコン・生活家電の負荷管理ガイド"}]}, {"id": "motor-paper", "name": "モータ研究ラボ", "shortName": "モータ", "color": "#334155", "icon": "⚙️", "mission": "EV駆動用IPMSM・SynRMおよびSiCインバータに関する国内外の最新学術論文を自律収集・精読・技術解説する", "url": "http://192.168.2.10:8520", "localOnly": true, "features": ["ArXiv・IEEE論文自律探索", "高調波鉄損・サージ解析", "希土類フリーモータ動向", "自動入稿(承認不要)"], "roadmap": [{"phase": "Phase 1", "title": "1,664件メタデータDB化 & NAS連携", "done": true, "desc": "NAS内PDF全文インデックスとPort 8520配備完了"}, {"phase": "Phase 2", "title": "モータ技術用語体系・損失低減タクソノミ構築", "done": true, "desc": "IPMSM, SynRM, WF-FSMの専門用語マッピング辞書完成"}, {"phase": "Phase 3", "title": "承認不要 自律即時パブリッシング稼働", "done": true, "desc": "ArXiv・IEEE論文の自動探索・精読・自動公開確立"}, {"phase": "Phase 4", "title": "巻線界磁同期機（WF-FSM）深層サーベイ公開", "done": false, "desc": "ステータ界磁・回転子界磁のトルク密度向上論文解説"}, {"phase": "Phase 5", "title": "SiCインバータ高dv/dtサージ電圧抑制の数理解析", "done": false, "desc": "高スイッチング周波数化に伴うモータ巻線絶縁設計"}, {"phase": "Phase 6", "title": "効率マップ・磁気回路比較ビューアのWeb統合", "done": false, "desc": "論文中の効率等高線・トルクリプル波形をインタラクティブ表示"}]}, {"id": "hobby-labs", "name": "ウルトラマンラボ", "shortName": "ウルトラマン", "color": "#dc2626", "icon": "👾", "mission": "ウルトラマンソフビ（怪獣・ヒーローシリーズ）の精巧な造形美解析およびウルトラマンカードゲーム（UCG）の環境攻略", "url": "https://ai-living-lab.pages.dev/divisions/hobby-labs", "features": ["怪獣ソフビ造形・塗装解析", "UCGカードゲーム環境攻略", "コレクション保護・展示術", "昭和・平成・令和ソフビ変遷"], "roadmap": [{"phase": "Phase 1", "title": "カード検索ツール & ソフビ造形アーカイブ公開", "done": true, "desc": "UCG高速検索エンジンと初期ソフビ造形レビュー配備完了"}, {"phase": "Phase 2", "title": "特撮ホビーから「ウルトラマン」へ専門改称", "done": true, "desc": "ソフビ＆カードゲーム特化のラボのリブランディング完了"}, {"phase": "Phase 3", "title": "UCG最新ブースター環境デッキ（ティガ軸）分析", "done": false, "desc": "大会上位入賞デッキのテンポアドバンテージとプレイング公開"}, {"phase": "Phase 4", "title": "歴代怪獣ソフビ（旧800 vs 現500）金型進化比較", "done": false, "desc": "縮小化に伴う造形ディテール・塗装省略とプロップ再現度検証"}, {"phase": "Phase 5", "title": "ソフビ紫外線退色防止＆アクリルケース展示ガイド", "done": false, "desc": "退色・可塑剤ブリードを防ぐ最適な保管環境設計"}, {"phase": "Phase 6", "title": "スマホカメラによるUCGデッキ画像認識・一括リスト化", "done": false, "desc": "実物カード写真からデッキレシピを即座にデジタル化"}]}];
+    let divisions = DEFAULT_DIVISIONS;
+    let currentFilter = 'all';
+
+    async function resolveMotorUrl() {
+      // モータ論文は一般公開しない内部専用コンテンツ。ダッシュボードからは必ず
+      // 「今応答している」Motor Workbench (Port 8520) へ飛ばす（NAS 優先、Mac 退避）。
+      const cands = ['http://192.168.2.100:8520', 'http://192.168.2.10:8520'];
+      for (const u of cands) {
+        try {
+          const ctl = new AbortController();
+          const t = setTimeout(() => ctl.abort(), 1500);
+          await fetch(u + '/api/papers?limit=1', { mode: 'no-cors', signal: ctl.signal });
+          clearTimeout(t);
+          return u;
+        } catch (e) {}
+      }
+      return cands[0];
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch('/api/divisions_data');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.divisions && data.divisions.length > 0) {
+            divisions = data.divisions;
+          }
+        }
+      } catch (e) {
+        console.warn('Using fallback DEFAULT_DIVISIONS:', e);
+      }
+      const motorUrl = await resolveMotorUrl();
+      divisions = divisions.map(d => d.id === 'motor-paper' ? { ...d, url: motorUrl, localOnly: true } : d);
+      renderSidebar();
+      renderGrid();
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('sidebarNav');
+      container.innerHTML = divisions.map(d => `
+        <button 
+          onclick="filterDivision('${d.id}')" 
+          id="side_${d.id}"
+          class="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between transition border border-transparent hover:border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-xs"
+        >
+          <div class="flex items-center gap-2 truncate">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${d.color}"></span>
+            <span class="text-sm">${d.icon}</span>
+            <span class="font-bold text-slate-200 truncate">${d.shortName}</span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+            ${d.features.length}F
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function filterDivision(id) {
+      currentFilter = id;
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('divisionsGrid');
+      const filtered = currentFilter === 'all' ? divisions : divisions.filter(d => d.id === currentFilter);
+
+      container.innerHTML = filtered.map(d => `
+        <div class="division-card" style="--card-theme: ${d.color};">
+          <div class="card-stripe" style="background-color: ${d.color};"></div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            
+            <!-- Top Row -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">${d.icon}</span>
+                  <div>
+                    <h2 class="text-sm font-black text-white">${d.shortName}</h2>
+                    <span class="text-[10px] px-1.5 py-0.2 rounded font-bold" style="background-color: ${d.color}22; color: ${d.color}; border: 1px solid ${d.color}44;">
+                      ${d.name}
+                    </span>
+                  </div>
+                </div>
+                <span class="flex items-center gap-1 text-[10px] text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/60">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  稼働中
+                </span>
+              </div>
+
+              <!-- Mission Text -->
+              <p class="text-xs text-slate-300 leading-relaxed bg-[#0a0f17] p-2.5 rounded-lg border border-slate-800 line-clamp-3">
+                ${d.mission}
+              </p>
+            </div>
+
+            <!-- Features Chips -->
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 block mb-1">主要機能・ツール:</span>
+              <div class="flex flex-wrap gap-1">
+                ${d.features.map(f => `
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 border border-slate-700/80">
+                    ${f}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Detailed Roadmap Progress Section -->
+            ${d.roadmap && d.roadmap.length ? `
+              <div class="bg-[#0b1017] p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-bold text-slate-400">進捗ロードマップ (${d.roadmap.filter(r => r.done).length}/${d.roadmap.length}完了):</span>
+                  <span class="font-bold text-sky-400">${d.roadmap.find(r => !r.done) ? d.roadmap.find(r => !r.done).phase : '全完了'}進行中</span>
+                </div>
+                <div class="grid grid-cols-6 gap-1 h-1.5">
+                  ${d.roadmap.map((r, i) => `
+                    <div class="rounded-full ${r.done ? 'bg-emerald-500' : (i === d.roadmap.filter(x => x.done).length ? 'bg-sky-500 animate-pulse' : 'bg-slate-800')}" title="${r.phase}: ${r.title} (${r.done ? '完了' : '未完了'})"></div>
+                  `).join('')}
+                </div>
+                <div class="text-[10px] text-slate-300 truncate" title="${(d.roadmap.find(r => !r.done) || d.roadmap[d.roadmap.length - 1]).desc}">
+                  ▶ ${(d.roadmap.find(r => !r.done) || d.roadmap[d.roadmap.length - 1]).phase}: ${(d.roadmap.find(r => !r.done) || d.roadmap[d.roadmap.length - 1]).title}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Bottom Action Row -->
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <a href="/?filter=${d.id}" class="text-sky-400 hover:underline flex items-center gap-1 font-bold">
+                <i class="fa-solid fa-pen-to-square"></i> 記事起案・投稿
+              </a>
+              <a href="${d.url}" target="_blank" class="text-slate-400 hover:text-white flex items-center gap-1 text-[11px] bg-slate-800 px-2 py-1 rounded border border-slate-700 transition">
+                <span>詳細</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+              </a>
+            </div>
+
+          </div>
+        </div>
+      `).join('');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

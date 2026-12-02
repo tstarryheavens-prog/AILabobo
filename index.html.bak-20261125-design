@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Smart AI Life Lab ｜ 運営HUD</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --surface:#ffffff; --surface-2:#fbfbfc; --ink:#1b2430; --ink-2:#41505f; --ink-3:#6b7b8c;
+    --line:#dfe3e8; --line-2:#eceff3; --accent:#0f766e; --accent-ink:#0b5c56; --accent-soft:#e6f2f1;
+    --warn:#8a5a00; --warn-soft:#fdf3e3; --bad:#a32020; --bad-soft:#fdecec; --ok:#1c6b34; --ok-soft:#e9f4ec;
+    --rail:#16202b; --rail-ink:#eef2f6; --rail-ink-2:#9fb0c0; --rail-line:#2b3947;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Courier New",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font-family:inherit;font-size:13px;cursor:pointer}
+  input,select,textarea{font-family:inherit;color:var(--ink)}
+  .mono{font-family:var(--mono)}
+  ::selection{background:#cfe6e3}
+
+  /* ─── トップレール ─── */
+  header.rail{position:sticky;top:0;z-index:40;background:var(--rail);color:var(--rail-ink);border-bottom:1px solid #0c141c}
+  .rail-in{max-width:1560px;margin:0 auto;padding:9px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:9px;min-width:0}
+  .brand b{font-size:15px;letter-spacing:.01em}
+  .brand span{font-size:11px;color:var(--rail-ink-2);font-family:var(--mono)}
+  .stats{display:flex;gap:2px;flex-wrap:wrap}
+  .stat{padding:3px 10px;border-left:1px solid var(--rail-line)}
+  .stat:first-child{border-left:0}
+  .stat i{display:block;font-style:normal;font-size:10px;color:var(--rail-ink-2);letter-spacing:.04em}
+  .stat b{font-family:var(--mono);font-size:15px;font-weight:600}
+  .stat.alert b{color:#ffc59c}
+  .stat.good b{color:#8fe0b0}
+  .rail-actions{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:6px 11px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#f0f3f6}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
+  .btn.primary:hover{background:var(--accent-ink)}
+  .btn.dark{background:var(--rail);border-color:#2c3a48;color:var(--rail-ink)}
+  .btn.dark:hover{background:#22303d}
+  .btn.danger{color:var(--bad);border-color:#e6c9c9;background:#fff}
+  .btn.danger:hover{background:var(--bad-soft)}
+  .btn.sm{padding:4px 8px;font-size:12px;border-radius:5px}
+  kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface-2);color:var(--ink-3)}
+
+  /* ─── レイアウト ─── */
+  .shell{max-width:1560px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-template-columns:188px minmax(0,1fr);gap:18px}
+  nav.side{position:sticky;top:72px;align-self:start;display:flex;flex-direction:column;gap:2px}
+  nav.side button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:6px;padding:8px 10px;color:var(--ink-2);font-weight:600;font-size:13px}
+  nav.side button:hover{background:var(--surface)}
+  nav.side button[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
+  nav.side button em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+  nav.side hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+  main{min-width:0}
+
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .search{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 9px;flex:1 1 260px;min-width:180px}
+  .search svg{width:14px;height:14px;color:var(--ink-3);flex:none}
+  .search input{border:0;outline:0;background:none;font-size:13px;width:100%}
+  .chips{display:flex;gap:4px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink-2)}
+  .chip[aria-pressed="true"]{background:var(--rail);border-color:var(--rail);color:#fff}
+  select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);font-size:12px}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-2);background:var(--surface-2);flex-wrap:wrap}
+  .panel-head h2{margin:0;font-size:14px}
+  .panel-head .hint{font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-left:auto}
+  .rows{display:flex;flex-direction:column}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line-2)}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:#fafbfc}
+  .row h3{margin:0 0 3px;font-size:14.5px;line-height:1.4;font-weight:600}
+  .row p{margin:0;color:var(--ink-2);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+  .tag{border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11px;font-family:var(--mono)}
+  .tag.div{background:#f1f4f7;color:var(--ink-2);border-color:#e2e7ec}
+  .tag.ok{background:var(--ok-soft);color:var(--ok);border-color:#cbe6d4}
+  .tag.warn{background:var(--warn-soft);color:var(--warn);border-color:#ecd9b8}
+  .tag.bad{background:var(--bad-soft);color:var(--bad);border-color:#eccccc}
+  /* ─── ガントチャート・実績 ─── */
+  .gantt-block{padding:8px 14px 10px;border-bottom:1px solid var(--line-2)}
+  .gantt-head{display:flex;align-items:center;gap:8px;margin:4px 0 6px}
+  .gantt-head b{font-size:13.5px}
+  .gantt-head .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .gantt-head .sum{margin-left:auto;font:11px var(--mono);color:var(--ink-3)}
+  .gantt-plot{position:relative;height:26px;margin-top:6px}
+  .gantt-axis{position:relative;height:18px;border-bottom:1px solid var(--line)}
+  .gantt-axis span{position:absolute;transform:translateX(-50%);font:10.5px var(--mono);color:var(--ink-3);top:2px;white-space:nowrap}
+  .gantt-axis .today-mark{position:absolute;top:-14px;bottom:0;width:2px;background:var(--accent);transform:translateX(-50%)}
+  .gantt-axis .today-mark b{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font:10px var(--mono);color:var(--accent-ink);white-space:nowrap}
+  .gantt-row{position:relative;height:30px;border-bottom:1px solid var(--line-2)}
+  .gantt-row .bar{position:absolute;top:7px;height:16px;border-radius:4px;min-width:4px}
+  .gantt-row .bar.done{background:#9ccfae;outline:1px solid var(--ok)}
+  .gantt-row .bar.on{background:#cfe3e1;outline:1px solid var(--accent)}
+  .gantt-row .bar.late{background:#f2c4c4;outline:1px dashed var(--bad)}
+  .gantt-row .bar.todo{background:#e6e9ee;outline:1px solid var(--line)}
+  .gantt-row .fill{position:absolute;top:7px;height:16px;border-radius:4px 0 0 4px;pointer-events:none;background:rgba(0,0,0,.14)}
+  .gantt-row .dl{position:absolute;top:3px;width:2px;height:24px;background:var(--ink-3)}
+  .gantt-row .dl.late{background:var(--bad)}
+  .gantt-row .pct{position:absolute;right:6px;top:7px;font:10.5px var(--mono);color:var(--ink-3)}
+  .gantt-today{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:.4;pointer-events:none;z-index:2}
+  .gantt-legend{display:flex;gap:12px;padding:8px 14px;font:11px var(--mono);color:var(--ink-3);flex-wrap:wrap}
+  .gantt-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .tr-card{margin:12px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .tr-card h3{margin:0 0 6px;font-size:13px}
+  .tr-kpis{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+  .tr-kpis div{min-width:110px}
+  .tr-kpis i{display:block;font-style:normal;font-size:10.5px;color:var(--ink-3)}
+  .tr-kpis b{font:15px var(--mono)}
+  .bars-chart{display:flex;align-items:flex-end;gap:3px;height:110px;padding:14px 6px 0}
+  .bars-chart .bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;min-width:0}
+  .bars-chart .bcol i{display:block;width:100%;border-radius:2px 2px 0 0;background:var(--accent);min-height:2px}
+  .bars-chart .bcol i.prev{background:#c9d6d5}
+  .bars-chart .bcol.zero i{background:var(--line)}
+  .bars-chart .bcol.late i{background:var(--bad)}
+  .bars-x{display:flex;gap:3px;padding:4px 6px 0}
+  .bars-x span{flex:1;text-align:center;font:10px var(--mono);color:var(--ink-3);white-space:nowrap;overflow:hidden}
+  .acts{display:flex;gap:5px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+  .empty{padding:26px 16px;color:var(--ink-3);font-size:13px}
+  .pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+
+  .banner{border:1px solid #ecd9b8;background:var(--warn-soft);color:#5d3d00;border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+  .banner.bad{border-color:#eccccc;background:var(--bad-soft);color:#7c1a1a}
+  .banner.good{border-color:#cbe6d4;background:var(--ok-soft);color:#14532d}
+
+  /* ─── カードグリッド ─── */
+  .grid{display:grid;gap:12px}
+  .grid.c2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .card h3{margin:0 0 6px;font-size:13.5px}
+  .card .kv{display:grid;grid-template-columns:112px minmax(0,1fr);gap:3px 10px;font-size:12.5px}
+  .card .kv i{font-style:normal;color:var(--ink-3);font-family:var(--mono);font-size:11.5px}
+  .barline{height:6px;background:#e9edf1;border-radius:3px;overflow:hidden;margin-top:8px}
+  .barline span{display:block;height:100%;background:var(--accent)}
+  .tasks{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px}
+  .tasks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:5px 0;border-top:1px solid var(--line-2)}
+  .tasks li b{font-weight:600}
+
+  /* ─── ドロワー ─── */
+  aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(660px,94vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-8px 0 24px -14px rgba(16,24,32,.28);transform:translateX(102%);transition:transform .18s ease;z-index:60;display:flex;flex-direction:column}
+  aside.drawer[open]{transform:none}
+  .drawer-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+  .drawer-head h2{margin:0;font-size:14px;flex:1;min-width:0}
+  .drawer-body{padding:14px;overflow:auto;font-size:13px}
+  .drawer-body pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:0}
+  .drawer-body h4{font-size:12.5px;margin:14px 0 6px;color:var(--ink-2)}
+  .drawer-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  textarea.prompt{width:100%;min-height:96px;border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:11.5px;background:var(--surface-2);resize:vertical}
+
+  /* ─── モーダル / トースト ─── */
+  dialog.modal{border:1px solid var(--line);border-radius:10px;padding:0;max-width:540px;box-shadow:0 18px 40px -18px rgba(16,24,32,.35)}
+  dialog.modal::backdrop{background:rgba(16,24,32,.36)}
+  .modal-in{padding:16px}
+  .modal-in h2{margin:0 0 6px;font-size:15px}
+  .modal-in p{margin:0 0 10px;color:var(--ink-2);font-size:13px}
+  .modal-in textarea,.modal-in select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;margin-top:6px}
+  .modal-in textarea{min-height:74px;resize:vertical}
+  .modal-foot{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+  #toasts{position:fixed;left:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:min(560px,92vw)}
+  .toast{background:var(--rail);color:var(--rail-ink);border-radius:8px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 24px -14px rgba(0,0,0,.55)}
+  .toast.bad{background:#5c1616}
+  .toast button{background:#2c3a48;border:1px solid #3d4c5b;color:#fff;border-radius:5px;padding:4px 9px;font-size:12px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media (max-width:1080px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    nav.side{position:static;flex-direction:row;overflow:auto}
+    nav.side hr{display:none}
+    .row{grid-template-columns:minmax(0,1fr)}
+    .acts{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<meta id="hudServedRev" content="{{HUD_REV}}">   <!-- サーバーが実値へ置換（旧サーバーではそのまま残り、比較で未反映を検知） -->
+<header class="rail">
+  <div class="rail-in">
+    <div class="brand"><b>Smart AI Life Lab 運営HUD</b><span id="rev">rev -</span></div>
+    <div class="stats" id="stats"></div>
+    <div class="rail-actions">
+      <a class="btn dark sm" href="/office" style="text-decoration:none;border-color:#4deeea;color:#4deeea">👾 2Dオフィス</a>
+      <button class="btn dark sm" id="btnScout">発掘 Scout</button>
+      <button class="btn dark sm" id="btnPublish">全ラボ 自動執筆</button>
+      <button class="btn dark sm" id="btnReconcile">重複を整理</button>
+      <button class="btn dark sm" id="btnBoundary">境界チェック</button>
+      <button class="btn dark sm" id="btnCms">EmDash CMS</button>
+      <button class="btn dark sm" id="btnRestart">HUD 再起動</button>
+      <button class="btn dark sm" id="btnRefresh">更新 <kbd>R</kbd></button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="side" id="nav" aria-label="パネル">
+    <button data-panel="approve">承認待ち <em id="n-approve">-</em></button>
+    <button data-panel="working">制作中 <em id="n-working">-</em></button>
+    <button data-panel="outbox">成果物 <em id="n-outbox">-</em></button>
+    <button data-panel="trash">ゴミ箱 <em id="n-trash">-</em></button>
+    <hr>
+    <button data-panel="divisions">ラボボード</button>
+    <button data-panel="schedule">進行・期限</button>
+    <button data-panel="track">実績</button>
+    <button data-panel="tools">AIツール <em id="n-tools">-</em></button>
+    <button data-panel="system">システム</button>
+    <hr>
+    <button data-panel="audit">操作ログ</button>
+    <a href="/office" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;border-radius:6px;padding:8px 10px;color:#0f766e;font-weight:700;font-size:13px;background:#e6f4f1;border:1px solid #99d5cc;margin-top:4px">👾 2Dオフィス <em>LIVE</em></a>
+  </nav>
+
+  <main>
+    <div id="banner"></div>
+    <div class="bar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="q" type="search" placeholder="タイトル・要約を検索" autocomplete="off">
+      </label>
+      <div class="chips" id="divChips"></div>
+      <select id="sort" aria-label="並び順">
+        <option value="new">新しい順</option>
+        <option value="old">古い順</option>
+        <option value="div">ラボ別</option>
+      </select>
+      <span class="mono" id="count" style="font-size:12px;color:#6b7b8c"></span>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><h2 id="panelTitle">承認待ち</h2><span class="hint" id="panelHint"></span></div>
+      <div class="rows" id="rows"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="詳細面板">
+  <div class="drawer-head"><h2 id="drawerTitle">詳細</h2><button class="btn sm" id="drawerClose">閉じる</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<dialog class="modal" id="modal">
+  <div class="modal-in">
+    <h2 id="modalTitle"></h2>
+    <p id="modalBody"></p>
+    <div id="modalExtra"></div>
+    <div class="modal-foot"><button class="btn" id="modalNo">中止</button><button class="btn primary" id="modalYes">実行</button></div>
+  </div>
+</dialog>
+
+<div id="toasts"></div>
+<div class="sr" id="sr" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   Smart AI Life Lab 運営HUD v2
+   - 外部CDN依存なし / 静的な見せかけ数値なし（全て実API値）
+   - 削除はゴミ箱経由（復元可能）/ 重複再出現は整理ボタンで退避
+   ============================================================ */
+const SERVED_REV = (() => {
+  const m = document.getElementById('hudServedRev');
+  const v = m ? (m.getAttribute('content') || '') : '';
+  return v.includes('{{') ? '' : v;      // 旧サーバー=未置換 → 空
+})();
+const NL = '\n';   // テンプレートリテラル内の改行を安全に扱う
+const S = {panel:'approve', q:'', div:'all', sort:'new', page:1, per:40,
+           state:null, trash:[], audit:[], tools:null, tel:null, econ:null, ga4:null,
+           gantt:null, divs:null, boundary:null, publishing:false, lastTrash:null};
+
+const DIVNAMES = {smartailife:'総合AI', 'aichi-high':'愛知高校受験', toyotahome:'住まい',
+  'wakwak-money':'家計', nanbyo:'難病', 'ai-hems':'HEMS', 'motor-paper':'モータ論文',
+  'hobby-labs':'ホビー', common:'共通'};
+const ENGINES = [['auto','自動（空いている方：Strata / bc250）'],['strata','Strata GPU（z790-al・0円）'],['bc250','bc250（第2GPU・Mistral 12B・0円）']];
+
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clean = (s)=>String(s==null?'':s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}]/gu,'').replace(/\s+/g,' ').trim();
+const divName = (id)=>DIVNAMES[id] || clean(id) || '共通';
+function fmtDate(v){
+  if(!v) return '';
+  const d = typeof v==='number' ? new Date(v>1e12?v:v*1000) : new Date(v);
+  if(isNaN(d.getTime())) return String(v).slice(0,16);
+  return d.toLocaleString('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+async function jget(p, timeoutMs){
+  let opts = {cache:'no-store'};
+  if(timeoutMs){
+    const ctl = new AbortController();
+    const t = setTimeout(()=>ctl.abort(), timeoutMs);
+    opts.signal = ctl.signal;
+    try { const r = await fetch(p, opts); clearTimeout(t);
+      if(!r.ok) throw new Error(p+' → '+r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  const r=await fetch(p, opts); if(!r.ok) throw new Error(p+' → '+r.status); return r.json();
+}
+let OPS_SESSION_TOKEN = "";   // メモリのみ（localStorage 等には絶対に置かない）
+function authHeaders(extra){
+  const h = Object.assign({}, extra||{});
+  if(OPS_SESSION_TOKEN) h['Authorization'] = 'Bearer ' + OPS_SESSION_TOKEN;
+  return h;
+}
+async function loadOpsToken(){
+  try{
+    const d = await jget('/api/ops_link');
+    const m = (d.url||'').match(/[?&]ops_token=([^&]+)/);
+    OPS_SESSION_TOKEN = m ? decodeURIComponent(m[1]) : "";
+    return !!OPS_SESSION_TOKEN;
+  }catch(e){ return false; }
+}
+async function jpost(p,b){
+  const r=await fetch(p,{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(b||{})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.message || d.error || (p+' → '+r.status));
+  return d;
+}
+
+/* ── 通知・確認 ─────────────────────────────── */
+function toast(msg, opts){
+  opts = opts || {};
+  const t=document.createElement('div'); t.className='toast'+(opts.bad?' bad':'');
+  const s=document.createElement('span'); s.textContent=msg; t.appendChild(s);
+  if(opts.undo){ const b=document.createElement('button'); b.textContent='復元'; b.onclick=opts.undo; t.appendChild(b); }
+  if(opts.action){ const b=document.createElement('button'); b.textContent=opts.action.label; b.onclick=opts.action.run; t.appendChild(b); }
+  $('toasts').appendChild(t); $('sr').textContent=msg;
+  setTimeout(()=>t.remove(), opts.keep || 8000);
+}
+function confirmDo({title, body, extraHTML, danger, run}){
+  $('modalTitle').textContent = title;
+  $('modalBody').textContent = body || '';
+  $('modalExtra').innerHTML = extraHTML || '';
+  const yes = $('modalYes');
+  yes.className = 'btn ' + (danger ? 'danger' : 'primary');
+  yes.textContent = '実行';
+  yes.onclick = async ()=>{ $('modal').close(); try{ await run(); }catch(e){ toast('実行失敗: '+e.message,{bad:true,keep:12000}); } };
+  $('modal').showModal();
+}
+
+/* ── データ読み込み ─────────────────────────── */
+async function loadCore(){
+  // まず軽いAPIだけで即描画する（/api/state が遅い/固まっても画面は使える）
+  const [status, ideasR, outboxR, appr] = await Promise.all([
+    jget('/api/status').catch(()=>({})),
+    jget('/api/ideas').catch(()=>({ideas:[]})),
+    jget('/api/outbox').catch(()=>({outbox:[]})),
+    jget('/api/active_approvals').catch(()=>({approvals:{}}))
+  ]);
+  const list = Array.isArray(ideasR) ? ideasR : (ideasR.ideas || []);
+  let st = { rev:'quick', counts:status,
+    ideas:list.filter(i=>i.status==='pending_approval'||!i.status), working:[],
+    outbox:Array.isArray(outboxR)?outboxR:(outboxR.outbox||[]),
+    approvals:appr.approvals||{}, trash_count:0, duplicates:{pending:0,working:0,items:[]}, boundary_ok:null };
+  S.state = st;
+  render();
+  // 重い集約 (/api/state) は裏で取り、間に合えば差し替える（8秒で打ち切り）
+  try {
+    const full = await jget('/api/state', 8000);
+    if(full && full.ideas){ S.state = full; render(); }
+  } catch(e){ /* 旧サーバー/遅延時は quick 表示のまま */ }
+  S.trash = await jget('/api/trash').then(d=>d.items||[]).catch(()=>[]);
+  S.audit = await jget('/api/audit').then(d=>d.items||[]).catch(()=>[]);
+}
+/* モータ学術論文 (site_id=motor-paper) は一般公開しない内部専用コンテンツ。
+   公開面 (pages.dev) の記事・科ページは未認証でも認証済みでも 404 になるため、
+   HUD からの導線は「今応答している」Motor Workbench (Port 8520) へ張り替える。 */
+let MOTOR_URL = (typeof location !== 'undefined' ? `${location.protocol}//${location.hostname}:8520` : 'http://100.86.91.70:8520');
+async function resolveMotorUrl(){
+  const sameHost = `${location.protocol}//${location.hostname}:8520`;
+  const cands = [sameHost, 'http://100.86.91.70:8520', 'http://192.168.2.11:8520', 'http://192.168.2.100:8520', 'http://192.168.2.10:8520'];
+  for(const u of cands){
+    try{
+      const ctl = new AbortController();
+      const t = setTimeout(()=>ctl.abort(), 1500);
+      await fetch(u + '/api/papers?limit=1', {mode:'no-cors', signal:ctl.signal});
+      clearTimeout(t);
+      MOTOR_URL = u; return u;
+    }catch(e){}
+  }
+  return cands[0];
+}
+const isMotorItem = (it) => !!it && (it.site_id === 'motor-paper' || String(it.slug||it.title||'').toLowerCase().includes('motor-paper'));
+
+async function loadPanelData(){
+  const p = S.panel;
+  try{
+    if(p==='divisions' && !S.divs){
+      const d = await jget('/api/divisions_data');
+      S.divs = d.divisions || d.emdash || [];
+      if(!Array.isArray(S.divs)) S.divs = Object.entries(S.divs||{}).map(([id,info])=>({id, shortName:info.title||id, mission:'', features:[], roadmap:[]}));
+      await resolveMotorUrl();
+      S.divs = (S.divs||[]).map(x => x && x.id === 'motor-paper' ? { ...x, url: MOTOR_URL, localOnly: true } : x);
+    }
+    if(p==='schedule' && !S.gantt) S.gantt = (await jget('/api/divisions_schedule')).divisions_schedule || [];
+    if(p==='track' && !S.track) S.track = await jget('/api/track_record').catch(()=>null);
+    if(p==='tools' && !S.tools) S.tools = await jget('/api/division_ai_tools');
+    if(p==='system'){
+      if(!S.tel) S.tel = await jget('/api/cluster_telemetry_live').catch(()=>null);
+      if(!S.econ) S.econ = await jget('/api/telemetry_economics').catch(()=>null);
+      if(!S.ga4) S.ga4 = ((await jget('/api/ga4_strategy').catch(()=>({})))).strategy || null;
+      if(S.boundary===null) S.boundary = await jget('/api/public_boundary').catch(()=>null);
+    }
+  }catch(e){ /* パネル副データが欠落しても一覧は出せる */ }
+}
+
+/* ── フィルタ・並び ─────────────────────────── */
+function matches(it){
+  if(S.div!=='all'){ const d=it.site_id||it.division_id||it.division||'smartailife'; if(d!==S.div) return false; }
+  if(!S.q) return true;
+  const q=S.q.toLowerCase();
+  return [it.title,it.name,it.summary,it.snippet,it.id,(it.tags||[]).join(' '),it.slug,it.type_label]
+    .join(' ').toLowerCase().includes(q);
+}
+function stamp(x){ const v=x.updated_at||x.created_at||x.date||x.timestamp||0;
+  return typeof v==='number' ? (v>1e12?v:v*1000) : (new Date(v).getTime()||0); }
+function sortList(a){
+  if(S.sort==='div') return a.slice().sort((x,y)=>String(x.site_id||x.division||'').localeCompare(String(y.site_id||y.division||'')) || stamp(y)-stamp(x));
+  return a.slice().sort((x,y)=> S.sort==='old' ? stamp(x)-stamp(y) : stamp(y)-stamp(x));
+}
+function renderChips(){
+  const ids=new Set();
+  (S.state.ideas||[]).forEach(i=>{ const d=i.site_id||i.division; if(d) ids.add(d); });
+  (S.state.outbox||[]).forEach(i=>{ const d=i.site_id||i.division; if(d) ids.add(d); });
+  const box=$('divChips'); box.innerHTML='';
+  const mk=(id,label)=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=label;
+    b.setAttribute('aria-pressed', String(S.div===id)); b.onclick=()=>{S.div=id;S.page=1;render();}; box.appendChild(b); };
+  mk('all','全ラボ');
+  [...ids].sort().forEach(id=>mk(id, divName(id)));
+}
+
+/* ── 行の組み立て ───────────────────────────── */
+function btn(label, kind, fn, title){ const b=document.createElement('button'); b.className='btn sm'+(kind?' '+kind:''); b.textContent=label; b.onclick=fn; if(title) b.title=title; return b; }
+function row(titleHTML, metaHTML, summary, acts){
+  const d=document.createElement('div'); d.className='row';
+  const left=document.createElement('div');
+  left.innerHTML = `<h3>${titleHTML}</h3>` + (summary?`<p>${summary}</p>`:'') + `<div class="meta">${metaHTML}</div>`;
+  const a=document.createElement('div'); a.className='acts'; (acts||[]).forEach(x=>a.appendChild(x));
+  d.append(left,a); return d;
+}
+
+function ideaRow(it){
+  const id = it.id || (it.filename?String(it.filename).replace('.json',''):'');
+  const div = it.site_id || it.division || 'smartailife';
+  const st = (S.state.approvals||{})[id] || {};
+  const tags = [`<span class="tag div">${esc(divName(div))}</span>`];
+  if(it.category) tags.push(`<span class="tag">${esc(it.category)}</span>`);
+  if(st.status==='running') tags.push('<span class="tag warn">生成中</span>');
+  if(st.status==='completed') tags.push('<span class="tag ok">生成完了・後片付け待ち</span>');
+  if(st.status==='error') tags.push(`<span class="tag bad">生成失敗</span>`);
+  if(it.age_days>=3) tags.push(`<span class="tag warn">${it.age_days}日 未処理</span>`);
+  const meta = tags.join('')
+    + `<span>${esc(id)}</span>`
+    + (it.score&&it.score.total?`<span>score ${esc(it.score.total)}</span>`:'')
+    + (it.created_at?`<span>${esc(fmtDate(it.created_at))}</span>`:'')
+    + (it.source_name?`<span>出典 ${esc(clean(it.source_name))}</span>`:'');
+  const acts=[
+    btn('承認して執筆','primary',()=>approveFlow(it,id)),
+    btn('却下','',()=>confirmDo({title:'企画を却下します', body:it.title+'　（履歴に記録し、同じネタの再出現を止めます）',
+      run:async()=>{ const d=await jpost('/api/reject',{idea_id:id}); toast(d.message||'却下しました'); await refresh(); }})),
+    btn('ゴミ箱','danger',()=>trashFlow({idea_id:id, kind:'企画', title:it.title})),
+    btn('参照元','',()=>{ const u=pickSourceUrl(it); if(!u){ toast('この企画には参照元URLがありません'); return; } window.open(u,'_blank','noopener'); }, '見出し検索で参照元を開きます（Google News リンクは直接開けないため）'),
+    btn('詳細','',()=>openIdea(it,id)),
+  ];
+  return row(esc(it.title||id), meta, esc(clean(it.summary||it.snippet||'')), acts);
+}
+function workingRow(it){
+  const div = (it.id||'').split('_')[2] || 'smartailife';
+  const ws = it.writing_status || 'unknown';
+  const tags=[`<span class="tag div">${esc(divName(div))}</span>`];
+  tags.push(ws==='completed'?'<span class="tag ok">生成完了</span>':ws==='running'?'<span class="tag warn">生成中</span>'
+    :ws==='error'?'<span class="tag bad">失敗</span>':'<span class="tag warn">状態不明（取り残し）</span>');
+  if(it.age_days>=2) tags.push(`<span class="tag warn">${it.age_days}日 放置</span>`);
+  const meta = tags.join('') + `<span>${esc(it.id||'')}</span>` + (it.created_at?`<span>${esc(fmtDate(it.created_at))}</span>`:'');
+  const acts=[
+    it.path?btn('本文を見る','',()=>openText(it.path, it.title)):null,
+    btn('ゴミ箱','danger',()=>trashFlow({path:it.path, kind:'制作中', title:it.title})),
+  ].filter(Boolean);
+  return row(esc(it.title||it.id), meta, esc(clean(it.error||'')), acts);
+}
+function outboxRow(it){
+  const st = it.status||'';
+  const cls = String(st).startsWith('published')?'ok':(st==='draft'?'warn':'');
+  const meta = `<span class="tag div">${esc(divName(it.site_id||it.division))}</span>`
+    + `<span class="tag ${cls}">${esc(st||'-')}</span>`
+    + `<span>${esc(it.slug||'')}</span>`
+    + (it.size?`<span>${(it.size/1024).toFixed(1)}KB</span>`:'')
+    + `<span>${esc(fmtDate(it.updated_at))}</span>`;
+  const acts=[
+    String(st).startsWith('published')?(isMotorItem(it)?btn('論文DB(ローカル)','',async()=>{ await resolveMotorUrl(); window.open(MOTOR_URL,'_blank','noopener'); },'モータ論文は一般公開していません — ローカル Motor Workbench (Port 8520) を開きます'):btn('公開記事','',()=>window.open('https://ai-living-lab.pages.dev/articles/'+encodeURIComponent(it.slug||''),'_blank','noopener'),'公開面を開く')):null,
+    it.path?btn('本文を見る','',()=>openText(it.path, it.title)):null,
+    btn('非公開(draft)','',()=>confirmDo({title:'記事を非公開（下書き）に戻します', body:it.title,
+      run:async()=>{ const d=await jpost('/api/unpublish',{slug:it.slug, path:it.path}); toast(d.message||'下書きに戻しました'); await refresh(); }})),
+    btn('削除','danger',()=>confirmDo({title:'記事を削除します', body:it.title+'　（公開面 EmDash とローカル実体の両方から削除し、実体はゴミ箱へ。同じネタの再提案も止めます）', danger:true,
+      run:async()=>{ const d=await jpost('/api/delete_post',{slug:it.slug, path:it.path, title:it.title});
+        S.lastTrash = d.trash_name || null;
+        const msg = d.message || '削除しました';
+        const warn = d.emdash_ok===false;
+        toast(msg,{bad:warn,keep:warn?14000:9000,undo:async()=>{ try{ const r=await jpost('/api/restore',{trash_name:d.trash_name}); toast(r.message||'ゴミ箱から復元しました（公開面は自動では戻りません）'); }catch(e){ toast('復元失敗: '+e.message,{bad:true}); } await refresh(); }});
+        await refresh(); }})),
+    btn('SNS展開','',()=>confirmDo({title:'ショート／Xポストへ展開します', body:it.title,
+      run:async()=>{ await jpost('/api/repurpose',{path:it.path}); toast('展開ジョブを開始しました'); }})),
+  ].filter(Boolean);
+  return row(esc(it.title||it.slug), meta, '', acts);
+}
+function trashRow(it){
+  const meta = `<span class="tag">${esc(it.kind||'item')}</span>`
+    + `<span class="tag warn">${esc(it.reason||'理由なし')}</span>`
+    + `<span>元: ${esc(it.original_dir||'')}</span>`
+    + `<span>${esc(fmtDate(it.trashed_at))}</span>`;
+  const acts=[
+    btn('復元','primary',async()=>{ try{ const d=await jpost('/api/restore',{trash_name:it.trash_name}); toast(d.message||'復元しました'); await refresh(); }catch(e){ toast('復元失敗: '+e.message,{bad:true}); } }),
+    btn('中身を見る','',()=>openText('/app/ai_company/pipeline/06_trash/'+it.trash_name, it.title||it.original)),
+  ];
+  return row(esc(it.title||it.original||it.trash_name), meta, esc(clean(it.snippet||'')), acts);
+}
+
+/* ── 面板 ───────────────────────────────────── */
+const PANELS = {
+  approve:['承認待ち','承認すると空いているローカルGPU（Strata / bc250）で執筆→EmDash入稿→SNS展開まで進みます'],
+  working:['制作中','生成中・完了・失敗・取り残し。2日以上放置はゴミ箱で整理できます'],
+  outbox:['成果物 (outbox)','生成済み記事の一覧。削除はゴミ箱経由なので復元可能です'],
+  trash:['ゴミ箱','削除した実体はここに保持されます（復元可能 / 完全消去は操作ログ後に「完全消去」でのみ）'],
+  divisions:['ラボボード','8ラボの使命・機能・ロードマップ進捗'],
+  schedule:['進行・期限','ラボ別タスクの期限・担当・進捗（期限超過は強調）'],
+  track:['実績','日別公開実績・期限遵守率・期限超過タスク（直近14日）'],
+  tools:['LAB AI TOOL','ラボへの組み込み候補。「興味ない」で次回から除外します'],
+  system:['システム','クラスタ遥測・推論コスト・GA4戦略・公開/運営境界チェック'],
+  audit:['操作ログ','HUD上で実行した承認・却下・削除・復元・生成の記録'],
+};
+function renderShell(){
+  $('panelTitle').textContent = PANELS[S.panel][0];
+  $('panelHint').textContent = PANELS[S.panel][1];
+  const searchable=['approve','working','outbox','trash','tools'].includes(S.panel);
+  $('q').closest('.search').style.display = searchable?'':'none';
+  $('divChips').style.display = ['approve','working','outbox'].includes(S.panel)?'':'none';
+  $('sort').style.display = searchable?'':'none';
+  $('nav').querySelectorAll('button[data-panel]').forEach(b=>b.setAttribute('aria-current', String(b.dataset.panel===S.panel)));
+}
+async function render(){
+  if(!S.state) await loadCore();
+  renderShell(); renderChips(); renderStats(); renderBanner();
+  const box=$('rows'); box.innerHTML=''; $('pager').innerHTML='';
+  await loadPanelData();
+  if(S.panel==='approve'){ paint(sortList((S.state.ideas||[]).filter(matches)), ideaRow); }
+  else if(S.panel==='working'){ paint(sortList((S.state.working||[]).filter(matches)), workingRow); }
+  else if(S.panel==='outbox'){ paint(sortList((S.state.outbox||[]).filter(matches)), outboxRow); }
+  else if(S.panel==='trash'){ paint(S.trash.filter(matches), trashRow); }
+  else if(S.panel==='divisions'){ renderDivisions(); }
+  else if(S.panel==='schedule'){ renderGantt(); }
+  else if(S.panel==='track'){ renderTrack(); }
+  else if(S.panel==='tools'){ renderTools(); }
+  else if(S.panel==='system'){ renderSystem(); }
+  else if(S.panel==='audit'){ renderAudit(); }
+}
+function paint(list, makeRow){
+  if(!list.length){ $('rows').innerHTML='<div class="empty">該当する項目はありません</div>'; $('count').textContent='0 件'; return; }
+  const pages=Math.max(1, Math.ceil(list.length/S.per));
+  if(S.page>pages) S.page=pages;
+  list.slice((S.page-1)*S.per, S.page*S.per).forEach(it=>$('rows').appendChild(makeRow(it)));
+  $('count').textContent=list.length+' 件';
+  const p=$('pager');
+  if(S.panel==='trash' && list.length){
+    const purge=btn('ゴミ箱を完全消去','danger',()=>confirmDo({title:'ゴミ箱の中身を完全消去します', body:`${list.length} 件を復元不能で削除します。操作ログには記録が残ります。`, danger:true,
+      run:async()=>{ const d=await jpost('/api/empty_trash',{}); toast(d.message||'完全消去しました'); await refresh(); }}));
+    p.appendChild(purge);
+  }
+  const prev=btn('前へ','',()=>{S.page--;render();}); const next=btn('次へ','',()=>{S.page++;render();});
+  if(S.page<=1) prev.disabled=true; if(S.page>=pages) next.disabled=true;
+  const lab=document.createElement('span'); lab.className='mono'; lab.textContent=`${S.page} / ${pages}`;
+  p.append(prev, lab, next);
+}
+
+/* ── 上部ステータス & バナー ────────────────── */
+function renderStats(){
+  const c=(S.state&&S.state.counts)||{}, dup=(S.state&&S.state.duplicates)||{};
+  const dupTotal=(dup.pending||0)+(dup.working||0);
+  const bOk = S.boundary ? S.boundary.ok : (S.state&&S.state.boundary_ok);
+  $('rev').textContent='rev '+((S.state&&S.state.rev)||SERVED_REV||'-');
+  const cells=[
+    ['承認待ち', c.pending_approval, ''],
+    ['制作中', c.working, ''],
+    ['成果物', c.outbox_ready, ''],
+    ['うち公開済', c.outbox_published, 'good'],
+    ['ゴミ箱', c.trash, ''],
+    ['重複再出現', dupTotal, dupTotal?'alert':'good'],
+    ['公開境界', bOk===undefined||bOk===null?'-':(bOk?'OK':'NG'), bOk?'good':(bOk===false?'alert':'')],
+  ];
+  $('stats').innerHTML=cells.map(([k,v,cls])=>{
+    const c2 = (cls==='alert'&&v&&v!==0)?'alert':(cls==='good'?'good':'');
+    return `<div class="stat ${c2}"><i>${k}</i><b>${v==null?'-':esc(String(v))}</b></div>`;
+  }).join('');
+  $('n-approve').textContent = c.pending_approval ?? '-';
+  $('n-working').textContent = c.working ?? '-';
+  $('n-outbox').textContent = c.outbox_ready ?? '-';
+  $('n-trash').textContent = (c.trash ?? S.trash.length) ?? '-';
+  $('n-tools').textContent = (S.tools&&S.tools.total_tools) ?? '-';
+}
+function renderBanner(){
+  const b=$('banner'); b.innerHTML='';
+  const dup=(S.state&&S.state.duplicates)||{}; const total=(dup.pending||0)+(dup.working||0);
+  if(total>0){
+    const d=document.createElement('div'); d.className='banner';
+    const s=document.createElement('span');
+    s.innerHTML=`<b>却下・公開・アーカイブ済みと重複する企画が ${total} 件</b>（承認待ち ${dup.pending||0} / 制作中 ${dup.working||0}）。放置すると承認待ちに再出現し続けます。`;
+    d.appendChild(s);
+    d.appendChild(btn('まとめてゴミ箱へ退避','primary',reconcileFlow));
+    b.appendChild(d);
+  }
+  if(S.boundary && S.boundary.ok===false){
+    const d=document.createElement('div'); d.className='banner bad';
+    const s=document.createElement('span'); s.innerHTML='<b>公開/運営境界チェック NG</b>　公開面に運営導線が混入しています。システムパネルで内訳を確認してください。';
+    d.appendChild(s); d.appendChild(btn('内訳を見る','',()=>{S.panel='system';render();})); b.appendChild(d);
+  }
+  if(S.publishing){ const d=document.createElement('div'); d.className='banner good'; d.textContent='全ラボ 自動執筆バッチが実行中です（完了は自動で反映されます）'; b.appendChild(d); }
+}
+async function reconcileFlow(){
+  const dry=await jpost('/api/reconcile',{dry_run:true});
+  const n=((dry.result||dry).purged||[]).length;
+  if(!n){ toast('現在、整理対象の重複はありません'); return; }
+  confirmDo({title:`重複 ${n} 件をゴミ箱へ退避します`, body:'完全削除ではありません。ゴミ箱から復元でき、操作ログに記録されます。',
+    run:async()=>{ const r=await jpost('/api/reconcile',{dry_run:false});
+      toast((r.message||'退避しました')+`（${n}件）`,{keep:10000,action:{label:'ゴミ箱を見る',run:()=>{S.panel='trash';S.page=1;render();}}});
+      await refresh(); }});
+}
+
+/* ── ラボ / 進行 / ツール ─────────────────── */
+function renderDivisions(){
+  const list=S.divs||[]; $('count').textContent=list.length+' ラボ';
+  if(!list.length){ $('rows').innerHTML='<div class="empty">ラボデータがありません</div>'; return; }
+  const wrap=document.createElement('div'); wrap.className='grid c2'; wrap.style.padding='12px 14px';
+  list.forEach(d=>{
+    const rm=d.roadmap||[]; const done=rm.filter(r=>r.done).length; const pct=rm.length?Math.round(done/rm.length*100):0;
+    const c=document.createElement('div'); c.className='card';
+    c.innerHTML=`<h3>${esc(clean(d.shortName||d.division_name||d.name||d.id))}</h3>
+      <div class="kv"><i>使命</i><span>${esc(clean(d.mission||''))}</span>
+        <i>機能</i><span>${esc((d.features||[]).map(clean).join(' / ')||'-')}</span>
+        <i>残タスク</i><span>${rm.length-done} / ${rm.length}</span>
+        <i>投稿数</i><span>${d.post_count??'-'}</span></div>
+      <div class="barline"><span style="width:${pct}%"></span></div>
+      <div class="meta"><span class="tag div">${esc(d.id||d.site_id||'')}</span><span>${pct}% 完了</span>
+        ${d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener">${d.localOnly?'ローカル専用 (Motor Workbench)':'公開面'}</a>`:''}</div>`;
+    wrap.appendChild(c);
+  });
+  $('rows').appendChild(wrap);
+}
+function renderGantt(){
+  const list=S.gantt||[]; $('count').textContent=list.length+' ラボ';
+  if(!list.length){ $('rows').innerHTML='<div class="empty">スケジュールデータがありません</div>'; return; }
+  const t0=new Date(); t0.setHours(0,0,0,0);
+  let minD=t0.getTime()-7*864e5, maxD=t0.getTime()+14*864e5;
+  for(const g of list) for(const t of g.tasks||[]){
+    for(const k of ['start','end']){
+      const v=t[k]; if(!v) continue;
+      const tm=new Date(String(v).slice(0,10)+'T00:00:00').getTime();
+      if(!isNaN(tm)){ if(tm<minD) minD=tm; if(tm>maxD) maxD=tm; }
+    }
+  }
+  const span=Math.max(1,(maxD-minD)/864e5);
+  const px=tm=>Math.max(0,Math.min(100,(tm-minD)/span*100));
+  const ticks=[];
+  const step=span>28?7:span>12?3:1;
+  for(let d=new Date(minD); d.getTime()<=maxD; d.setDate(d.getDate()+step)) ticks.push((d.getMonth()+1)+'/'+d.getDate());
+  const axis=`<div class="gantt-plot"><div class="gantt-axis">${ticks.map((l,i)=>`<span style="left:${i/(ticks.length-1||1)*100}%">${l}</span>`).join('')}<div class="today-mark" style="left:${px(t0.getTime())}%"><b>今日</b></div></div>`;
+  const legend=`<div class="gantt-legend"><span><i style="background:#9ccfae;border:1px solid var(--ok)"></i>完了</span><span><i style="background:#cfe3e1;border:1px solid var(--accent)"></i>進捗中</span><span><i style="background:#f2c4c4;border:1px dashed var(--bad)"></i>期限超過</span><span><i style="background:#e6e9ee;border:1px solid var(--line)"></i>未着手</span><span style="margin-left:auto"><span style="display:inline-block;width:2px;height:10px;background:var(--ink-3);vertical-align:-1px;margin-right:4px"></span>期限</span></div>`;
+  let h=axis+legend;
+  for(const g of list){
+    const tasks=(g.tasks||[]).filter(t=>t.start||t.end);
+    if(!tasks.length) continue;
+    const done=(g.tasks||[]).filter(t=>String(t.status).toLowerCase()==='done').length;
+    const late=(g.tasks||[]).filter(t=>{
+      const st=String(t.status||'').toLowerCase();
+      const dl=String(t.deadline||t.end||'').slice(0,10);
+      return st!=='done' && dl && dl<t0.toISOString().slice(0,10);
+    }).length;
+    const rows=tasks.map(t=>{
+      const st=String(t.status||'').toLowerCase();
+      const s=String(t.start||t.end||'').slice(0,10);
+      const e=String(t.end||s).slice(0,10);
+      const sT=new Date(s+'T00:00:00').getTime(), eT=new Date(e+'T00:00:00').getTime();
+      const sP=px(Math.min(sT,eT)), w=Math.max(0.8,px(Math.max(sT,eT))-sP);
+      const dl=String(t.deadline||'').slice(0,10);
+      const dlP=dl?px(new Date(dl+'T00:00:00').getTime()):null;
+      const isLate=st!=='done' && dl && dl<t0.toISOString().slice(0,10);
+      const cls=st==='done'?'done':isLate?'late':st==='todo'?'todo':'on';
+      const pct=t.progress!=null?Math.round(t.progress):null;
+      const tip=`${clean(g.division_name||g.division_id)} / ${clean(t.title)}　${s}〜${e}${dl?` 期限${dl}`:''}${isLate?' ⚠期限超過':''}${pct!=null?` 進捗${pct}%`:''}`;
+      return `<div class="gantt-row" title="${esc(tip)}"><div class="bar ${cls}" style="left:${sP}%;width:${w}%"></div>`
+        + (pct!=null&&pct>0?`<div class="fill" style="left:${sP}%;width:${w*pct/100}%"></div>`:'')
+        + (dlP!=null?`<div class="dl${isLate?' late':''}" style="left:${dlP}%"></div>`:'')
+        + (pct!=null?`<span class="pct">${pct}%</span>`:'') + `</div>`;
+    }).join('');
+    h+=`<div class="gantt-block"><div class="gantt-head"><b>${esc(clean(g.division_name||g.division_id))}</b><span class="sum">完了 ${done}/${g.tasks?.length||0}${late?` ・期限超過 <span class="tag bad">${late}</span>`:''}</span></div>`
+      + rows + `<div class="gantt-today" style="left:${px(t0.getTime())}%"></div></div>`;
+  }
+  h+='</div>';
+  $('rows').innerHTML=h;
+}
+function renderTrack(){
+  const T=S.track;
+  $('count').textContent='';
+  if(!T||!T.days){ $('rows').innerHTML='<div class="empty">実績データがまだありません（初回はサーバー起動後に自動生成されます）</div>'; return; }
+  const tot=T.totals||{}, kb=T.kanban||{}, dl=T.deadline||{};
+  const today=T.days[T.days.length-1]||{};
+  const wrap=document.createElement('div');
+  wrap.innerHTML=`
+  <div class="tr-card" style="padding:14px 16px">
+    <h3 style="margin:0 0 8px;font-size:13px">期限遵守 <span class="tag ${dl.on_time_rate!=null&&dl.on_time_rate>=80?'ok':dl.overdue?'bad':'warn'}">${dl.on_time_rate!=null?dl.on_time_rate+'%':'-'}</span></h3>
+    <div class="tr-kpis">
+      <div><i>期限内に完了</i><b style="color:var(--ok)">${dl.done??'-'}</b></div>
+      <div><i>期限超過（未完了）</i><b style="color:${dl.overdue?'var(--bad)':'inherit'}">${dl.overdue??'-'}</b></div>
+      <div><i>今後（期限あり）</i><b>${dl.upcoming??'-'}</b></div>
+      <div><i>公開記事 累計</i><b>${tot.articles_published??'-'}</b></div>
+      <div><i>直7日 / 前7日</i><b>${tot.last7??'-'} / <span style="color:${(tot.last7||0)<(tot.prev7||0)?'var(--bad)':'var(--ok-ink)'}">${tot.prev7??'-'}</span></b></div>
+      <div><i>今日</i><b>${today.published??0} 本</b></div>
+    </div>
+  </div>
+  <div class="tr-card"><h3 style="margin:0 0 4px;font-size:13px">日別 記事公開数（直近14日・左7日=前期）</h3>
+    <div class="bars-chart">${barsHTML(T.days)}</div>
+    <div class="bars-x">${T.days.map(d=>`<span title="${d.date}">${d.date.slice(5).replace('-','/')}</span>`).join('')}</div>
+  </div>`;
+  if(kb.open!=null){
+    const kbCard=document.createElement('div'); kbCard.className='tr-card';
+    kbCard.innerHTML=`<h3 style="margin:0 0 8px;font-size:13px">カンバン（Hermes 中央）</h3><div class="tr-kpis">
+      <div><i>未完了</i><b>${kb.open}</b></div><div><i>累計完了</i><b style="color:var(--ok-ink)">${kb.done_total??'-'}</b></div>
+      <div><i>直7日完了</i><b>${(kb.daily_done||{})&&Object.values(kb.daily_done).reduce((a,b)=>a+b,0)}</b></div></div>`;
+    wrap.appendChild(kbCard);
+  }
+  const late=(dl.overdue_items||[]).length;
+  if(late){
+    const card=document.createElement('div'); card.className='tr-card';
+    card.innerHTML=`<h3 style="margin:0 0 8px;font-size:13px">期限超過タスク <span class="tag bad">${late} 件</span></h3>
+      <ul class="tasks">${(dl.overdue_items||[]).map(t=>`<li><span><b>${esc(clean(t.title))}</b> <span class="mono" style="font-size:11px;color:#6b7b8c">${esc(clean(t.division))}</span></span>
+      <span class="meta" style="margin:0"><span class="tag bad">期限 ${esc(t.deadline)}（+${t.overdue_days}日）</span><span>${t.progress!=null?esc(t.progress+'%'):'-'}</span></span></li>`).join('')}</ul>`;
+    wrap.appendChild(card);
+  }
+  const sites=Object.entries(tot.sites||{});
+  if(sites.length){
+    const sc=document.createElement('div'); sc.className='tr-card';
+    sc.innerHTML=`<h3 style="margin:0 0 8px;font-size:13px">ラボ別 公開記事数</h3>
+      <div class="tr-kpis">${sites.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><i>${esc(clean(k))}</i><b>${v}</b></div>`).join('')}</div>`;
+    wrap.appendChild(sc);
+  }
+  const meta=document.createElement('div'); meta.style.cssText='padding:10px 16px'; meta.className='meta';
+  meta.textContent='更新 '+T.generated_at;
+  wrap.append(meta);
+  $('rows').appendChild(wrap);
+}
+function barsHTML(days){
+  const mx=Math.max(1,...days.map(d=>d.published));
+  const half=days.length/2;
+  return days.map((d,i)=>{
+    const h=Math.max(2,d.published/mx*100);
+    const cls=d.published===0?'zero':(i>=half&&d.published===0?'zero late':'');
+    const prev=i<half;
+    return `<div class="bcol ${cls}" title="${d.date}: ${d.published}本"><i style="height:${h}%" class="${prev?'prev':''}"></i></div>`;
+  }).join('');
+}
+function renderTools(){
+  const t=S.tools||{items:[]}; const list=sortList((t.items||[]).filter(matches));
+  $('count').textContent=`${list.length} 件（除外済 ${t.dismissed_count||0}）`;
+  const bar=document.createElement('div'); bar.style.cssText='padding:8px 14px;border-bottom:1px solid var(--line-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  const lab=document.createElement('span'); lab.className='mono'; lab.style.cssText='font-size:11.5px;color:#6b7b8c';
+  lab.textContent=`更新 ${t.last_updated||'-'} / 新規 ${t.new_discoveries_count||0}`;
+  bar.append(lab, btn('ツールプールを更新','',async()=>{ try{ const d=await jpost('/api/refresh_division_tools',{trigger:'hud_refresh'}); S.tools=d.data||null; toast(d.message||'更新しました'); await render(); }catch(e){ toast('更新失敗: '+e.message,{bad:true}); } }));
+  $('rows').appendChild(bar);
+  if(!list.length){ $('rows').innerHTML+='<div class="empty">表示中のツールはありません</div>'; return; }
+  paint(list, i=>{
+    const meta=`<span class="tag div">${esc(divName(i.division_id||i.division))}</span>`
+      + `<span class="tag">${esc(clean(i.type_label||'ツール'))}</span>`
+      + (i.is_new_discovery?'<span class="tag bad">新着</span>':'')
+      + `<span>${esc(clean(i.source_name||''))}</span><span>${esc(fmtDate(i.updated_at))}</span>`;
+    const acts=[
+      btn('興味ない','danger',()=>confirmDo({title:'このツールを除外します', body:clean(i.title)+'　（今後この枠では再表示せず、代替と入れ替えます）',
+        run:async()=>{ await jpost('/api/dismiss_division_tool',{tool_id:i.id}); S.tools=null; toast('除外し代替を補充しました'); await render(); }})),
+      btn('取り込みを壁打ち','',()=>consultTool(i)),
+      i.url?btn('公式','',()=>window.open(i.url,'_blank','noopener'),'公式ページを開く'):null,
+    ].filter(Boolean);
+    return row(esc(clean(i.title)), meta, esc(clean(i.summary_ja||i.summary||'')), acts);
+  });
+}
+function consultTool(i){
+  const title=clean(i.title_ja||i.title||'機能'), summary=clean(i.summary_ja||i.summary||'');
+  const specs=(i.specs||[]).map(clean).join(' / ')||'自律化連携';
+  const agy=`【Antigravity 実装プロンプト】\n目的: AIカンパニー各ラボに「${title}」を取り込み自律化パイプラインを作る。\n概要: ${summary}\n技術要素: ${specs}\n\n依頼:\n1. 現行構成（Astro 5 / Cloudflare Pages / EmDash+D1 / NAS Docker / Tailscale / Strata GPU）への最も低コストで堅牢な組み込み構成とデータフローを提案\n2. 実装コード・Docker設定・MCPサーバー案\n3. クラウドAPI消費をゼロに近づけるルーティング設計（Strata優先）`;
+  const hermes=`【Hermes 自律タスク化プロンプト】\n「${title}」を日次またはイベント駆動で自動実行するタスク設計（SOP・Runnerスクリプト・状態管理・カンバン連携）を立案してください。\n概要: ${summary}\n要素: ${specs}`;
+  $('drawerTitle').textContent='取り込み実現の壁打ち';
+  $('drawerBody').innerHTML=`<div class="meta" style="margin:0 0 10px"><span class="tag div">${esc(divName(i.division_id||i.division))}</span><span class="tag">${esc(clean(i.type_label||'ツール'))}</span></div>
+    <p>${esc(summary)}</p><h4>Antigravity 用</h4><textarea class="prompt" id="pAgy" readonly>${esc(agy)}</textarea>
+    <div class="drawer-actions"><button class="btn sm" data-copy="pAgy">コピー</button></div>
+    <h4>Hermes 用</h4><textarea class="prompt" id="pHermes" readonly>${esc(hermes)}</textarea>
+    <div class="drawer-actions"><button class="btn sm" data-copy="pHermes">コピー</button></div>`;
+  $('drawerBody').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    const ta=$(b.dataset.copy); ta.focus(); ta.select();
+    const ok=()=>{ b.textContent='コピーしました'; setTimeout(()=>b.textContent='コピー',2000); };
+    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(ok).catch(()=>{ document.execCommand('copy'); ok(); });
+    else { document.execCommand('copy'); ok(); }
+  });
+  $('drawer').setAttribute('open','');
+}
+
+/* ── システム / ログ ────────────────────────── */
+function renderSystem(){
+  const tel=S.tel||{}, ec=(S.econ&&S.econ.economics)||{}, gpu=(S.econ&&S.econ.gpu_cluster)||{}, b=S.boundary||{};
+  const counts=(tel.hermes_agent||{}).counts||{};
+  const grid=document.createElement('div'); grid.className='grid c2'; grid.style.padding='12px 14px';
+  const k1=document.createElement('div'); k1.className='card';
+  k1.innerHTML=`<h3>クラスタ遥測 <span class="tag ${tel.status==='ok'||(tel.health_score||0)>=80?'ok':'warn'}">${esc(tel.status_label||'-')} ${tel.health_score??''}</span></h3>
+    <div class="kv"><i>Strata</i><span class="mono">${(tel.strata_gpu||{}).online?' ONLINE ':' OFFLINE '}${(tel.strata_gpu||{}).latency_ms!=null?esc((tel.strata_gpu||{}).latency_ms+' ms'):''} ${esc((tel.strata_gpu||{}).model||'')}</span>
+      <i>NAS engine</i><span class="mono">${esc((tel.nas_engine||{}).status||'-')}</span>
+      <i>カンバン</i><span class="mono">todo ${counts.todo??'-'} / 進行 ${counts.in_progress??'-'} / 予定 ${counts.scheduled??'-'} / 完了 ${counts.done??'-'}</span>
+      <i>次回ジョブ</i><span class="mono">${esc(((tel.hermes_agent||{}).scheduled_jobs||[]).slice(0,3).map(j=>j.name+' '+j.next_run_at).join(' / ')||'-')}</span>
+      <i>更新</i><span class="mono">${esc(tel.timestamp||'-')}</span></div>`;
+  const k2=document.createElement('div'); k2.className='card';
+  k2.innerHTML=`<h3>推論コスト</h3><div class="kv">
+      <i>累積トークン</i><span class="mono">${(ec.total_tokens||0).toLocaleString()}</span>
+      <i>Strata</i><span class="mono">${(ec.strata_tokens||0).toLocaleString()} tok</span>
+      <i>OpenRouter</i><span class="mono">${(ec.openrouter_tokens||0).toLocaleString()} tok</span>
+      <i>Gemini</i><span class="mono">${(ec.gemini_tokens||0).toLocaleString()} tok</span>
+      <i>ローカル比率</i><span class="mono">${ec.local_ratio_pct??'-'}%</span>
+      <i>クラウド実費</i><span class="mono">${ec.actual_cloud_cost_yen??'-'} 円（${ec.actual_cloud_cost_usd??'-'} USD）</span>
+      <i>換算削減額</i><span class="mono">${ec.saved_yen??'-'} 円</span>
+      <i>GPU</i><span class="mono">${esc((gpu.main_gpu||{}).name||'-')} / ${esc((gpu.sub_gpu||{}).name||'-')}</span></div>`;
+  const ga4=S.ga4||{}, sm=ga4.summary||{};
+  const k3=document.createElement('div'); k3.className='card';
+  k3.innerHTML=`<h3>GA4 週次戦略</h3><div class="kv">
+      <i>状態</i><span>${esc(ga4.status_label||'-')} <span class="mono">${esc(ga4.status||'')}</span></span>
+      <i>対象期間</i><span class="mono">${esc(ga4.period||'-')}</span>
+      <i>次回実行</i><span class="mono">${esc(ga4.next_run||'-')}</span>
+      <i>アクティブ / SESSION</i><span class="mono">${sm.active_users??'-'} / ${sm.sessions??'-'}</span>
+      <i>直帰率</i><span class="mono">${sm.bounce_rate_pct??'-'}%</span>
+      <i>重点</i><span>${esc((ga4.strategic_priorities||[]).map(p=>clean(p.title)).join(' / ')||'-')}</span></div>`;
+  const row3=document.createElement('div'); row3.style.marginTop='10px';
+  row3.appendChild(btn('GA4バッチを今実行','',async()=>{ try{ const d=await jpost('/api/run_ga4_strategy',{}); toast(d.message||'実行を開始しました'); S.ga4=null; await render(); }catch(e){ toast('実行失敗: '+e.message,{bad:true}); } }));
+  k3.appendChild(row3);
+  const gates=(b.gate_results||[]).map(g=>`<li><span><b class="mono">${esc(g.path)}</b></span>
+    <span class="meta" style="margin:0"><span class="tag ${g.ok?'ok':'bad'}">${esc(g.status)} / 期待 ${esc(JSON.stringify(g.expected))}</span>${g.build_rev?`<span>build ${esc(g.build_rev)}</span>`:''}</span></li>`).join('');
+  const findings=(b.static_findings||[]).length+(b.live_findings||[]).length;
+  const k4=document.createElement('div'); k4.className='card';
+  k4.innerHTML=`<h3>公開/運営 境界 <span class="tag ${b.ok===undefined?'warn':(b.ok?'ok':'bad')}">${b.ok===undefined?'未確認':(b.ok?'OK':'NG')}</span></h3>
+    <div class="kv"><i>検査時刻</i><span class="mono">${esc(b.checked_at||'-')}</span>
+      <i>混入検出</i><span class="mono">静的 ${(b.static_findings||[]).length} / 実測 ${(b.live_findings||[]).length}</span>
+      <i>対象</i><span class="mono">${esc(b.public_base||'-')}</span></div>
+    <ul class="tasks">${gates||'<li><span>gate 検査結果がありません（HUDサーバー再起動後に表示）</span></li>'}</ul>`;
+  const row4=document.createElement('div'); row4.style.marginTop='10px';
+  row4.appendChild(btn('再検査','',async()=>{ try{ S.boundary=await jget('/api/public_boundary'); toast(S.boundary.ok?'境界 OK':'境界 NG'); await render(); }catch(e){ toast('検査取得失敗: '+e.message,{bad:true}); } }));
+  k4.appendChild(row4);
+  const k5=document.createElement('div'); k5.className='card';
+  const p=S.replan||{};
+  const revOk = p.hud_rev && p.hud_rev===SERVED_REV;
+  k5.innerHTML=`<h3>稼働環境・反映状態 <span class="tag ${revOk?'ok':'warn'}">${p.hud_rev?('server rev '+esc(p.hud_rev)):'rev 取得できず'}</span>${!revOk&&p.hud_rev?'<span class="tag warn">UI rev '+esc(SERVED_REV||'不明')+'</span>':''}</h3>
+    <div class="kv"><i>UI（配信HTML）rev</i><span class="mono">${esc(SERVED_REV||'旧サーバー（未置換）')}</span>
+      <i>コードを読む場所</i><span class="mono">${esc(p.code_root||'-')}</span>
+      <i>repo 実体</i><span class="mono">${esc(p.repo_root||'-')}</span>
+      <i>稼働形態</i><span class="mono">${p.in_container?' Docker コンテナ内 ':' ホスト/プロセス '}${p.docker_available?'（docker 利用可）':'（docker 不可）'}</span>
+      <i>git</i><span class="mono">${esc(p.git_status||'-')}${p.git_head? ' / '+esc(p.git_head):''}</span></div>
+    <p class="meta" style="margin:8px 0 0">${(p.recommended_actions||[]).map(a=>esc(a)).join('<br>')}</p>`;
+  const row5=document.createElement('div'); row5.style.marginTop='10px';
+  row5.appendChild(btn('環境を再検出','',async()=>{ try{ S.replan=await jget('/api/restart_plan'); await render(); }catch(e){ toast('環境検出失敗: '+e.message,{bad:true}); } }));
+  k5.appendChild(row5);
+  [k1,k2,k3,k4,k5].forEach(k=>grid.appendChild(k));
+  $('rows').appendChild(grid);
+  $('count').textContent='';
+}
+function renderAudit(){
+  if(!S.audit.length){ $('rows').innerHTML='<div class="empty">操作ログはまだありません（HUDサーバー再起動後に記録されます）</div>'; $('count').textContent='0 件'; return; }
+  paint(S.audit.slice().reverse(), a=>row(
+    `<span class="mono" style="font-size:13px">${esc(a.action)} ｜ ${esc(a.target)}</span>`,
+    `<span>${esc(fmtDate(a.at))}</span>`, esc(a.detail||''), []));
+}
+
+/* ── 参照元リンク ─────────────────────────────
+   Google News RSS の /rss/articles/<token> は JS 必須のリダイレクトなので、通常のブラウザで
+   踏むと参照先に飛ばない（HUD で「参照元に飛べない」の実績）。発生源が持つ <source url> の
+   媒体サイト（source_site_url）か、見出しからのニュース検索URLを「確実に開ける参照元」として使う。 */
+function isGoogleNewsToken(u){ return /^https?:\/\/news\.google\.com\/(rss\/)?articles\//i.test(String(u||'')); }
+function hudHeadline(it){
+  let head = String(it.title||'').replace(/^\s*【[^】]*】\s*/,'').trim();
+  head = head.split(/\s[-\u2013\u2014]\s/)[0].trim();
+  let q = (head || String(it.title||'')).slice(0,110);
+  if(it.source_name) q = q + ' ' + clean(it.source_name);
+  return q;
+}
+function hudWebSearchUrl(it){  // どのブラウザでも開ける一次経路（Google 通常検索）
+  const stored = String(it.source_web_search_url||'').trim();
+  if(stored) return stored;
+  return 'https://www.google.com/search?q=' + encodeURIComponent('"'+hudHeadline(it)+'"') + '&hl=ja&gl=JP';
+}
+function hudNewsSearchUrl(it){  // ニュース検索（記事単位で辿れる）
+  const stored = String(it.source_search_url||'').trim();
+  if(stored) return stored;
+  return 'https://news.google.com/search?q=' + encodeURIComponent('"'+hudHeadline(it)+'"') + '&hl=ja&gl=JP&ceid=JP:ja';
+}
+function pickSourceUrl(it){
+  const raw = String(it.source_url||'').trim();
+  if(raw && !isGoogleNewsToken(raw)) return raw;            // 本来の直リンクが生きていればそれを使う
+  return hudWebSearchUrl(it);                                // Google News トークンリンクは検索に退避
+}
+function sourceBlock(it){
+  const raw = String(it.source_url||'').trim();
+  const name = clean(it.source_name||'');
+  if(!raw && !name) return '';
+  const site = String(it.source_site_url||'').trim();
+  const direct = raw && !isGoogleNewsToken(raw) ? raw : '';
+  const rows = [];
+  if(direct) rows.push(`<a href="${esc(direct)}" target="_blank" rel="noopener">参照元記事: ${esc(name||direct)}</a>`);
+  rows.push(`<a href="${esc(hudWebSearchUrl(it))}" target="_blank" rel="noopener">見出しで参照元を開く（Google検索）</a>`);
+  rows.push(`<a href="${esc(hudNewsSearchUrl(it))}" target="_blank" rel="noopener">ニュース検索で開く</a>`);
+  if(site) rows.push(`<a href="${esc(site)}" target="_blank" rel="noopener">媒体サイト: ${esc(name||site)}</a>`);
+  if(raw && isGoogleNewsToken(raw)) rows.push(`<button class="btn sm" data-copyurl="${esc(raw)}">Google News 元URLをコピー</button>`);
+  else if(raw && direct && direct!==raw) rows.push(`<a href="${esc(raw)}" target="_blank" rel="noopener">元記事リンク</a>`);
+  return `<div class="meta" style="margin:10px 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${rows.join('')}</div>`;
+}
+
+/* ── ドロワー ───────────────────────────────── */
+function openIdea(it, id){
+  $('drawerTitle').textContent = it.title || id;
+  const outline=(it.suggested_outline||[]).map(o=>'・ '+clean(o)).join('\n');
+  const notes=(it.owner_notes||it.owner_comment||[]);
+  $('drawerBody').innerHTML=`<div class="meta" style="margin:0 0 10px"><span class="tag div">${esc(divName(it.site_id||it.division))}</span><span>${esc(id)}</span>${it.created_at?`<span>${esc(fmtDate(it.created_at))}</span>`:''}</div>
+    <p style="white-space:pre-wrap">${esc(clean(it.summary||''))}</p>
+    ${sourceBlock(it)}
+    ${it.direct_quote?`<h4>一次引用</h4><pre>「${esc(it.direct_quote)}」</pre>`:''}
+    ${(it.angles&&it.angles.length)?`<h4>記事の切り口</h4><pre>${esc(it.angles.map((a,i)=>String.fromCharCode(65+i)+'. '+clean(a)).join(NL))}</pre>`:''}
+    ${it.search_intent?`<h4>想定検索意図</h4><pre>${esc(clean(it.search_intent))}</pre>`:''}
+    ${(it.research_points&&it.research_points.length)?`<h4>確認すべき論点</h4><pre>${esc(it.research_points.map((p,i)=>(i+1)+'. '+clean(p)).join(NL))}</pre>`:''}
+    <h4>想定目次（執筆方針）</h4><pre>${esc(outline||'-')}</pre>
+    ${(it.chapter_policy&&Object.keys(it.chapter_policy).length)?`<h4>章ごとの執筆方針</h4><pre>${esc(Object.entries(it.chapter_policy).map(([k,v])=>'・ '+clean(k)+': '+clean(v)).join(NL))}</pre>`:''}
+    ${notes.length?`<h4>過去のオーナー指示</h4><pre>${esc([].concat(notes).map(clean).join('\n'))}</pre>`:''}
+    <div class="drawer-actions"></div>`;
+  const acts=$('drawerBody').querySelector('.drawer-actions');
+  acts.append(btn('承認して執筆','primary',()=>approveFlow(it,id)),
+    btn('却下','danger',()=>confirmDo({title:'企画を却下します', body:it.title, run:async()=>{ await jpost('/api/reject',{idea_id:id}); $('drawer').removeAttribute('open'); toast('却下しました'); await refresh(); }})),
+    btn('ゴミ箱','',( )=>trashFlow({idea_id:id, kind:'企画', title:it.title})));
+  $('drawerBody').querySelectorAll('[data-copyurl]').forEach(b=>b.onclick=()=>{
+    const u=b.dataset.copyurl||'';
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u).then(()=>toast('参照元URLをコピーしました'),()=>window.open(u,'_blank','noopener')); }
+    else { window.open(u,'_blank','noopener'); }
+  });
+  $('drawer').setAttribute('open','');
+}
+async function openText(path, title){
+  $('drawerTitle').textContent = title || path;
+  $('drawerBody').innerHTML='<pre>読み込み中…</pre>'; $('drawer').setAttribute('open','');
+  try{ const d=await jget('/api/file?path='+encodeURIComponent(path));
+    const body=(d.content||'').slice(0,24000);
+    $('drawerBody').innerHTML=`<div class="meta" style="margin:0 0 10px"><span>${esc(path)}</span></div><pre>${esc(body)}</pre>`;
+  }catch(e){ $('drawerBody').innerHTML=`<pre>取得できません: ${esc(e.message)}\n（運営ファイル・認証情報はHUDでは開きません）</pre>`; }
+}
+
+/* ── 操作 ───────────────────────────────────── */
+function engineSelectHTML(){
+  return '<select id="prefer">'+ENGINES.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')+'</select>'
+    + '<div style="margin-top:6px;font-size:11px;color:#8a94a6">10,000字以上を2,000字ずつ分割生成します（文字数ゲート: 未達は公開しません）</div>';
+}
+function approveFlow(it, id){
+  confirmDo({title:'承認して記事生成を開始します', body:it.title||id,
+    extraHTML:'<textarea id="cmt" placeholder="オーナー指示（例: 結論から書く / 蓄電池の実測値を先頭 / 数値は2026年11月時点に更新）"></textarea>'+engineSelectHTML(),
+    run:async()=>{ const c=($('cmt')||{}).value||''; const p=($('prefer')||{}).value||'auto';
+      const d=await jpost('/api/approve',{idea_id:id, user_comment:c, prefer:p});
+      toast(d.message||'承認しました（生成中）'); await refresh(); }});
+}
+function trashFlow({idea_id, path, kind, title}){
+  confirmDo({title:`${kind}をゴミ箱へ移動します`, body:(title||'')+'　（完全削除ではないので復元できます）', danger:true,
+    run:async()=>{ const d=await jpost('/api/trash_item',{idea_id:idea_id||'', path:path||'', kind:kind, reason:'owner_trash'});
+      S.lastTrash=d.trash_name||null;
+      toast(d.message||'ゴミ箱へ移動しました',{undo:async()=>{ try{ const r=await jpost('/api/restore',{trash_name:d.trash_name}); toast(r.message||'復元しました'); }catch(e){ toast('復元失敗: '+e.message,{bad:true}); } await refresh(); }});
+      await refresh(); }});
+}
+async function refresh(){ await loadCore(); await render(); }
+
+/* ── レール操作 ─────────────────────────────── */
+$('btnRefresh').onclick=async()=>{ S.tools=null; S.tel=null; S.econ=null; S.ga4=null; S.gantt=null; S.divs=null; S.boundary=null; S.track=null;
+  try{ await refresh(); toast('更新しました',{keep:2500}); }catch(e){ toast('更新失敗: '+e.message,{bad:true}); } };
+$('btnScout').onclick=()=>confirmDo({title:'コンテンツ発掘 (Scout) を実行します', body:'全8ラボを巡回して新規ネタを起案します。却下・公開・アーカイブ済みと重複するものは自動で除外されます。',
+  run:async()=>{ const d=await jpost('/api/scout',{division:'all', count:1}); toast(d.message||'発掘しました'); await refresh(); }});
+$('btnPublish').onclick=()=>confirmDo({title:'全ラボ 自動執筆を実行します', body:'各ラボ1記事ずつ生成→EmDash入稿します（バックグラウンド実行、完了は自動反映）。',
+  run:async()=>{ const d=await jpost('/api/auto_publish_all',{division:'all', prefer:'auto'}); S.publishing=true; toast(d.message||'開始しました'); renderBanner(); pollPublisher(); await refresh(); }});
+$('btnReconcile').onclick=reconcileFlow;
+$('btnBoundary').onclick=async()=>{ try{ S.boundary=await jget('/api/public_boundary'); S.panel='system'; await render();
+  toast(S.boundary.ok?'境界チェック OK':'境界チェック NG — システム panel 参照',{bad:!S.boundary.ok,keep:10000}); }catch(e){ toast('境界検査を取得できません: '+e.message,{bad:true}); } };
+$('btnCms').onclick=async()=>{ try{ const d=await jget('/api/ops_link');
+    if(d.url){ window.open(d.url,'_blank','noopener'); toast('EmDash CMS を開きました'); }
+    else toast('このHUD上に運営トークンがありません（ops.credentials.json 確認）',{bad:true});
+  }catch(e){ toast('CMSリンク取得失敗: '+e.message,{bad:true}); } };
+$('btnRestart').onclick=async()=>{
+  let plan=null;
+  try{ plan = await jget('/api/restart_plan'); }catch(e){ plan=null; }
+  const has = await loadOpsToken();
+  if(!has){ toast('運営トークンが取得できません（config/credentials/ops.credentials.json または SLA_OPS_TOKEN_SHA256）',{bad:true}); return; }
+  const acts=(plan&&plan.recommended_actions)||[];
+  const extra=plan?`<div class="kv"><i>稼働形態</i><span class="mono">${plan.in_container?'Docker コンテナ内':'ホスト/プロセス'}${plan.docker_available?'（docker 利用可）':'（docker 不可）'}</span>
+      <i>server rev</i><span class="mono">${esc(plan.hud_rev||'-')}</span><i>UI rev</i><span class="mono">${esc(SERVED_REV||'旧サーバー')}</span></div>
+    <p class="meta" style="margin:8px 0 0">${acts.map(a=>esc(a)).join('<br>')}</p>`:'';
+  const selfRestart = plan ? !!plan.docker_available : true;
+  confirmDo({title: selfRestart?'HUDサーバーを再起動します':'HUD自身では再起動できません（host 側操作が必要）', danger:true, extraHTML:extra,
+    body: selfRestart
+      ? 'サーバー処理（server.py）を再読込します。実行中はHUDが数秒〜60秒応答しなくなります。'
+      : 'このHUDは Docker コンテナ内で稼働しており、コンテナ内からコンテナ自体は再起動できません（二重起動事故を避けるため自動ではしません）。下の host 側手順のいずれかを行ってください。',
+    run:async()=>{
+      try{
+        const d=await jpost('/api/restart',{});
+        toast(d.message||'再起動を開始しました',{keep:9000});
+        const t=setInterval(async()=>{
+          try{ const r=await fetch('/api/status',{cache:'no-store'});
+            if(r.ok){ clearInterval(t); await refresh(); toast('HUDが応答を再開しました',{keep:5000}); }
+          }catch(e){}
+        },4000);
+      }catch(e){ toast('再起動要求が通りません: '+e.message,{bad:true,keep:12000}); }
+    }});
+};
+function pollPublisher(){
+  const t=setInterval(async()=>{ try{ const d=await jget('/api/publisher_status');
+      S.publishing=!!d.is_publishing; renderBanner();
+      if(!d.is_publishing){ clearInterval(t); await refresh(); }
+    }catch(e){ clearInterval(t); S.publishing=false; } }, 12000);
+}
+
+/* ── ナビ・キーボード ───────────────────────── */
+$('nav').addEventListener('click', e=>{ const b=e.target.closest('button[data-panel]'); if(!b) return;
+  S.panel=b.dataset.panel; S.page=1; render(); });
+$('q').addEventListener('input', e=>{ S.q=e.target.value.trim(); S.page=1; render(); });
+$('sort').addEventListener('change', e=>{ S.sort=e.target.value; S.page=1; render(); });
+$('drawerClose').onclick=()=>$('drawer').removeAttribute('open');
+$('modalNo').onclick=()=>$('modal').close();
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if($('modal').open) $('modal').close(); else $('drawer').removeAttribute('open'); return; }
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key==='/'){ e.preventDefault(); $('q').focus(); return; }
+  if(e.key==='r'||e.key==='R'){ $('btnRefresh').click(); return; }
+  if(e.key==='u'||e.key==='U'){ if(S.lastTrash){ jpost('/api/restore',{trash_name:S.lastTrash}).then(async()=>{ toast('直前の削除を復元しました'); S.lastTrash=null; await refresh(); }).catch(er=>toast('復元失敗: '+er.message,{bad:true})); } else toast('復元可能な直近削除がありません'); return; }
+  const map={'1':'approve','2':'working','3':'outbox','4':'trash','5':'divisions','6':'schedule','7':'track','8':'tools','9':'system','0':'audit'};
+  if(map[e.key]){ S.panel=map[e.key]; S.page=1; render(); }
+});
+
+(async function init(){
+  try{ await loadOpsToken(); await loadCore(); await render(); }
+  catch(e){ $('rows').innerHTML=`<div class="empty">HUDデータを取得できません: ${esc(e.message)}<br>サーバー起動直後や再起動中は10秒ほど待ってから「更新」してください。</div>`; }
+  jget('/api/restart_plan').then(d=>{ S.replan=d; if(S.panel==='system') render(); }).catch(()=>{});
+  setInterval(async()=>{ if(document.hidden) return; try{ await loadCore(); renderStats(); renderBanner(); }catch(e){} }, 30000);
+})();
+</script>
+</body>
+</html>

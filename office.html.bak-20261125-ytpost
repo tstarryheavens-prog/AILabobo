@@ -1,0 +1,3879 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIカンパニー 2Dラボ 運営HUD</title>
+  <link rel="preload" href="/assets/fonts/MPLUS3-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/design-system.css" />
+  <style>
+    :root {
+      --bg: #181818;
+      --panel: #1F1F1F;
+      --elevated: #272727;
+      --panel-border: #333333;
+      --border-strong: #454545;
+      --accent: #38BDF8;
+      --gold: #FBBF24;
+      --green: #34D399;
+      --pink: #FB7185;
+      --text: #F4F4F5;
+      --text-2: #B8B8BE;
+      --muted: #8E8E96;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ds-sans);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Unified two-tier slim operational topbar */
+    header.hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #1F1F1F;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .topbar-row {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .badge {
+      background: var(--elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    button, a.btn {
+      background: var(--elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 220ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    button:hover, a.btn:hover {
+      background: #313131;
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button:active, a.btn:active {
+      transform: scale(0.98);
+    }
+
+    button.active {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0F172A;
+      font-weight: 700;
+    }
+
+    button.btn-primary:hover {
+      background: #60CCF9;
+      color: #0F172A;
+    }
+
+    .ops-menu-wrap {
+      position: relative;
+    }
+
+    .ops-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 224px;
+      background: #1F1F1F;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ops-dropdown.open {
+      display: flex;
+    }
+
+    .ops-dropdown button,
+    .ops-dropdown a.btn {
+      width: 100%;
+      justify-content: flex-start;
+      border-color: transparent;
+      background: transparent;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .ops-dropdown button:hover,
+    .ops-dropdown a.btn:hover {
+      background: var(--elevated);
+      border-color: var(--panel-border);
+    }
+
+    .ops-sep {
+      height: 1px;
+      background: var(--panel-border);
+      margin: 2px 4px;
+    }
+
+    /* Pipeline KPI & Policy bar (zero GPU duplication) */
+    .kpi-bar {
+      border-top: 1px solid #292929;
+      background: #1B1B1B;
+    }
+
+    .kpi-bar-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .stat-pill {
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill strong {
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .stat-pill.clickable {
+      cursor: pointer;
+      transition: border-color 220ms var(--ease), background-color 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .stat-pill.clickable:hover {
+      border-color: var(--accent);
+      background: #313131;
+      color: var(--text);
+    }
+
+    .stat-pill.clickable:active {
+      transform: scale(0.98);
+    }
+
+    .policy-pill.quiet {
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #DDD6FE;
+    }
+
+    .policy-pill.day {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #A7F3D0;
+    }
+
+    /* Unified Compute & LLM Bento Strip (Single Source of Truth) */
+    .compute-shell {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 18px 0;
+    }
+
+    .compute-strip-wrap {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compute-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compute-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      letter-spacing: 0.04em;
+    }
+
+    .extra-compute-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .llm-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      gap: 8px;
+    }
+
+    .llm-card {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      white-space: normal;
+      align-items: stretch;
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 220ms var(--ease), background-color 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .llm-card:hover {
+      border-color: var(--accent);
+      background: #2D2D2D;
+      transform: translateY(-1px);
+    }
+
+    .llm-card:active {
+      transform: scale(0.985);
+    }
+
+    .llm-card.inferencing {
+      border-color: var(--green);
+      background: #1B2922;
+    }
+
+    .llm-card.online {
+      border-color: #3A3A3A;
+    }
+
+    .llm-card.offline {
+      border-color: #33262A;
+      opacity: 0.72;
+    }
+
+    .llm-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .llm-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      width: 100%;
+      min-width: 0;
+      font-size: 11px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .llm-bar-track {
+      width: 100%;
+      height: 4px;
+      background: #181818;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .llm-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 350ms var(--ease);
+    }
+
+    .llm-card.inferencing .llm-bar-fill {
+      background: var(--green);
+    }
+
+    .llm-badge {
+      font-weight: 700;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main Bento Grid Workspace */
+    main.hud-main {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 372px;
+      gap: 14px;
+      padding: 14px 18px 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      main.hud-main { grid-template-columns: 1fr; }
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .stage-wrap {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    canvas#officeCanvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 576;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #141414;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .ticker {
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ticker-msg {
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gantt-panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .gantt-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gantt-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .gantt-filters button { padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .gantt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .gantt-table th, .gantt-table td {
+      border-bottom: 1px solid #2B2B2B;
+      padding: 7px 8px;
+      text-align: left;
+    }
+
+    .gantt-table th {
+      background: var(--elevated);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .gantt-table th:first-child { text-align: left; border-radius: 6px 0 0 6px; }
+    .gantt-table th:last-child { border-radius: 0 6px 6px 0; }
+
+    .gantt-track {
+      position: relative;
+      height: 12px;
+      background: #141414;
+      border: 1px solid #2D2D2D;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      border-radius: 999px;
+      transition: width 350ms var(--ease);
+    }
+
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .divisions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .div-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 220ms var(--ease), background-color 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .div-card:hover, .div-card.active {
+      border-color: var(--accent);
+      background: var(--elevated);
+      transform: translateY(-1px);
+    }
+
+    .div-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .div-ver {
+      font-size: 10.5px;
+      color: var(--pink);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    .div-counts {
+      display: flex;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .div-counts b { color: var(--gold); }
+
+    /* Right Inspector Sidebar */
+    aside.inspector {
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 108px;
+    }
+
+    @media (max-width: 1120px) {
+      aside.inspector { position: static; }
+    }
+
+    .roster-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .roster-btn {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      justify-content: center;
+      padding: 6px 4px;
+      font-size: 11px;
+      text-align: center;
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+    }
+
+    .roster-btn.selected {
+      border-color: var(--gold);
+      background: #2C2719;
+      color: var(--gold);
+    }
+
+    .card {
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .role-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .role-title { font-size: 15px; font-weight: 800; color: var(--gold); }
+    .role-sub { font-size: 11.5px; color: var(--muted); }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--green);
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #181818;
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 350ms var(--ease);
+    }
+
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .step-list li {
+      padding: 6px 8px;
+      background: #1E1E1E;
+      border: 1px solid #2D2D2D;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    .step-list li.active {
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+      background: #1E2933;
+    }
+
+    .step-list li.done {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #A7F3D0;
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .task-list li {
+      padding: 5px 8px;
+      background: #1D1D1D;
+      border: 1px solid #2C2C2C;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .activity-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .activity-tab-btn {
+      flex: 1;
+      justify-content: center;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      background: #1D1D1D;
+      border: 1px solid var(--panel-border);
+      color: var(--text-2);
+    }
+
+    .activity-tab-btn.active {
+      background: #313131;
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .activity-pane.hidden {
+      display: none;
+    }
+
+    /* Slide-over Cockpit Drawer & Engine History Modal */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.78);
+      z-index: 900;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: min(980px, 96vw);
+      height: 100vh;
+      background: #181818;
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .drawer-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #1F1F1F;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .drawer-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #1B1B1B;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .drawer-tab {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      color: var(--text-2);
+    }
+
+    .drawer-tab.active {
+      background: #313131;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .drawer-toast {
+      display: none;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .drawer-toast.show { display: block; }
+    .drawer-toast.ok { background: #142820; color: var(--green); }
+    .drawer-toast.err { background: #2E151B; color: var(--pink); }
+    .drawer-toast.info { background: #152430; color: var(--accent); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .d-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+    }
+
+    .llm-hist-trigger {
+      cursor: pointer;
+      transition: background 0.16s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .llm-hist-trigger:hover, .llm-hist-trigger:focus-visible {
+      background: rgba(56, 189, 248, 0.12);
+      outline: 2px solid var(--accent, #38BDF8);
+      outline-offset: -2px;
+    }
+    .d-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .d-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .d-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) {
+      .d-grid-2, .d-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .d-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .d-input, .d-select, .d-textarea {
+      background: #141414;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .d-textarea.code-editor {
+      width: 100%;
+      min-height: 280px;
+      font-family: var(--ds-mono);
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .d-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--elevated);
+      color: var(--accent);
+    }
+
+    .d-badge.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+    .d-badge.warn { color: var(--gold); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); }
+    .d-badge.err { color: var(--pink); border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.1); }
+
+    .btn-ok { border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+    .btn-danger { border-color: rgba(251, 113, 133, 0.45); color: var(--pink); }
+    .btn-warn { border-color: rgba(251, 191, 36, 0.45); color: var(--gold); }
+    .btn-accent { border-color: rgba(56, 189, 248, 0.55); color: var(--accent); }
+
+    .d-pre {
+      background: #141414;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11.5px;
+      font-family: var(--ds-mono);
+      max-height: 200px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-2);
+      margin: 6px 0 0;
+    }
+
+    /* Engine History specific styles */
+    .eng-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .eng-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .eng-kpi {
+      background: var(--elevated);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eng-kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .eng-kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .eng-kpi-sub {
+      font-size: 11px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eng-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 76px;
+      padding: 8px 4px 2px;
+      background: #141414;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+    }
+
+    .eng-bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      min-width: 6px;
+    }
+
+    .eng-bar-col span {
+      display: block;
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      min-height: 4px;
+      background: var(--accent);
+      transition: height 250ms var(--ease);
+    }
+
+    .eng-bar-col span.err { background: var(--pink); }
+
+    .tagline-footer {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto 24px;
+      padding: 0 18px;
+    }
+
+    .tagline-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      text-align: center;
+    }
+
+    .tagline-copy {
+      max-width: 680px;
+      margin: 6px auto 0;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    @media (max-width: 959px) {
+      html, body { max-width: 100vw; overflow-x: hidden; }
+      .topbar-row { padding: 8px 12px; }
+      .kpi-bar-inner { padding: 6px 12px; }
+      .compute-shell { padding: 10px 12px 0; }
+      main.hud-main { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
+
+  <header class="hud-header">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="ds-brand-mark" aria-hidden="true">👾</span>
+        <span class="brand-title ds-title-grad">AIカンパニー 2Dラボ</span>
+        <span class="badge" id="harnessBadge">HARNESS v1.0.0</span>
+        <span class="badge" id="revBadge" style="color:#34D399;border-color:rgba(52,211,153,0.35);">REV {{HUD_REV}}</span>
+        <span class="badge" id="syncTime">--:--:--</span>
+      </div>
+
+      <nav class="ds-nav-pills" aria-label="主要ページナビゲーション">
+        <a class="ds-nav-link active" href="/" aria-current="page">🏢 オフィスHUD</a>
+        <a class="ds-nav-link" href="/archive">📚 アーカイブ</a>
+        <a class="ds-nav-link" href="/reports">📋 24h実績</a>
+        <a class="ds-nav-link" href="/pipeline">⚡ パイプライン</a>
+        <a class="ds-nav-link" href="/kanban">📊 カンバン</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnOpenCockpit" class="btn-primary">🎛️ 統合コックピット</button>
+        <button id="btnRunTick" class="btn-ok">🚀 全ラボ稼働</button>
+        <div class="ops-menu-wrap">
+          <button id="btnOpsMenu" type="button" aria-expanded="false" aria-controls="opsMenuPanel">操作 ▾</button>
+          <div id="opsMenuPanel" class="ops-dropdown" role="menu">
+            <button id="btnOpenDivisions" type="button">🏢 8ラボ詳細</button>
+            <button id="btnRunEvolver" type="button">🧬 進化チェック</button>
+            <button id="btnQuickScoutAll" type="button">🔭 全8ラボ発掘実行</button>
+            <button id="btnQuickPublishAll" type="button">📦 Outbox一斉公開</button>
+            <div class="ops-sep"></div>
+            <button id="btnMeeting" type="button">🤝 定例会議モード</button>
+            <button id="btnPause" type="button">⏸ 一時停止</button>
+            <button id="btnSpeed" type="button">⚡ 1x</button>
+            <button id="btnRefresh" type="button">🔄 今すぐ更新</button>
+            <div class="ops-sep"></div>
+            <a class="btn" href="https://eosinophilicgastroenteritis-ege.pages.dev/ai-living-lab" target="_blank" rel="noopener">🌐 公開ポータル ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-bar">
+      <div class="kpi-bar-inner">
+        <div class="stat-pill clickable" data-drawer-tab="approvals" title="承認・発掘パネルを開く">💡 ネタ <strong id="cntIdeas">-</strong></div>
+        <div class="stat-pill clickable" data-drawer-tab="approvals" title="承認待ち企画を開く">⏳ 承認待 <strong id="cntPending">-</strong></div>
+        <div class="stat-pill clickable" data-drawer-tab="production" title="制作状況・ガントを開く">✍️ 制作中 <strong id="cntWorking">-</strong></div>
+        <div class="stat-pill clickable" data-drawer-tab="outbox" title="納品Outbox・公開操作を開く">📦 納品 <strong id="cntOutbox">-</strong></div>
+        <div class="stat-pill clickable" data-drawer-tab="divisions" title="8ラボ詳細・進化案を開く">🧬 進化案 <strong id="cntProposals">-</strong></div>
+        <div class="stat-pill clickable" data-drawer-tab="trash" title="ゴミ箱・重複監査を開く">🗑️ ゴミ箱 <strong id="cntTrash">-</strong></div>
+        <div class="stat-pill clickable" id="ytDailyPill" data-drawer-tab="youtube" title="1日2本目標 YouTube調査解説動画の生成状況を開く">📺 YT動画(目標2/日): <strong>-/2</strong></div>
+        <div class="stat-pill clickable policy-pill" id="windowPolicyPill" data-drawer-tab="cluster" title="時間帯GPU制御ポリシー（クリックでクラスタ詳細）" style="margin-left:auto;">🌓 判定中...</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="compute-shell" aria-label="推論エンジン＆計算ノード">
+    <div class="compute-strip-wrap">
+      <div class="compute-head">
+        <span class="compute-title">⚡ 推論ノード＆GPU稼働モニター（各カードをクリックで稼働履歴・トークン・実行時間を表示）</span>
+        <div class="extra-compute-chips">
+          <div class="stat-pill clickable" id="comfyuiPill" data-drawer-tab="cluster" title="Z790 ComfyUI詳細">🎨 ComfyUI: <strong>...</strong></div>
+          <div class="stat-pill clickable" id="colabPill" data-drawer-tab="cluster" title="Google Colab CLI GPU月間CU消化状況">☁️ Colab: <strong>...</strong></div>
+          <div class="stat-pill clickable" id="omniPill" data-drawer-tab="cluster" title="Gemini Omni 1.2 Flash 動画生成枠">🎬 Omni1.2: <strong>...</strong></div>
+        </div>
+      </div>
+      <div class="llm-strip" id="llmStatusBar"></div>
+    </div>
+  </section>
+
+  <main id="main-content" class="hud-main">
+    <div class="stage-col">
+      <section class="stage-wrap" aria-label="2Dリアルタイムオフィス">
+        <canvas id="officeCanvas" width="960" height="576"></canvas>
+        <div class="ticker">
+          <span class="ticker-msg" id="tickerMsg">📡 リアルタイム接続中...</span>
+          <span style="color:var(--muted);font-size:11px;">社員をクリックで右側に作業状況を表示</span>
+        </div>
+      </section>
+
+      <section class="gantt-panel" aria-label="タスク進捗ガントチャート">
+        <div class="gantt-head">
+          <span class="section-label" style="margin:0;color:var(--accent);">📊 タスク進捗ガントチャート（5段階パイプライン）</span>
+          <div class="gantt-filters" id="ganttFilters">
+            <button class="active" data-filter="all">すべて</button>
+            <button data-filter="running">⚡稼働中</button>
+            <button data-filter="working">✍️制作中</button>
+            <button data-filter="pending">⏳承認待ち</button>
+            <button data-filter="ready">📦納品/Shorts</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="gantt-table">
+            <thead>
+              <tr>
+                <th style="min-width:200px;">タスク / ラボ</th>
+                <th style="width:96px;">使用LLM</th>
+                <th style="width:62px;">01発掘</th>
+                <th style="width:62px;">02承認</th>
+                <th style="width:62px;">03執筆</th>
+                <th style="width:68px;">04Shorts/X</th>
+                <th style="width:62px;">05公開</th>
+                <th style="width:82px;">状態</th>
+              </tr>
+            </thead>
+            <tbody id="ganttBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-label="傘下8ラボ状況">
+        <div class="divisions-grid" id="divisionsGrid"></div>
+      </section>
+    </div>
+
+    <aside class="inspector" aria-label="担当者インスペクタと稼働ログ">
+      <div>
+        <div class="section-label">稼働状況サマリー &amp; 役職選択</div>
+        <div id="workerSummaryBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;"></div>
+        <div class="roster-tabs" id="rosterTabs"></div>
+      </div>
+
+      <div class="card" id="inspectorCard">
+        <div class="role-header">
+          <div>
+            <div class="role-title" id="inspName">-</div>
+            <div class="role-sub" id="inspRole">-</div>
+          </div>
+          <span class="status-tag" id="inspStatus">-</span>
+        </div>
+        <div class="section-label">現在のメインタスク</div>
+        <div style="font-size: 13px; font-weight: 700; color: #fff;" id="inspTask">-</div>
+        <div class="progress-bar"><div class="progress-fill" id="inspProgress" style="width: 0%"></div></div>
+
+        <div class="section-label" style="margin-top: 10px;">進め方（ワークフロー）</div>
+        <ul class="step-list" id="inspSteps"></ul>
+
+        <div class="section-label" style="margin-top: 12px;">保持タスクキュー (<span id="inspQueueCount">0</span>)</div>
+        <ul class="task-list" id="inspHeldTasks"></ul>
+        <div style="margin-top: 10px;">
+          <button id="btnInspDrawer" class="btn-accent" style="width:100%;justify-content:center;">🎛️ この部屋の運用パネルを開く</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="activity-tabs" role="tablist">
+          <button type="button" class="activity-tab-btn active" data-act-tab="events" aria-selected="true">📜 稼働ログ</button>
+          <button type="button" class="activity-tab-btn" data-act-tab="completed" aria-selected="false">✅ 完了24h (<span id="cntCompleted">0</span>)</button>
+        </div>
+        <div id="actPaneEvents" class="activity-pane">
+          <ul class="task-list" id="recentEventsList" style="max-height: 220px;"></ul>
+        </div>
+        <div id="actPaneCompleted" class="activity-pane hidden">
+          <ul class="task-list" id="completedTasksList" style="max-height: 260px;"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="tagline-footer" aria-label="運用方針">
+    <div class="tagline-card" id="hudTagline">
+      <div class="section-label" style="color:var(--accent);">AUTONOMOUS AI COMPANY ARCHITECTURE</div>
+      <p class="tagline-copy">
+        <span class="tagline-word">ローカルGPUと</span><span class="tagline-word">軽量エッジの</span><span class="tagline-word">自律協調で、</span>
+        <span class="tagline-word">コストゼロの</span><span class="tagline-word">制作ラインを</span><span class="tagline-word">24時間止まらず回す。</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 統合コックピット Drawer -->
+  <div class="drawer-backdrop" id="hudDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-title" id="drawerTitle">🎛️ 2Dラボ統合コマンドコックピット</div>
+        <div class="d-row">
+          <span class="d-badge" id="drawerContextBadge">全体表示</span>
+          <button id="btnDrawerRefresh">🔄 最新読込</button>
+          <button id="btnDrawerClose" class="btn-danger">✕ 閉じる</button>
+        </div>
+      </div>
+      <div class="drawer-tabs" id="drawerTabs">
+        <button class="drawer-tab" data-tab="approvals">⏳ 承認・発掘</button>
+        <button class="drawer-tab" data-tab="production">✍️ 制作・ガント</button>
+        <button class="drawer-tab" data-tab="outbox">📦 Outbox・公開</button>
+        <button class="drawer-tab" data-tab="divisions">🏢 8ラボ詳細</button>
+        <button class="drawer-tab" data-tab="trash">🗑️ ゴミ箱・監査</button>
+        <button class="drawer-tab" data-tab="youtube">📺 YouTube量産 (2本/日)</button>
+        <button class="drawer-tab" data-tab="cluster">🖥️ クラスタ・設定</button>
+      </div>
+      <div class="drawer-toast" id="drawerToast"></div>
+      <div class="drawer-body" id="drawerBody">
+        <div class="d-card" style="color:var(--muted);">読み込み中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 推論エンジン稼働履歴 Modal/Drawer (YASAKANI / Strata / 全ノード対応) -->
+  <div class="drawer-backdrop" id="engineHistoryModal" role="dialog" aria-modal="true" aria-labelledby="engHistTitle">
+    <div class="drawer-panel" style="width:min(920px, 96vw);">
+      <div class="drawer-header">
+        <div class="drawer-title" id="engHistTitle">⚡ エンジン稼働履歴・テレメトリ</div>
+        <div class="d-row">
+          <span class="d-badge" id="engHistUpdated">SYNC --</span>
+          <button id="btnEngHistRefresh" type="button">🔄 更新</button>
+          <button id="btnEngHistCluster" type="button" class="btn-accent">🖥️ クラスタ設定</button>
+          <button id="btnEngHistClose" type="button" class="btn-danger">✕ 閉じる</button>
+        </div>
+      </div>
+      <div class="drawer-tabs" id="engSwitcherBar" aria-label="推論エンジン切替"></div>
+      <div class="drawer-body" id="engHistBody">
+        <div class="d-card" style="color:var(--muted);">読み込み中...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("officeCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const ZONES = {
+      scout_room:    { x: 28,  y: 34,  w: 276, h: 214, label: "01 発掘・リサーチ",   subtitle: "トレンド収集・サーバー", color: "#142238", tileB: "#111d30", accent: "#4deeea", cx: 166, cy: 141 },
+      prod_studio:   { x: 320, y: 34,  w: 320, h: 214, label: "02 制作スタジオ",     subtitle: "3連横並び制作デスク",   color: "#1e2236", tileB: "#191d2e", accent: "#ffd166", cx: 480, cy: 141 },
+      review_ops:    { x: 656, y: 34,  w: 276, h: 214, label: "03 監査・SNS配信",    subtitle: "2連チェック＆出荷台",   color: "#132a23", tileB: "#10231d", accent: "#70e000", cx: 794, cy: 141 },
+      evolver_lab:   { x: 28,  y: 304, w: 276, h: 236, label: "🧬 進化ラボ",         subtitle: "Auto-Evolver・実験室",  color: "#261230", tileB: "#200f29", accent: "#ff6b9d", cx: 166, cy: 422 },
+      strategy_room: { x: 320, y: 304, w: 320, h: 236, label: "🤝 戦略・円卓会議",   subtitle: "ホワイトボード・円卓",   color: "#1b2434", tileB: "#171f2d", accent: "#a8dadc", cx: 480, cy: 422 },
+      approval_gate: { x: 656, y: 304, w: 276, h: 236, label: "👑 承認・統括デスク", subtitle: "最終承認・コーヒーバー", color: "#2b1b16", tileB: "#241612", accent: "#ffb703", cx: 794, cy: 422 },
+    };
+
+    const ROLE_COLORS = {
+      scout:          { hat: "#4deeea", body: "#1d70b8", hair: "#2b2d42" },
+      producer:       { hat: "#ffd166", body: "#e76f51", hair: "#3d2c2e" },
+      video_writer:   { hat: "#f472b6", body: "#db2777", hair: "#4c1d95" },
+      video_producer: { hat: "#38bdf8", body: "#0284c7", hair: "#1e293b" },
+      sns_publisher:  { hat: "#34d399", body: "#059669", hair: "#064e3b" },
+      reviewer:       { hat: "#70e000", body: "#2d6a4f", hair: "#1b263b" },
+      evolver:        { hat: "#ff6b9d", body: "#7209b7", hair: "#240046" },
+      strategist:     { hat: "#a8dadc", body: "#457b9d", hair: "#1d3557" },
+      director:       { hat: "#ffb703", body: "#d62828", hair: "#111111" },
+    };
+
+    // 干渉しない固定デスク座席 (モニター前・椅子位置)
+    const DESK_SEATS = {
+      scout:          { x: 186, y: 146, zone: "scout_room",    action: "🔭リサーチ" },
+      producer:       { x: 376, y: 152, zone: "prod_studio",   action: "✍️記事執筆" },
+      video_writer:   { x: 480, y: 152, zone: "prod_studio",   action: "🎬動画台本" },
+      video_producer: { x: 584, y: 152, zone: "prod_studio",   action: "🎙️音声映像" },
+      reviewer:       { x: 734, y: 152, zone: "review_ops",    action: "🔍品質監査" },
+      sns_publisher:  { x: 854, y: 152, zone: "review_ops",    action: "📣SNS配信" },
+      evolver:        { x: 188, y: 422, zone: "evolver_lab",   action: "🧬進化実験" },
+      strategist:     { x: 418, y: 424, zone: "strategy_room", action: "📊戦略立案" },
+      director:       { x: 794, y: 426, zone: "approval_gate", action: "👑統括承認" },
+    };
+
+    let liveData = null;
+    let prevCounts = null;
+    let deltaTimers = {};
+    let actors = {};
+    let selectedId = "producer";
+    let paused = false;
+    let meetingMode = false;
+    let speedMult = 1;
+    let tick = 0;
+
+    function getStageGoal(ag) {
+      const seat = DESK_SEATS[ag.id] || { x: 480, y: 152, zone: ag.zone, action: "⚡稼働" };
+      const home = ZONES[seat.zone] || ZONES.prod_studio;
+
+      // 会議モードON時は中央ラウンジ円卓の周囲に円を組む (非干渉等間隔)
+      if (meetingMode) {
+        const order = ["director", "strategist", "producer", "video_writer", "video_producer", "reviewer", "sns_publisher", "scout", "evolver"];
+        const idx = Math.max(0, order.indexOf(ag.id));
+        const ang = (idx / order.length) * Math.PI * 2 - Math.PI / 2;
+        return {
+          x: Math.round(480 + Math.cos(ang) * 76),
+          y: Math.round(424 + Math.sin(ang) * 52),
+          zone: "strategy_room",
+          action: ag.id === "director" ? "💬司会中" : "🤝円卓会議",
+          slacking: false,
+        };
+      }
+
+      const isActive = Boolean(ag.is_running) || (deltaTimers[ag.id] && deltaTimers[ag.id] > 0);
+      if (!isActive) {
+        const hasBacklog = (ag.queue_count || 0) > 0;
+        return {
+          x: seat.x,
+          y: seat.y + 10,
+          zone: seat.zone,
+          action: hasBacklog ? "💦すみません" : "💤待機",
+          slacking: hasBacklog,
+        };
+      }
+      return {
+        x: seat.x,
+        y: seat.y,
+        zone: seat.zone,
+        action: seat.action,
+        slacking: false,
+      };
+    }
+
+    function initActors(agents) {
+      agents.forEach((ag, idx) => {
+        const home = ZONES[ag.zone] || ZONES.prod_studio;
+        const goal = getStageGoal(ag);
+        if (!actors[ag.id]) {
+          actors[ag.id] = {
+            x: goal.x,
+            y: goal.y,
+            dir: 1,
+            phase: idx * 1.1,
+            moving: false,
+            workingAnim: false,
+            action: goal.action,
+          };
+        }
+        actors[ag.id].home = home;
+        actors[ag.id].goal = goal;
+        actors[ag.id].data = ag;
+        actors[ag.id].action = goal.action;
+      });
+    }
+
+    function updateActors() {
+      if (paused) return;
+      tick += speedMult;
+      const CORRIDOR_Y = 276;
+      Object.entries(deltaTimers).forEach(([k, v]) => {
+        if (v > 0) deltaTimers[k] = v - 1;
+      });
+      Object.entries(actors).forEach(([id, a]) => {
+        const ag = a.data;
+        if (!ag || !a.goal) return;
+        const goal = getStageGoal(ag);
+        a.goal = goal;
+        a.action = goal.action;
+        const gx = goal.x;
+        const gy = goal.y;
+
+        // ワンフロアの中央通路 (y=276) を経由して自然に歩く
+        const sameRow = (a.y < 260 && gy < 260) || (a.y > 292 && gy > 292);
+        const sameCol = Math.abs(a.x - gx) < 120;
+        let wx = gx;
+        let wy = gy;
+        if (!(sameRow && sameCol) && Math.hypot(gx - a.x, gy - a.y) > 40) {
+          if (Math.abs(a.y - CORRIDOR_Y) > 12 && Math.abs(gx - a.x) > 70) {
+            wx = a.x;
+            wy = CORRIDOR_Y;
+          } else if (Math.abs(gx - a.x) > 12) {
+            wx = gx;
+            wy = CORRIDOR_Y;
+          }
+        }
+
+        const dx = wx - a.x;
+        const dy = wy - a.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 2.0) {
+          a.moving = true;
+          const spd = 2.4 * speedMult;
+          a.x += (dx / dist) * Math.min(spd, dist);
+          a.y += (dy / dist) * Math.min(spd, dist);
+          if (Math.abs(dx) > 0.4) a.dir = dx >= 0 ? 1 : -1;
+        } else {
+          a.moving = false;
+          // 会議中は円卓中心方向を向く
+          if (meetingMode) a.dir = a.x < 480 ? 1 : -1;
+        }
+        a.workingAnim = Boolean(ag.is_running) || (deltaTimers[id] && deltaTimers[id] > 0);
+      });
+    }
+
+    function drawPixelRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawPlant(px, py) {
+      drawPixelRect(px, py + 10, 14, 11, "#7c2d12");
+      drawPixelRect(px + 2, py + 11, 10, 9, "#9a3412");
+      drawPixelRect(px - 2, py + 7, 18, 4, "#c2410c");
+      drawPixelRect(px + 5, py, 4, 9, "#15803d");
+      drawPixelRect(px - 3, py + 2, 7, 5, "#22c55e");
+      drawPixelRect(px + 10, py + 1, 7, 5, "#4ade80");
+      drawPixelRect(px + 2, py - 5, 10, 6, "#16a34a");
+      drawPixelRect(px + 4, py - 4, 4, 2, "#86efac");
+    }
+
+    // 高精細デスク＋モニター＋キーボード＋回転椅子を描画
+    function drawWorkstation(dx, dy, screenColor, active, hasMic) {
+      // デスク本体 (木目＋エッジハイライト＋影)
+      drawPixelRect(dx - 38, dy + 2, 76, 26, "rgba(0,0,0,0.35)");
+      drawPixelRect(dx - 38, dy, 76, 22, "#784421");
+      drawPixelRect(dx - 38, dy, 76, 3, "#a4632c");
+      drawPixelRect(dx - 36, dy + 19, 72, 3, "#5c3317");
+      // ワイドモニター (外枠 + ベゼル + 液晶 + 光沢)
+      drawPixelRect(dx - 24, dy - 26, 48, 25, "#090d16");
+      drawPixelRect(dx - 22, dy - 24, 44, 21, "#1e293b");
+      drawPixelRect(dx - 20, dy - 22, 40, 17, active ? screenColor : "#0f172a");
+      // スタンド
+      drawPixelRect(dx - 4, dy - 1, 8, 3, "#475569");
+      drawPixelRect(dx - 10, dy + 1, 20, 2, "#64748b");
+      // 画面内のコード/波形ピクセル
+      if (active) {
+        const animOff = Math.floor(tick / 12) % 3;
+        drawPixelRect(dx - 17, dy - 19, 16 + animOff * 4, 2, "#ffffff");
+        drawPixelRect(dx - 17, dy - 15, 26, 2, "#ffd166");
+        drawPixelRect(dx - 17, dy - 11, 20, 2, "#a7f3d0");
+        drawPixelRect(dx + 8, dy - 19, 9, 10, "rgba(255,255,255,0.18)");
+      }
+      // キーボード & マウス
+      drawPixelRect(dx - 14, dy + 7, 24, 6, "#1e293b");
+      drawPixelRect(dx - 12, dy + 8, 20, 4, "#475569");
+      drawPixelRect(dx + 14, dy + 8, 5, 5, "#334155");
+      // コーヒーカップ & 湯気
+      drawPixelRect(dx + 25, dy + 6, 7, 8, "#f8fafc");
+      drawPixelRect(dx + 26, dy + 7, 5, 2, "#6f4e37");
+      if (active && (Math.floor(tick / 15) % 2 === 0)) {
+        drawPixelRect(dx + 27, dy + 2, 1, 3, "rgba(226,232,240,0.6)");
+        drawPixelRect(dx + 29, dy + 1, 1, 3, "rgba(226,232,240,0.4)");
+      }
+      // スタジオマイク (動画・音声担当向け)
+      if (hasMic) {
+        drawPixelRect(dx - 32, dy - 8, 3, 14, "#64748b");
+        drawPixelRect(dx - 34, dy - 13, 7, 6, "#0f172a");
+        drawPixelRect(dx - 33, dy - 12, 5, 4, "#f43f5e");
+      }
+      // 回転椅子 (デスク下・キャラが座る位置)
+      drawPixelRect(dx - 12, dy + 25, 24, 12, "#1e293b");
+      drawPixelRect(dx - 10, dy + 26, 20, 10, "#334155");
+    }
+
+    function drawFlowArrow(x1, y1, x2, y2, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 7 * Math.cos(ang - 0.5), y2 - 7 * Math.sin(ang - 0.5));
+      ctx.lineTo(x2 - 7 * Math.cos(ang + 0.5), y2 - 7 * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fill();
+      if (label) {
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        ctx.font = "bold 9px monospace";
+        const tw = ctx.measureText(label).width;
+        drawPixelRect(mx - tw / 2 - 4, my - 7, tw + 8, 13, "rgba(13,18,32,0.92)");
+        ctx.fillStyle = color;
+        ctx.fillText(label, mx - tw / 2, my + 3);
+      }
+      ctx.restore();
+    }
+
+    function drawOfficeMap() {
+      const isQuietNight = Boolean(liveData && liveData.window_policy && liveData.window_policy.quiet_hours);
+      // 開放的なワンフロア床面 (960x576)
+      drawPixelRect(0, 0, 960, 576, isQuietNight ? "#0a0f1d" : "#0e1526");
+      // フロア全体の微細タイルグリッド
+      for (let fx = 16; fx < 944; fx += 24) {
+        for (let fy = 28; fy < 548; fy += 24) {
+          drawPixelRect(fx, fy, 22, 22, ((fx + fy) / 24) % 2 === 0 ? "rgba(255,255,255,0.015)" : "rgba(0,0,0,0.08)");
+        }
+      }
+      // 中央メイン通路 (カーペットランナー)
+      drawPixelRect(24, 258, 912, 36, "#182238");
+      drawPixelRect(24, 258, 912, 2, "#2b3a5c");
+      drawPixelRect(24, 292, 912, 2, "#2b3a5c");
+      for (let cx = 36; cx < 920; cx += 28) {
+        drawPixelRect(cx, 275, 14, 2, "#334155");
+      }
+
+      // 上部ワンフロア・ヘッダーバー
+      drawPixelRect(28, 4, 904, 22, "rgba(15,23,42,0.95)");
+      ctx.font = "bold 11px monospace";
+      ctx.fillStyle = "#e2e8f0";
+      const floorTitle = meetingMode
+        ? "🤝 AIカンパニー 定例円卓会議中（全員中央ラウンジ集合）"
+        : "🏢 ワンフロア・オープンオフィス: [01 発掘] ➔ [02 横並び制作3席] ➔ [03 監査・SNS配信] ➔ [👑 公開]";
+      ctx.fillText(floorTitle, 38, 19);
+      const comp24h = (liveData && Array.isArray(liveData.completed_tasks)) ? liveData.completed_tasks.length : 0;
+      const modeBadge = isQuietNight ? `🌙 静音 | 24h完了 ${comp24h}件` : `☀️ 9名稼働 | 24h完了 ${comp24h}件`;
+      ctx.fillStyle = isQuietNight ? "#a5b4fc" : "#ffd166";
+      ctx.fillText(modeBadge, 922 - ctx.measureText(modeBadge).width, 19);
+
+      // エリア間のワークフロー矢印
+      drawFlowArrow(304, 138, 320, 138, "#4deeea", "");
+      drawFlowArrow(640, 138, 656, 138, "#ffd166", "");
+      drawFlowArrow(794, 250, 794, 302, "#70e000", "納品");
+      drawFlowArrow(480, 302, 480, 252, "#a8dadc", "指令");
+
+      // 各エリアのカーペット＆低パーテーション＆備品
+      Object.entries(ZONES).forEach(([zid, z]) => {
+        drawPixelRect(z.x, z.y, z.w, z.h, z.color);
+        for (let tx = z.x + 8; tx < z.x + z.w - 8; tx += 16) {
+          for (let ty = z.y + 30; ty < z.y + z.h - 8; ty += 16) {
+            if (((tx + ty) / 16) % 2 === 0) drawPixelRect(tx, ty, 16, 16, z.tileB);
+          }
+        }
+        // 低パーテーション枠（壁ではなく開放的ゾーン境界）
+        ctx.strokeStyle = z.accent;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(z.x, z.y, z.w, z.h);
+
+        // ゾーンヘッダーラベル
+        drawPixelRect(z.x + 2, z.y + 2, z.w - 4, 22, "rgba(8,11,20,0.88)");
+        ctx.fillStyle = z.accent;
+        ctx.font = "bold 11px monospace";
+        ctx.fillText(z.label, z.x + 8, z.y + 17);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(z.subtitle, z.x + 146, z.y + 16);
+
+        // 備品配置（各エリア固有・キャラ席と非干渉）
+        if (zid === "scout_room") {
+          // サーバーラック2台 + 本棚 + リサーチデスク
+          drawPixelRect(z.x + 14, z.y + 38, 36, 92, "#0f172a");
+          drawPixelRect(z.x + 16, z.y + 40, 32, 88, "#1e293b");
+          for (let r = 0; r < 6; r++) {
+            const ry = z.y + 46 + r * 13;
+            drawPixelRect(z.x + 20, ry, 24, 8, "#090d16");
+            drawPixelRect(z.x + 22, ry + 2, 6, 4, ((tick + r * 9) % 40 < 20) ? "#70e000" : "#1d3557");
+            drawPixelRect(z.x + 32, ry + 2, 10, 4, ((tick + r * 7) % 30 < 15) ? "#4deeea" : "#0ea5e9");
+          }
+          // 本棚
+          drawPixelRect(z.x + 56, z.y + 38, 44, 52, "#78350f");
+          drawPixelRect(z.x + 58, z.y + 42, 40, 12, "#1e293b");
+          drawPixelRect(z.x + 60, z.y + 44, 6, 10, "#ef4444");
+          drawPixelRect(z.x + 68, z.y + 44, 6, 10, "#38bdf8");
+          drawPixelRect(z.x + 76, z.y + 44, 6, 10, "#fbbf24");
+          drawWorkstation(186, z.y + 80, "#0284c7", true, false);
+          drawPlant(z.x + 14, z.y + z.h - 32);
+        } else if (zid === "prod_studio") {
+          // 横並び3連クリエイターデスク (記事執筆・動画台本・音声映像)
+          drawWorkstation(376, z.y + 84, "#0284c7", true, false);
+          drawWorkstation(480, z.y + 84, "#be185d", true, false);
+          drawWorkstation(584, z.y + 84, "#0369a1", true, true);
+          drawPlant(z.x + 8, z.y + z.h - 32);
+          drawPlant(z.x + z.w - 24, z.y + z.h - 32);
+        } else if (zid === "review_ops") {
+          // 横並び2連監査・配信デスク + 出荷ラック
+          drawWorkstation(734, z.y + 84, "#15803d", true, false);
+          drawWorkstation(854, z.y + 84, "#047857", true, false);
+          drawPlant(z.x + 10, z.y + z.h - 32);
+        } else if (zid === "evolver_lab") {
+          // DNAホログラム装置 + 実験デスク
+          drawPixelRect(z.x + 18, z.y + 44, 56, 92, "#10002b");
+          drawPixelRect(z.x + 24, z.y + 50, 44, 80, "#3b0764");
+          for (let dy = 0; dy < 6; dy++) {
+            const wave = Math.round(Math.sin(tick * 0.1 + dy) * 8);
+            drawPixelRect(z.x + 42 + wave, z.y + 56 + dy * 11, 6, 6, "#ff6b9d");
+            drawPixelRect(z.x + 42 - wave, z.y + 56 + dy * 11, 6, 6, "#4deeea");
+          }
+          drawWorkstation(188, z.y + 88, "#7e22ce", true, false);
+          drawPlant(z.x + 16, z.y + z.h - 34);
+        } else if (zid === "strategy_room") {
+          // ホワイトボード (上壁) + 中央円卓ミーティングテーブル
+          drawPixelRect(z.x + 68, z.y + 30, 184, 34, "#cbd5e1");
+          drawPixelRect(z.x + 72, z.y + 33, 176, 28, "#f8fafc");
+          drawPixelRect(z.x + 78, z.y + 38, 30, 8, "#ef4444");
+          drawPixelRect(z.x + 114, z.y + 38, 38, 8, "#3b82f6");
+          drawPixelRect(z.x + 158, z.y + 38, 34, 8, "#10b981");
+          drawPixelRect(z.x + 198, z.y + 38, 40, 16, "#fbbf24");
+          // 円卓テーブル (中心 480, 424)
+          ctx.save();
+          ctx.fillStyle = "rgba(0,0,0,0.4)";
+          ctx.beginPath(); ctx.ellipse(480, 428, 50, 32, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#475569";
+          ctx.beginPath(); ctx.ellipse(480, 422, 48, 30, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#64748b";
+          ctx.beginPath(); ctx.ellipse(480, 420, 44, 26, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // 円卓上の資料＆プロジェクター点
+          drawPixelRect(466, 412, 12, 9, "#f8fafc");
+          drawPixelRect(482, 416, 12, 9, "#fef08a");
+          drawPixelRect(477, 424, 6, 4, meetingMode ? "#70e000" : "#38bdf8");
+          drawPlant(z.x + 14, z.y + z.h - 34);
+          drawPlant(z.x + z.w - 30, z.y + z.h - 34);
+        } else if (zid === "approval_gate") {
+          // エグゼクティブデスク + 承認王冠シンボル + コーヒーメーカー
+          drawPixelRect(z.x + 18, z.y + 42, 34, 46, "#334155");
+          drawPixelRect(z.x + 22, z.y + 46, 26, 20, "#0f172a");
+          drawPixelRect(z.x + 28, z.y + 68, 14, 14, "#f8fafc");
+          drawWorkstation(794, z.y + 90, "#b45309", true, false);
+          // 冠マーク
+          drawPixelRect(780, z.y + 36, 28, 12, "#ffb703");
+          drawPixelRect(783, z.y + 32, 4, 4, "#ffd166");
+          drawPixelRect(792, z.y + 30, 4, 6, "#ffd166");
+          drawPixelRect(801, z.y + 32, 4, 4, "#ffd166");
+          drawPlant(z.x + z.w - 30, z.y + z.h - 34);
+        }
+      });
+
+      // 下部ステータス凡例バー
+      drawPixelRect(28, 548, 904, 24, "rgba(15,23,42,0.95)");
+      ctx.font = "10px monospace";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("🎭 感情・モーション: 💻モニター前作業  🤝円卓会議(左メニューで切替)  💦謝罪・滞留警告(汗ドロップ)  ♪好調", 38, 564);
+    }
+
+    function P(bx, by, ox, oy, w, h, color) {
+      drawPixelRect(bx + ox * 2, by + oy * 2, w * 2, h * 2, color);
+    }
+
+    // 1px単位の高精細ドット絵用プリミティブ（32x36相当）
+    function Px(bx, by, ox, oy, w, h, color) {
+      drawPixelRect(bx + ox, by + oy, w, h, color);
+    }
+
+    // 実測指標からキャラクターの表情(mood)を決定
+    function getAgentMood(id, a) {
+      const ag = a.data || {};
+      const isActiveNow = Boolean(a.workingAnim);
+      const isSlacking = Boolean(a.goal && a.goal.slacking);
+      const qCnt = Number(ag.queue_count || 0);
+      const prog = Number(ag.progress || 0);
+      const isQuietNight = Boolean(liveData && liveData.window_policy && liveData.window_policy.quiet_hours);
+      const comp24h = (liveData && Array.isArray(liveData.completed_tasks)) ? liveData.completed_tasks.length : 0;
+      const hasErr = Boolean(
+        liveData && Array.isArray(liveData.llms) && liveData.llms.some((m) => Number(m.err_calls || 0) > 0 && (id === "producer" || id === "director"))
+      );
+      if (hasErr || qCnt >= 15 || (isSlacking && qCnt >= 5)) return "alert";
+      if (isActiveNow && prog >= 70) return "happy";
+      if (isActiveNow) return "focused";
+      if (comp24h >= 10 && qCnt === 0 && !isQuietNight) return "happy";
+      if (isQuietNight) return "sleepy";
+      return comp24h >= 10 ? "happy" : "normal";
+    }
+
+    function drawMoodEyesAndMouth(bx, by, d, mood, blink, lx, rx, ey, my, pupilCol, browCol) {
+      if (mood === "happy") {
+        // ニッコリ目 (^ ^) + ピンクほっぺ + 笑顔
+        Px(bx, by, lx - 1, ey, 4, 1, pupilCol);
+        Px(bx, by, lx - 2, ey + 1, 1, 1, pupilCol);
+        Px(bx, by, lx + 3, ey + 1, 1, 1, pupilCol);
+        Px(bx, by, rx - 1, ey, 4, 1, pupilCol);
+        Px(bx, by, rx - 2, ey + 1, 1, 1, pupilCol);
+        Px(bx, by, rx + 3, ey + 1, 1, 1, pupilCol);
+        Px(bx, by, lx - 2, ey + 3, 3, 2, "#fda4af");
+        Px(bx, by, rx + 1, ey + 3, 3, 2, "#fda4af");
+        Px(bx, by, -1 + d, my, 3, 1, "#be123c");
+        Px(bx, by, -2 + d, my - 1, 1, 1, "#be123c");
+        Px(bx, by, 2 + d, my - 1, 1, 1, "#be123c");
+      } else if (mood === "alert") {
+        // 焦り目 (> <) + 困り眉 + 波口 + 汗
+        Px(bx, by, lx - 1, ey - 2, 3, 1, browCol);
+        Px(bx, by, rx, ey - 2, 3, 1, browCol);
+        Px(bx, by, lx - 1, ey, 2, 1, pupilCol);
+        Px(bx, by, lx + 1, ey + 1, 1, 1, pupilCol);
+        Px(bx, by, lx - 1, ey + 2, 2, 1, pupilCol);
+        Px(bx, by, rx + 1, ey, 2, 1, pupilCol);
+        Px(bx, by, rx, ey + 1, 1, 1, pupilCol);
+        Px(bx, by, rx + 1, ey + 2, 2, 1, pupilCol);
+        Px(bx, by, -2 + d, my, 4, 2, "#991b1b");
+        // 焦り・謝罪時の大きな汗💦ドロップ (複数粒アニメーション)
+        const dropY = (Math.floor(tick / 6) % 5);
+        Px(bx, by, 12 * d, ey - 8 + dropY, 3, 6, "#38bdf8");
+        Px(bx, by, 13 * d, ey - 6 + dropY, 1, 2, "#ffffff");
+        Px(bx, by, -14 * d, ey - 5 + ((dropY + 2) % 4), 3, 5, "#0ea5e9");
+        ctx.font = "13px sans-serif";
+        ctx.fillText("💦", bx + 12, by - 14 + (dropY % 3));
+      } else if (mood === "focused") {
+        // キリッと集中眉＋光る瞳
+        Px(bx, by, lx - 1, ey - 2, 4, 1, browCol);
+        Px(bx, by, lx + 2, ey - 1, 1, 1, browCol);
+        Px(bx, by, rx - 1, ey - 2, 4, 1, browCol);
+        Px(bx, by, rx - 1, ey - 1, 1, 1, browCol);
+        if (blink) {
+          Px(bx, by, lx - 1, ey + 1, 4, 1, pupilCol);
+          Px(bx, by, rx - 1, ey + 1, 4, 1, pupilCol);
+        } else {
+          Px(bx, by, lx - 1, ey, 3, 3, "#ffffff");
+          Px(bx, by, lx + (d > 0 ? 1 : 0), ey + 1, 2, 2, pupilCol);
+          Px(bx, by, lx, ey, 1, 1, "#38bdf8");
+          Px(bx, by, rx - 1, ey, 3, 3, "#ffffff");
+          Px(bx, by, rx + (d > 0 ? 1 : 0), ey + 1, 2, 2, pupilCol);
+          Px(bx, by, rx, ey, 1, 1, "#38bdf8");
+        }
+        Px(bx, by, -1 + d, my, 3, 1, pupilCol);
+      } else if (mood === "sleepy") {
+        // 眠そうな半目 (- -)
+        Px(bx, by, lx - 1, ey + 1, 4, 1, pupilCol);
+        Px(bx, by, lx, ey + 2, 2, 1, "#64748b");
+        Px(bx, by, rx - 1, ey + 1, 4, 1, pupilCol);
+        Px(bx, by, rx, ey + 2, 2, 1, "#64748b");
+        Px(bx, by, d, my, 2, 2, "#94a3b8");
+      } else {
+        // 通常パッチリ目＋ほっぺ＋まばたき
+        if (blink) {
+          Px(bx, by, lx - 1, ey + 1, 4, 1, pupilCol);
+          Px(bx, by, rx - 1, ey + 1, 4, 1, pupilCol);
+        } else {
+          Px(bx, by, lx - 1, ey, 3, 3, "#ffffff");
+          Px(bx, by, lx + (d > 0 ? 1 : 0), ey + 1, 2, 2, pupilCol);
+          Px(bx, by, lx, ey, 1, 1, "#f8fafc");
+          Px(bx, by, rx - 1, ey, 3, 3, "#ffffff");
+          Px(bx, by, rx + (d > 0 ? 1 : 0), ey + 1, 2, 2, pupilCol);
+          Px(bx, by, rx, ey, 1, 1, "#f8fafc");
+        }
+        Px(bx, by, lx - 2, ey + 3, 2, 1, "#fda4af");
+        Px(bx, by, rx + 2, ey + 3, 2, 1, "#fda4af");
+        Px(bx, by, -1 + d, my, 2, 1, pupilCol);
+      }
+    }
+
+    function drawSprite(id, a) {
+      const spriteType = (a.data && a.data.sprite) || id;
+      const x = Math.round(a.x);
+      const y = Math.round(a.y);
+      const d = a.dir >= 0 ? 1 : -1;
+      const bob = a.moving
+        ? (Math.sin(tick * 0.35 + a.phase) > 0 ? 0 : -2)
+        : (a.workingAnim ? (Math.sin(tick * 0.25 + a.phase) > 0 ? 0 : -2) : 0);
+      const step = a.moving ? (Math.floor(tick * 0.3 + a.phase) % 2) : 0;
+      const blink = ((Math.floor(tick + a.phase * 17) % 150) < 6);
+      const isActiveNow = Boolean(a.workingAnim);
+      const isSlacking = Boolean(a.goal && a.goal.slacking);
+      const mood = getAgentMood(id, a);
+      const by = y + bob;
+
+      if (!a.moving && isActiveNow && (Math.floor(tick / 10 + a.phase) % 2 === 0)) {
+        Px(x, by, 18 * d, -28, 3, 3, "#ffd166");
+        Px(x, by, 22 * d, -34, 3, 3, "#4deeea");
+        Px(x, by, -20 * d, -26, 3, 3, "#70e000");
+      }
+
+      if (selectedId === id) {
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 21, y - 35, 42, 50);
+      }
+
+      // 接地影（高精細）
+      Px(x, y, -13, 12, 26, 4, "rgba(0,0,0,0.45)");
+      Px(x, y, -10, 11, 20, 2, "rgba(0,0,0,0.25)");
+
+      if (spriteType === "pottle") {
+        // 高精細・たれぱんだ風ぽトル（32x36px）
+        Px(x, by, -17 * d - (d < 0 ? 3 : 0), 2, 5, 5, "#0f172a");
+        Px(x, y, -11, 6 + (step ? 0 : 2), 7, 6, "#1e293b");
+        Px(x, y, 4, 6 + (step ? 2 : 0), 7, 6, "#1e293b");
+        // 胴体（アウトライン＋白＋陰影＋黒肩帯）
+        Px(x, by, -15, -7, 30, 14, "#0f172a");
+        Px(x, by, -14, -6, 28, 12, "#e2e8f0");
+        Px(x, by, -13, -5, 26, 10, "#ffffff");
+        Px(x, by, -14, -6, 28, 5, "#1e293b");
+        Px(x, by, -11, -1, 22, 2, "#cbd5e1");
+        // 頭（丸みのあるアウトライン）
+        Px(x, by, -13, -24, 26, 18, "#0f172a");
+        Px(x, by, -12, -23, 24, 16, "#e2e8f0");
+        Px(x, by, -11, -22, 22, 14, "#ffffff");
+        // 黒い丸耳（立体ハイライト付）
+        Px(x, by, -15, -27, 7, 7, "#0f172a");
+        Px(x, by, -13, -25, 3, 2, "#334155");
+        Px(x, by, 8, -27, 7, 7, "#0f172a");
+        Px(x, by, 10, -25, 3, 2, "#334155");
+        // たれ目パッチ
+        Px(x, by, -9 + d * 2, -18, 6, 7, "#111827");
+        Px(x, by, -10 + d * 2, -16, 4, 6, "#111827");
+        Px(x, by, 3 + d * 2, -18, 6, 7, "#111827");
+        Px(x, by, 6 + d * 2, -16, 4, 6, "#111827");
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -7 + d * 2, 5 + d * 2, -16, -10, "#f8fafc", "#94a3b8");
+      } else if (spriteType === "shachifuku") {
+        // シャチフク先輩（進学サイト準拠：角帽＋白い顔盤フクロウ＋金のシャチホコ尾びれ＋鉛筆・合格巻物）
+        const tx = -d; // 背中側の向き
+        // 足（オレンジの爪）
+        Px(x, y, -7, 6 + (step ? 0 : 2), 5, 6, "#0f172a");
+        Px(x, y, -6, 7 + (step ? 0 : 2), 3, 4, "#f59e0b");
+        Px(x, y, 2, 6 + (step ? 2 : 0), 5, 6, "#0f172a");
+        Px(x, y, 3, 7 + (step ? 2 : 0), 3, 4, "#f59e0b");
+        // 背中の金のシャチホコ尾（反り上がり＋尾びれ）
+        Px(x, by, tx * 12 - (tx < 0 ? 6 : 0), -18, 7, 18, "#0f172a");
+        Px(x, by, tx * 12 - (tx < 0 ? 5 : 0), -17, 5, 16, "#d97706");
+        Px(x, by, tx * 13 - (tx < 0 ? 4 : 0), -15, 3, 12, "#fbbf24");
+        // シャチホコ尾びれ（上端の二股ヒレ）
+        Px(x, by, tx * 14 - (tx < 0 ? 8 : 0), -24, 9, 7, "#0f172a");
+        Px(x, by, tx * 14 - (tx < 0 ? 7 : 0), -23, 7, 5, "#f59e0b");
+        Px(x, by, tx * 15 - (tx < 0 ? 6 : 0), -23, 4, 3, "#fde047");
+        // 胴体（紺縁取り＋金オレンジ羽毛＋白いお腹＆うろこ模様）
+        Px(x, by, -12, -10, 24, 17, "#0f172a");
+        Px(x, by, -11, -9, 22, 15, "#f59e0b");
+        Px(x, by, -7, -8, 14, 13, "#ffffff");
+        Px(x, by, -5, -5, 3, 2, "#f59e0b");
+        Px(x, by, 1, -5, 3, 2, "#f59e0b");
+        Px(x, by, -3, -1, 3, 2, "#f59e0b");
+        Px(x, by, 2, -1, 3, 2, "#f59e0b");
+        // 両翼（金グラデ）
+        Px(x, by, -13, -8, 5, 11, "#0f172a");
+        Px(x, by, -12, -7, 4, 9, "#fbbf24");
+        Px(x, by, 8, -8, 5, 11, "#0f172a");
+        Px(x, by, 8, -7, 4, 9, "#fbbf24");
+        // 手持ちアイテム：黄色い鉛筆（前側）＆合格巻物（赤リボン）
+        const pxX = d >= 0 ? 11 : -15;
+        Px(x, by, pxX, -11, 4, 12, "#0f172a");
+        Px(x, by, pxX + 1, -10, 2, 8, "#facc15");
+        Px(x, by, pxX + 1, -12, 2, 2, "#fef3c7");
+        Px(x, by, pxX + 1, -2, 2, 2, "#fb7185");
+        const scX = d >= 0 ? -15 : 9;
+        Px(x, by, scX, 0, 7, 5, "#0f172a");
+        Px(x, by, scX + 1, 1, 5, 3, "#ffffff");
+        Px(x, by, scX + 3, 1, 1, 3, "#ef4444");
+        // 頭部（紺縁取り＋金オレンジ＋白い顔盤）
+        Px(x, by, -11, -24, 22, 16, "#0f172a");
+        Px(x, by, -10, -23, 20, 14, "#f59e0b");
+        Px(x, by, -8, -21, 16, 11, "#ffffff");
+        // 張り出した金色の眉羽（耳羽）
+        Px(x, by, -13, -25, 6, 4, "#0f172a");
+        Px(x, by, -12, -24, 5, 2, "#fbbf24");
+        Px(x, by, 7, -25, 6, 4, "#0f172a");
+        Px(x, by, 7, -24, 5, 2, "#fbbf24");
+        // 紺色の角帽（卒業帽）＋金のタッセル
+        Px(x, by, -7, -29, 14, 5, "#0f172a");
+        Px(x, by, -6, -28, 12, 3, "#1e3a8a");
+        Px(x, by, -10, -31, 20, 3, "#0f172a");
+        Px(x, by, -9, -30, 18, 2, "#2563eb");
+        Px(x, by, 0, -30, 7, 1, "#facc15");
+        Px(x, by, 6, -29, 2, 5, "#facc15");
+        // ほっぺ＆目＆黄色いくちばし
+        Px(x, by, -7 + d, -15, 3, 2, "#fb7185");
+        Px(x, by, 4 + d, -15, 3, 2, "#fb7185");
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -5 + d, 3 + d, -18, -12, "#0f172a", "#b45309");
+        Px(x, by, -2 + d, -16, 4, 4, "#0f172a");
+        Px(x, by, -1 + d, -15, 2, 3, "#fbbf24");
+      } else if (spriteType === "capybara") {
+        // 高精細・カピバラ（ゆず乗せ＋もふもふ輪郭）
+        Px(x, y, -10, 6 + (step ? 0 : 2), 6, 7, "#3b2313");
+        Px(x, y, 4, 6 + (step ? 2 : 0), 6, 7, "#3b2313");
+        Px(x, by, -14, -10, 28, 17, "#3b2313");
+        Px(x, by, -13, -9, 26, 15, "#6b3e1b");
+        Px(x, by, -11, -7, 22, 12, "#8d5524");
+        Px(x, by, -8, -5, 16, 8, "#a67c52");
+        // 頭＋大きな鼻先
+        Px(x, by, -12, -22, 24, 14, "#4a2c16");
+        Px(x, by, -11, -21, 22, 12, "#9c6b43");
+        Px(x, by, -12, -25, 4, 4, "#5c3a21");
+        Px(x, by, 8, -25, 4, 4, "#5c3a21");
+        Px(x, by, -3 + d * 4, -17, 10, 8, "#6b3e1b");
+        Px(x, by, 1 + d * 5, -16, 4, 3, "#4a2c16");
+        // 頭のゆず（ハイライト＋葉）
+        Px(x, by, -4, -30, 8, 8, "#ea580c");
+        Px(x, by, -3, -29, 6, 6, "#ff8800");
+        Px(x, by, -2, -28, 3, 3, "#fde047");
+        Px(x, by, -1, -32, 4, 2, "#70e000");
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -7 + d, 2 + d, -19, -12, "#111827", "#3b2313");
+      } else if (spriteType === "solar_house") {
+        // ソラヤくん（2階建て陸屋根＋太陽光パネル付きの家）
+        Px(x, y, -7, 6 + (step ? 0 : 2), 5, 6, "#1e293b");
+        Px(x, y, 2, 6 + (step ? 2 : 0), 5, 6, "#1e293b");
+        // 外壁本体（1F＋2F）
+        Px(x, by, -13, -22, 26, 28, "#0f172a");
+        Px(x, by, -12, -21, 24, 12, "#ffffff");   // 2F 白壁
+        Px(x, by, -12, -9, 24, 2, "#64748b");    // 1F/2F スラブ境界
+        Px(x, by, -12, -7, 24, 12, "#fef3c7");   // 1F 暖色壁
+        // 1F 玄関ドア＆窓
+        Px(x, by, -9, -4, 6, 9, "#92400e");
+        Px(x, by, -8, -3, 4, 8, "#d97706");
+        Px(x, by, -5, 0, 1, 2, "#fde047");
+        Px(x, by, 2, -4, 7, 5, "#0284c7");
+        Px(x, by, 3, -3, 5, 3, "#7dd3fc");
+        // 2F 両端の窓
+        Px(x, by, -11, -19, 3, 6, "#0284c7");
+        Px(x, by, 8, -19, 3, 6, "#0284c7");
+        // 陸屋根の庇（ひさし）
+        Px(x, by, -15, -25, 30, 4, "#0f172a");
+        Px(x, by, -14, -24, 28, 2, "#475569");
+        // 屋根の上の太陽光パネル（青＋白格子）
+        Px(x, by, -12, -32, 24, 7, "#0f172a");
+        Px(x, by, -11, -31, 22, 5, "#1d4ed8");
+        Px(x, by, -10, -30, 6, 3, "#38bdf8");
+        Px(x, by, -3, -30, 6, 3, "#38bdf8");
+        Px(x, by, 4, -30, 6, 3, "#38bdf8");
+        // 2F 中央に顔
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -5 + d, 2 + d, -17, -12, "#0f172a", "#475569");
+      } else if (spriteType === "ginger_candy") {
+        // ぽかあめちゃん（体ぽかぽかショウガ飴：丸飴＋ねじり包み紙＋ぽかぽか湯気）
+        Px(x, y, -7, 6 + (step ? 0 : 2), 5, 6, "#7c2d12");
+        Px(x, y, 2, 6 + (step ? 2 : 0), 5, 6, "#7c2d12");
+        // 左右のねじり包み紙（外側に向かって扇状に広がる）
+        Px(x, by, -19, -18, 5, 12, "#7c2d12");
+        Px(x, by, -18, -17, 4, 10, "#fff7ed");
+        Px(x, by, -18, -14, 3, 2, "#fb923c");
+        Px(x, by, -14, -14, 4, 5, "#fed7aa");
+        Px(x, by, 14, -18, 5, 12, "#7c2d12");
+        Px(x, by, 14, -17, 4, 10, "#fff7ed");
+        Px(x, by, 15, -14, 3, 2, "#fb923c");
+        Px(x, by, 10, -14, 4, 5, "#fed7aa");
+        // 丸みのある琥珀色ショウガ飴本体
+        Px(x, by, -11, -20, 22, 20, "#7c2d12");
+        Px(x, by, -9, -22, 18, 24, "#7c2d12");
+        Px(x, by, -10, -19, 20, 18, "#d97706");
+        Px(x, by, -8, -21, 16, 22, "#f59e0b");
+        Px(x, by, -7, -18, 14, 16, "#fbbf24");
+        // 飴のツヤ＋ショウガの葉＋ぽかぽかオーラ
+        Px(x, by, -7, -19, 4, 2, "#fef08a");
+        Px(x, by, -8, -16, 2, 3, "#fef08a");
+        Px(x, by, -2, -26, 5, 4, "#15803d");
+        Px(x, by, -1, -25, 3, 2, "#4ade80");
+        Px(x, by, -12, -26, 2, 3, "#fb7185");
+        Px(x, by, 10, -26, 2, 3, "#fb7185");
+        Px(x, by, -8 + d, -9, 3, 2, "#fb7185");
+        Px(x, by, 5 + d, -9, 3, 2, "#fb7185");
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -5 + d, 2 + d, -14, -7, "#451a03", "#9a3412");
+      } else if (spriteType === "yokan") {
+        // ようかん先生（おいしい羊羹：直方体ブロック＋白い掛け紙＆赤紐＋抹茶葉）
+        Px(x, y, -7, 6 + (step ? 0 : 2), 5, 6, "#1e1b18");
+        Px(x, y, 2, 6 + (step ? 2 : 0), 5, 6, "#1e1b18");
+        // 羊羹本体（奥行きのある小豆色ブロック）
+        Px(x, by, -11, -24, 22, 30, "#1e1b18");
+        Px(x, by, -10, -23, 20, 28, "#4c1d24");
+        Px(x, by, -9, -20, 18, 24, "#7f1d2e");
+        // 上面ハイライト＆左角ツヤ
+        Px(x, by, -10, -23, 20, 3, "#9f1239");
+        Px(x, by, -8, -22, 12, 1, "#fda4af");
+        // 下半分の白い掛け紙（帯）＋赤い水引紐
+        Px(x, by, -10, -4, 20, 8, "#fefce8");
+        Px(x, by, -10, -1, 20, 2, "#ef4444");
+        Px(x, by, -2, -2, 4, 4, "#dc2626");
+        // 頭上の緑の抹茶の葉
+        Px(x, by, -4, -27, 8, 3, "#15803d");
+        Px(x, by, -3, -26, 6, 2, "#4ade80");
+        // 金縁丸メガネ＋顔
+        Px(x, by, -7 + d, -17, 5, 4, "#facc15");
+        Px(x, by, 2 + d, -17, 5, 4, "#facc15");
+        Px(x, by, -2 + d, -16, 4, 1, "#facc15");
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -6 + d, 3 + d, -16, -9, "#1e1b18", "#4c1d24");
+      } else {
+        // フォールバック（ぽトル風）
+        Px(x, by, -10, -20, 20, 24, "#334155");
+        drawMoodEyesAndMouth(x, by, d, mood, blink, -5 + d, 2 + d, -14, -8, "#f8fafc", "#94a3b8");
+      }
+
+      // 表情に応じたミニ感情アイコン表示
+      if (mood === "happy" && !a.moving) {
+        const ny = Math.round(Math.sin(tick * 0.15 + a.phase) * 2);
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "#ffd166";
+        ctx.fillText("♪", x + 15, by - 22 + ny);
+      } else if (mood === "focused" && !a.moving) {
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillStyle = "#fb923c";
+        ctx.fillText("🔥", x + 14, by - 22);
+      }
+
+      if (isSlacking && !a.moving) {
+        Px(x, by, 14 * d, -4, 7, 7, "#f8fafc");
+        Px(x, by, 16 * d, -9 - (Math.floor(tick / 12) % 2) * 2, 2, 4, "#cbd5e1");
+      } else if (a.data && a.data.queue_count > 0) {
+        Px(x, by, 14 * d, -7, 7, 9, "#fff3b0");
+      }
+
+      const label = a.data ? a.data.name : id;
+      const prog = a.data ? (a.data.progress || 0) : 0;
+      const moodTag = mood === "alert" ? "💦" : (mood === "happy" ? "♪" : "");
+      const actLabel = isActiveNow ? `${a.action} ${prog}%` : `${a.action || "💤待機"}${moodTag}`;
+      ctx.font = "bold 12px monospace";
+      const tw = ctx.measureText(label).width;
+      drawPixelRect(x - tw / 2 - 4, y + 18, tw + 8, 16, "rgba(10,13,22,0.92)");
+      ctx.fillStyle = selectedId === id ? "#ffd166" : "#eef2ff";
+      ctx.fillText(label, x - tw / 2, y + 30);
+
+      const pillW = Math.max(54, ctx.measureText(actLabel).width + 10);
+      const pillBg = mood === "alert" ? "#7f1d1d" : (isActiveNow ? "#064e3b" : (isSlacking ? "#4c0519" : "#1e293b"));
+      const pillFg = mood === "alert" ? "#fecaca" : (isActiveNow ? "#70e000" : (isSlacking ? "#ff6b9d" : "#94a3b8"));
+      drawPixelRect(x - pillW / 2, by - 56, pillW, 18, pillBg);
+      ctx.fillStyle = pillFg;
+      ctx.fillText(actLabel, x - pillW / 2 + 5, by - 43);
+
+      if (!isActiveNow && !a.moving && (Math.floor(tick / 25 + a.phase) % 2 === 0) && mood !== "happy") {
+        ctx.fillStyle = isSlacking ? "#ff6b9d" : "#64748b";
+        ctx.fillText("Zzz", x + 16, y - 24);
+      }
+
+      drawPixelRect(x - 20, by - 36, 40, 5, "#0f172a");
+      if (isActiveNow) {
+        drawPixelRect(x - 19, by - 35, Math.round(38 * (prog / 100)), 3, "#70e000");
+      }
+
+      if (a.data && a.data.queue_count > 0) {
+        const badge = `${a.data.queue_count}`;
+        const bw = Math.max(18, ctx.measureText(badge).width + 6);
+        drawPixelRect(x + 14, by - 30, bw, 14, "#e63946");
+        ctx.fillStyle = "#fff";
+        ctx.fillText(badge, x + 17, by - 19);
+      }
+    }
+
+    function renderInspector() {
+      if (!liveData) return;
+      const agents = liveData.agents || [];
+      const sumBar = document.getElementById("workerSummaryBar");
+      if (sumBar) {
+        let nRun = 0, nSlack = 0, nIdle = 0;
+        agents.forEach(ag => {
+          const isR = Boolean(ag.is_running) || (deltaTimers[ag.id] && deltaTimers[ag.id] > 0);
+          if (isR) nRun++;
+          else if ((ag.queue_count || 0) > 0) nSlack++;
+          else nIdle++;
+        });
+        sumBar.innerHTML =
+          `<span class="stat-pill" style="border-color:#2d6a4f;color:#70e000;">⚡稼働中 <b>${nRun}</b></span>` +
+          `<span class="stat-pill" style="border-color:#7f1d1d;color:#ff6b9d;">☕サボり <b>${nSlack}</b></span>` +
+          `<span class="stat-pill" style="color:#94a3b8;">💤待機 <b>${nIdle}</b></span>`;
+      }
+
+      const tabs = document.getElementById("rosterTabs");
+      tabs.innerHTML = "";
+      agents.forEach(ag => {
+        const btn = document.createElement("button");
+        const isR = Boolean(ag.is_running) || (deltaTimers[ag.id] && deltaTimers[ag.id] > 0);
+        const dot = isR ? "⚡" : ((ag.queue_count || 0) > 0 ? "☕" : "💤");
+        btn.className = "roster-btn" + (ag.id === selectedId ? " selected" : "");
+        btn.textContent = `${dot} ${ag.name} (${ag.queue_count})`;
+        btn.onclick = () => { selectedId = ag.id; renderInspector(); };
+        tabs.appendChild(btn);
+      });
+
+      const ag = agents.find(a => a.id === selectedId) || agents[0];
+      if (!ag) return;
+
+      document.getElementById("inspName").textContent = ag.name;
+      document.getElementById("inspRole").textContent = ag.role;
+      const stEl = document.getElementById("inspStatus");
+      const isRun = Boolean(ag.is_running) || (deltaTimers[ag.id] && deltaTimers[ag.id] > 0);
+      const isSlack = !isRun && (ag.queue_count || 0) > 0;
+      stEl.textContent = isRun ? "⚡ 稼働中" : (isSlack ? `☕ サボり中 (残${ag.queue_count})` : "💤 待機中");
+      stEl.style.borderColor = isRun ? "#70e000" : (isSlack ? "#ff6b9d" : "#64748b");
+      stEl.style.color = isRun ? "#70e000" : (isSlack ? "#ff6b9d" : "#94a3b8");
+      document.getElementById("inspTask").textContent = ag.current_task || "-";
+      document.getElementById("inspProgress").style.width = `${ag.progress || 0}%`;
+      document.getElementById("inspQueueCount").textContent = ag.queue_count || 0;
+
+      const stepsUl = document.getElementById("inspSteps");
+      stepsUl.innerHTML = "";
+      (ag.workflow_steps || []).forEach((st, i) => {
+        const li = document.createElement("li");
+        li.textContent = st;
+        if (i < ag.active_step) li.className = "done";
+        else if (i === ag.active_step) li.className = "active";
+        stepsUl.appendChild(li);
+      });
+
+      const heldUl = document.getElementById("inspHeldTasks");
+      heldUl.innerHTML = "";
+      (ag.held_tasks || []).forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        heldUl.appendChild(li);
+      });
+
+      const evUl = document.getElementById("recentEventsList");
+      if (evUl) {
+        evUl.innerHTML = "";
+        (liveData.recent_events || []).slice(0, 6).forEach(ev => {
+          const li = document.createElement("li");
+          li.textContent = `[${ev.time}] ${ev.msg}`;
+          evUl.appendChild(li);
+        });
+      }
+
+      const compUl = document.getElementById("completedTasksList");
+      const compCnt = document.getElementById("cntCompleted");
+      if (compUl) {
+        const items = liveData.completed_tasks || [];
+        if (compCnt) compCnt.textContent = items.length;
+        compUl.innerHTML = "";
+        if (!items.length) {
+          compUl.innerHTML = `<li style="color:#9aa5ce;">完了タスクはまだありません</li>`;
+        } else {
+          items.forEach(ct => {
+            const li = document.createElement("li");
+            const safeUrl = (ct.url && /^https?:\/\//i.test(ct.url)) ? ct.url : "";
+            const titleHtml = safeUrl
+              ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:underline;">${esc(ct.title)} ↗</a>`
+              : `<span style="color:#eef2ff;">${esc(ct.title)}</span>`;
+            li.innerHTML = `<span style="color:#70e000;font-weight:700;">${esc(ct.source)}</span> ${titleHtml} <span style="color:#94a3b8;font-size:10px;float:right;">${esc(ct.time)}</span>`;
+            compUl.appendChild(li);
+          });
+        }
+      }
+    }
+
+    window.OPS_TOKEN = "{{OPS_TOKEN}}";
+    window.HUD_REV = "{{HUD_REV}}";
+
+    const LAB_OPTIONS = [
+      { id: "smartailife", name: "🐼 くらしAIラボ" },
+      { id: "aichi-high", name: "🎓 まなびラボ" },
+      { id: "toyotahome", name: "🏡 すまいラボ" },
+      { id: "wakwak-money", name: "📈 お金のラボ" },
+      { id: "nanbyo", name: "🩺 難病とからだラボ" },
+      { id: "ai-hems", name: "⚡ でんきラボ" },
+      { id: "motor-paper", name: "⚙️ モータ研究ラボ" },
+      { id: "hobby-labs", name: "👾 ウルトラマンラボ" },
+    ];
+    const ZONE_TAB_MAP = {
+      scout_room: "approvals",
+      approval_gate: "approvals",
+      prod_studio: "production",
+      review_ops: "outbox",
+      evolver_lab: "divisions",
+      strategy_room: "cluster",
+    };
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function safeHref(u) {
+      const s = String(u || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "#";
+    }
+    function opsHeaders(extra = {}) {
+      const h = { ...extra };
+      if (window.OPS_TOKEN && window.OPS_TOKEN !== "{{OPS_TOKEN}}") {
+        h["Authorization"] = `Bearer ${window.OPS_TOKEN}`;
+      }
+      return h;
+    }
+    async function apiGet(path) {
+      const res = await fetch(path, { cache: "no-store" });
+      let data = {};
+      try { data = await res.json(); } catch (_) { data = {}; }
+      if (!res.ok) {
+        throw new Error(data.message || data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+    async function apiPost(path, payload = {}, useOps = false) {
+      const headers = useOps
+        ? opsHeaders({ "Content-Type": "application/json" })
+        : { "Content-Type": "application/json" };
+      const res = await fetch(path, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) { data = {}; }
+      if (!res.ok) {
+        throw new Error(data.message || data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    const drawerState = {
+      open: false,
+      activeTab: "approvals",
+      divFilter: "",
+      outboxFilter: "",
+      editingFile: null, // { path, content }
+      cmdOutput: "",
+      hudState: null,
+      divisionsData: null,
+      divisionsSchedule: null,
+      aiTools: null,
+      trackRecord: null,
+      publisherStatus: null,
+      trashItems: null,
+      auditItems: null,
+      boundaryReport: null,
+      clusterTelemetry: null,
+      economics: null,
+      ga4Strategy: null,
+      restartPlan: null,
+    };
+
+    function showToast(msg, kind = "info") {
+      const el = document.getElementById("drawerToast");
+      if (!el) return;
+      el.className = `drawer-toast show ${kind}`;
+      el.textContent = msg;
+    }
+    function clearToast() {
+      const el = document.getElementById("drawerToast");
+      if (el) el.className = "drawer-toast";
+    }
+
+    async function fetchLive() {
+      try {
+        const res = await fetch("/api/office_live", { cache: "no-store" });
+        const data = await res.json();
+        const cNow = data.counts || {};
+        if (prevCounts) {
+          if (cNow.ideas !== prevCounts.ideas) deltaTimers.scout = 360;
+          if (cNow.working !== prevCounts.working) deltaTimers.producer = 360;
+          if (cNow.outbox !== prevCounts.outbox) deltaTimers.reviewer = 360;
+          if (cNow.harness_proposals !== prevCounts.harness_proposals) deltaTimers.evolver = 360;
+          if (cNow.pending !== prevCounts.pending) deltaTimers.director = 360;
+        }
+        prevCounts = { ...cNow };
+        liveData = data;
+        initActors(data.agents || []);
+
+        const tickBtn = document.getElementById("btnRunTick");
+        if (tickBtn) {
+          tickBtn.classList.toggle("active", Boolean(data.pipeline_ticking));
+          tickBtn.textContent = data.pipeline_ticking ? "⚡ パイプライン稼働中..." : "🚀 全ラボ稼働";
+        }
+        const evBtn = document.getElementById("btnRunEvolver");
+        if (evBtn) {
+          evBtn.classList.toggle("active", Boolean(data.evolver_running));
+          evBtn.textContent = data.evolver_running ? "🧬 進化評価中..." : "🧬 進化チェック";
+        }
+
+        document.getElementById("cntIdeas").textContent = data.counts?.ideas ?? 0;
+        document.getElementById("cntPending").textContent = data.counts?.pending ?? 0;
+        document.getElementById("cntWorking").textContent = data.counts?.working ?? 0;
+        document.getElementById("cntOutbox").textContent = data.counts?.outbox ?? 0;
+        document.getElementById("cntProposals").textContent = data.counts?.harness_proposals ?? 0;
+        document.getElementById("harnessBadge").textContent = `HARNESS ${data.harness_version || "v1.0.0"}`;
+        document.getElementById("syncTime").textContent = `SYNC ${data.server_time || ""}`;
+
+        const ykEl = document.getElementById("yasakaniPill");
+        if (ykEl) {
+          ykEl.innerHTML = `⚡ YASAKANI: <strong style="color:${data.yasakani?.online ? "#70e000" : "#ff6b9d"}">${data.yasakani?.online ? "ONLINE" : "STANDBY"}</strong>`;
+        }
+        const stEl = document.getElementById("strataPill");
+        if (stEl) {
+          stEl.innerHTML = `🖥️ Strata: <strong style="color:${data.strata?.online ? "#70e000" : "#ff6b9d"}">${data.strata?.online ? "ONLINE" : "STANDBY"}</strong>`;
+        }
+        const zEl = document.getElementById("z790Pill");
+        if (zEl) {
+          const zOn = Boolean(data.z790?.online);
+          zEl.innerHTML = `🎮 Z790: <strong style="color:${zOn ? "#70e000" : "#ff6b9d"}">${zOn ? "ONLINE" : "STANDBY"}</strong>`;
+        }
+        const m36El = document.getElementById("m336Pill");
+        if (m36El) {
+          const mOn = Boolean(data.mlx_m3_36g?.online);
+          m36El.innerHTML = `🍎 M3-36G: <strong style="color:${mOn ? "#70e000" : "#ffd166"}">${mOn ? "MLX ONLINE" : "TTS READY"}</strong>`;
+        }
+        const cfEl = document.getElementById("comfyuiPill");
+        if (cfEl) {
+          const cOn = Boolean(data.comfyui?.online);
+          cfEl.innerHTML = `🎨 ComfyUI: <strong style="color:${cOn ? "#70e000" : "#ff6b9d"}">${cOn ? "ONLINE" : "STANDBY"}</strong>`;
+        }
+        const ccColab = data.cloud_compute?.google_colab || {};
+        const ccOmni = data.cloud_compute?.gemini_omni_1_2_flash || {};
+        const colabEl = document.getElementById("colabPill");
+        if (colabEl) {
+          const cAuth = Boolean(ccColab.authenticated);
+          const cLabel = cAuth ? `${Number(ccColab.utilization_pct || 0).toFixed(0)}% CU` : (ccColab.installed ? "AUTH REQ" : "OFF");
+          colabEl.innerHTML = `☁️ Colab: <strong style="color:${cAuth ? "#70e000" : "#ffd166"}">${cLabel}</strong>`;
+        }
+        const omniEl = document.getElementById("omniPill");
+        if (omniEl) {
+          const oReady = Boolean(ccOmni.ready);
+          omniEl.innerHTML = `🎬 Omni1.2: <strong style="color:${oReady ? "#70e000" : "#ff6b9d"}">${oReady ? "READY" : "OFF"}</strong>`;
+        }
+        const ytEl = document.getElementById("ytDailyPill");
+        if (ytEl && data.youtube_daily) {
+          const yd = data.youtube_daily;
+          const cnt = Number(yd.uploaded_today || 0);
+          const tgt = Number(yd.target || 2);
+          const lbl = yd.running ? `生成中 ${yd.progress_pct || 0}% (${cnt}/${tgt})` : `${cnt}/${tgt}本`;
+          const col = yd.running ? "#4deeea" : (cnt >= tgt ? "#70e000" : "#ffd166");
+          ytEl.innerHTML = `📺 YT動画(目標2/日): <strong style="color:${col}">${lbl}</strong>`;
+        }
+        const wpEl = document.getElementById("windowPolicyPill");
+        if (wpEl && data.window_policy) {
+          const wp = data.window_policy;
+          const isQuiet = Boolean(wp.quiet_hours);
+          wpEl.className = `stat-pill clickable policy-pill ${isQuiet ? "quiet" : "day"}`;
+          wpEl.textContent = isQuiet
+            ? "🌙 23-07 静音モード (Mac MLX+Z790)"
+            : "☀️ 昼間フル稼働 (GPU+Mac並列)";
+        }
+
+        const ev = (data.recent_events && data.recent_events[0])
+          ? `📜 [${data.recent_events[0].time}] ${data.recent_events[0].msg}`
+          : `📡 稼働中: 承認待ち ${data.counts?.pending ?? 0}件 / 制作中 ${data.counts?.working ?? 0}件 / 納品待機 ${data.counts?.outbox ?? 0}件`;
+        document.getElementById("tickerMsg").textContent = ev;
+
+        renderLlmStatus(data.llms || []);
+        renderGantt(data.gantt_tasks || []);
+        renderDivisions(data.divisions || []);
+        renderInspector();
+      } catch (err) {
+        document.getElementById("tickerMsg").textContent = `⚠️ 接続エラー: ${err.message}`;
+      }
+    }
+
+    function renderLlmStatus(llms) {
+      const bar = document.getElementById("llmStatusBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      llms.forEach(n => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.style.textAlign = "left";
+        card.className = `llm-card ${n.state || "offline"}`;
+        const badgeText = n.state === "inferencing" ? "⚡ 推論稼働中" : (n.state === "online" ? "🟢 待機中" : "🔴 停止");
+        const badgeColor = n.state === "inferencing" ? "#34D399" : (n.state === "online" ? "#38BDF8" : "#FB7185");
+        const sharePct = Number(n.work_share_pct ?? 0);
+        const dutyTxt = n.duty_pct !== null && n.duty_pct !== undefined ? `${Number(n.duty_pct).toFixed(1)}%` : "--%";
+        const calls = Number(n.calls ?? 0);
+        const elapsedMin = Math.round(Number(n.elapsed_sec ?? 0) / 60);
+        const shareLabel = calls > 0 ? `シェア ${sharePct.toFixed(1)}%` : "シェア 0.0%";
+        card.innerHTML = `
+          <div class="llm-card-top">
+            <div style="min-width:0;">
+              <div style="font-weight:800;color:#F4F4F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.name)}</div>
+              <div style="font-size:10.5px;color:#8E8E96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.model)} ・ ${esc(n.cost)}</div>
+            </div>
+            <span class="llm-badge" style="color:${badgeColor};">${badgeText}</span>
+          </div>
+          <div class="llm-card-meta">
+            <span style="color:#FBBF24;font-weight:700;">${shareLabel}</span>
+            <span>稼働率 <b style="color:#38BDF8;">${dutyTxt}</b> · ${calls}回 (${elapsedMin}m) <span style="color:#8E8E96;">履歴→</span></span>
+          </div>
+          <div class="llm-bar-track"><div class="llm-bar-fill" style="width:${Math.min(100, Math.max(0, sharePct))}%;"></div></div>
+        `;
+        card.onclick = () => openEngineHistory(n.id);
+        bar.appendChild(card);
+      });
+    }
+
+    let ganttFilter = "all";
+    document.querySelectorAll("#ganttFilters button").forEach(btn => {
+      btn.onclick = () => {
+        ganttFilter = btn.dataset.filter;
+        document.querySelectorAll("#ganttFilters button").forEach(b => b.classList.toggle("active", b === btn));
+        if (liveData) renderGantt(liveData.gantt_tasks || []);
+      };
+    });
+
+    function renderGantt(tasks) {
+      const tbody = document.getElementById("ganttBody");
+      if (!tbody) return;
+      const filtered = ganttFilter === "all" ? tasks : tasks.filter(t => t.status === ganttFilter);
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#9aa5ce;padding:10px;">該当するタスクはありません</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = "";
+      filtered.forEach(t => {
+        const tr = document.createElement("tr");
+        const barColor = t.status === "running" ? "#70e000" : (t.status === "working" ? "#ffd166" : (t.status === "ready" ? "#4deeea" : (t.status === "pending" ? "#ff6b9d" : "#64748b")));
+        const cells = [0, 1, 2, 3, 4].map(idx => {
+          if (idx < (t.stage_idx || 0)) {
+            return `<td><div class="gantt-track"><div class="gantt-bar" style="left:0;width:100%;background:#2d6a4f;"></div></div></td>`;
+          }
+          if (idx === (t.stage_idx || 0)) {
+            return `<td><div class="gantt-track"><div class="gantt-bar" style="left:0;width:${Math.min(100, Math.max(25, t.progress || 50))}%;background:${barColor};"></div></div></td>`;
+          }
+          return `<td><div class="gantt-track"></div></td>`;
+        }).join("");
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:700;color:#eef2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;">${esc(t.title)}</div>
+            <div style="font-size:10px;color:#9aa5ce;">${esc(t.division)} ・ 更新 ${esc(t.updated_at || "-")}</div>
+          </td>
+          <td style="text-align:center;color:#4deeea;font-weight:700;">${esc(t.llm || "-")}</td>
+          ${cells}
+          <td style="text-align:center;font-weight:700;color:${barColor};">${esc(t.stage)} (${Number(t.progress) || 0}%)</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    let selectedDivId = null;
+    function renderDivisions(divisions) {
+      const grid = document.getElementById("divisionsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      divisions.forEach(d => {
+        const card = document.createElement("div");
+        card.className = "div-card" + (selectedDivId === d.id ? " active" : "");
+        const autoBadge = d.auto_approve
+          ? `<span style="font-size:9px;color:#70e000;border:1px solid #2d6a4f;padding:0 3px;margin-left:4px;">⚡自動OK</span>`
+          : "";
+        card.innerHTML = `
+          <div class="div-card-head">
+            <span>${esc(d.icon)} ${esc(d.name)}${autoBadge}</span>
+            <span class="div-ver">${esc(d.harness_version)}${d.pending_proposals ? ` (+${d.pending_proposals})` : ""}</span>
+          </div>
+          <div style="font-size:10px;color:#ffd166;margin-bottom:3px;">担当: ${esc(d.mascot || "-")}</div>
+          <div class="div-counts">
+            <span>ネタ <b>${Number(d.ideas) || 0}</b></span>
+            <span>制作 <b>${Number(d.working) || 0}</b></span>
+            <span>納品 <b>${Number(d.outbox) || 0}</b></span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;">
+            <span style="color:#9aa5ce;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.latest_task)}</span>
+            <button type="button" class="open-div-btn" data-div="${esc(d.id)}" style="padding:2px 6px;font-size:10px;flex-shrink:0;">詳細</button>
+          </div>
+        `;
+        card.onclick = (ev) => {
+          selectedDivId = d.id;
+          selectedId = d.working > 0 ? "producer" : (d.ideas > 0 ? "scout" : "evolver");
+          renderDivisions(divisions);
+          renderInspector();
+          if (ev.target && ev.target.closest(".open-div-btn")) {
+            openDrawer("divisions");
+          }
+        };
+        card.ondblclick = () => {
+          selectedDivId = d.id;
+          openDrawer("divisions");
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function pickClickedAgent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      let best = null;
+      let bestDist = 56;
+      Object.entries(actors).forEach(([id, a]) => {
+        const d = Math.hypot(cx - a.x, cy - a.y);
+        if (d < bestDist) { bestDist = d; best = id; }
+      });
+      if (!best) {
+        Object.entries(ZONES).forEach(([zid, z]) => {
+          if (cx >= z.x && cx <= z.x + z.w && cy >= z.y && cy <= z.y + z.h) {
+            const found = Object.values(actors).find(a => a.data && a.data.zone === zid);
+            if (found) best = found.data.id;
+          }
+        });
+      }
+      return best;
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const best = pickClickedAgent(e);
+      if (best) {
+        selectedId = best;
+        renderInspector();
+      }
+    });
+
+    canvas.addEventListener("dblclick", (e) => {
+      const best = pickClickedAgent(e);
+      if (best) {
+        selectedId = best;
+        renderInspector();
+      }
+      const ag = (liveData?.agents || []).find(a => a.id === (best || selectedId));
+      const tab = ZONE_TAB_MAP[ag?.zone] || "approvals";
+      openDrawer(tab);
+    });
+
+    function buildPreferOptions(selected = "auto") {
+      const quiet = Boolean(liveData?.window_policy?.quiet_hours);
+      const opts = [
+        ["auto", quiet ? "auto (夜間完全静音: Mac MLX -> Z790+BC250)" : "auto (昼間: YASAKANI+Strata+Z790+BC250並列)"],
+        ["yasakani", "yasakani (Z790-AL 4070TiS 16GB)"],
+        ["strata", "strata (Z790-AL 3060 12GB)"],
+        ["mlx_m3_36g", "mlx_m3_36g (Mac M3 36GB 静音MLX)"],
+        ["mlx_m3_16g", "mlx_m3_16g (Mac M3 16GB 静音MLX)"],
+        ["z790", "z790 (RTX 4060 ローカル専用)"],
+        ["bc250", "bc250 (Phi-4 14B 省電力)"],
+        ["mlx_m3_36g", "mlx_m3_36g (M3 Pro 36GB / Qwen3.8-27B)"],
+        ["mlx_m3_16g", "mlx_m3_16g (M3 Air 16GB / Qwen3.5-9B)"],
+        ["mac_m1_8g", "mac_m1_8g (M1 Air 8GB / Qwen3.5-4B)"],
+        ["openrouter", "openrouter (無料/外部API)"],
+        ["gemini", "gemini (クラウドPro枠)"],
+      ];
+      return opts.map(([v, label]) => `<option value="${v}"${v === selected ? " selected" : ""}>${esc(label)}</option>`).join("");
+    }
+    function buildLabOptions(selected = "smartailife") {
+      return LAB_OPTIONS.map(l => `<option value="${l.id}"${l.id === selected ? " selected" : ""}>${esc(l.name)}</option>`).join("");
+    }
+    function buildStyleOptions(selected = "default") {
+      const styles = [
+        ["default", "標準ラボ解説（専門リサーチ調）"],
+        ["limo", "LIMO経済メディア風（数字結論＋丁寧噛み砕き）"],
+        ["nikkei_tech", "日経xTECH風（実測ベンチ・技術深掘り）"],
+        ["buyers_guide", "比較バイヤーズガイド風（用途別最適解）"],
+        ["zenn_dev", "Zenn・個人開発ノウハウ風（構成図＋実装）"],
+      ];
+      return styles.map(([v, label]) => `<option value="${v}"${v === selected ? " selected" : ""}>${esc(label)}</option>`).join("");
+    }
+
+    async function loadDrawerData(tab, force = false) {
+      if (!drawerState.hudState || force) {
+        drawerState.hudState = await apiGet("/api/state");
+        const tc = document.getElementById("cntTrash");
+        if (tc) tc.textContent = drawerState.hudState.trash_count ?? 0;
+      }
+      if (tab === "youtube") {
+        drawerState.youtubePipeline = await apiGet("/api/youtube_pipeline");
+      } else if (tab === "production") {
+        drawerState.publisherStatus = await apiGet("/api/publisher_status");
+      } else if (tab === "divisions") {
+        const [dd, dt, tr] = await Promise.all([
+          !drawerState.divisionsData || force ? apiGet("/api/divisions_data") : Promise.resolve(drawerState.divisionsData),
+          !drawerState.aiTools || force ? apiGet("/api/division_ai_tools") : Promise.resolve(drawerState.aiTools),
+          !drawerState.trackRecord || force ? apiGet("/api/track_record") : Promise.resolve(drawerState.trackRecord),
+        ]);
+        drawerState.divisionsData = dd;
+        drawerState.aiTools = dt;
+        drawerState.trackRecord = tr;
+      } else if (tab === "trash") {
+        const [tr, au, pb] = await Promise.all([
+          apiGet("/api/trash"),
+          apiGet("/api/audit"),
+          !drawerState.boundaryReport || force ? apiGet("/api/public_boundary") : Promise.resolve(drawerState.boundaryReport),
+        ]);
+        drawerState.trashItems = tr.items || [];
+        drawerState.auditItems = au.items || [];
+        drawerState.boundaryReport = pb;
+      } else if (tab === "cluster") {
+        const [cl, ec, ga, rp] = await Promise.all([
+          apiGet("/api/cluster_telemetry_live"),
+          apiGet("/api/telemetry_economics"),
+          !drawerState.ga4Strategy || force ? apiGet("/api/ga4_strategy") : Promise.resolve(drawerState.ga4Strategy),
+          !drawerState.restartPlan || force ? apiGet("/api/restart_plan") : Promise.resolve(drawerState.restartPlan),
+        ]);
+        drawerState.clusterTelemetry = cl;
+        drawerState.economics = ec;
+        drawerState.ga4Strategy = ga;
+        drawerState.restartPlan = rp;
+      }
+    }
+
+    function renderApprovalsTab() {
+      const ideas = drawerState.hudState?.ideas || [];
+      const filter = drawerState.divFilter;
+      const shown = filter ? ideas.filter(it => (it.division || it.site_id) === filter) : ideas;
+      const wp = liveData?.window_policy || {};
+      const engLabelMap = {
+        yasakani: "YASAKANI",
+        strata: "Strata",
+        z790: "Z790(RTX4060)",
+        bc250: "BC-250",
+        mlx_m3_36g: "Mac M3(36GB MLX)",
+        mlx_m3_16g: "Mac M3(16GB MLX)",
+        mac_m1_8g: "Mac M1(8GB)",
+        gemini: "Gemini",
+      };
+      const prefList = (wp.preferred_engines || []).map(e => engLabelMap[e] || e);
+      const prefStr = prefList.length ? prefList.join(" → ") : "YASAKANI → Mac MLX → Strata";
+      const quietBanner = wp.quiet_hours
+        ? `<div class="d-card" style="border-color:#a78bfa;background:#19142e;">🌙 現在は <strong>23:00-07:00 静音時間帯</strong> です。「auto」の優先順位: <strong>${esc(prefStr)}</strong></div>`
+        : `<div class="d-card" style="border-color:#2d6a4f;background:#11221a;">☀️ 現在は <strong>昼間フル稼働時間帯</strong> です。「auto」の優先順位: <strong>${esc(prefStr)}</strong></div>`;
+
+      const ideaCards = shown.length ? shown.map((it) => {
+        const iid = it.id || "";
+        const div = it.division_name || it.division || it.site_id || "-";
+        const wStatus = it.writing_status ? `<span class="d-badge warn">執筆中: ${esc(it.writing_status)}</span>` : "";
+        const age = it.age_days !== undefined ? `<span class="d-badge">${it.age_days}日前</span>` : "";
+        const srcUrl = safeHref(it.source_url);
+        const srcLink = srcUrl !== "#" ? `<a class="btn" href="${esc(srcUrl)}" target="_blank" rel="noopener" style="padding:2px 6px;font-size:10px;">🔗 元情報</a>` : "";
+        return `
+          <div class="d-card idea-card" data-idea-id="${esc(iid)}">
+            <div class="d-card-head">
+              <div>
+                <span class="d-badge">${esc(div)}</span> ${age} ${wStatus}
+                <div style="font-size:13px;font-weight:800;color:#fff;margin-top:4px;">${esc(it.title || iid)}</div>
+              </div>
+              ${srcLink}
+            </div>
+            <div style="color:#c8d3f5;line-height:1.55;margin-bottom:8px;white-space:pre-line;font-size:12px;">${esc((it.summary || "").slice(0, 340))}</div>
+            <div class="d-row">
+              <input class="d-input idea-comment" type="text" placeholder="オーナー指示コメント（例: 10000字の長編で具体数値を入れる）" value="${esc(it.user_comment || "")}" style="flex:1;min-width:220px;" />
+              <select class="d-select idea-style">${buildStyleOptions(it.style_preset || (((it.division || it.site_id) === "nanbyo") ? "limo" : "default"))}</select>
+              <select class="d-select idea-prefer">${buildPreferOptions("auto")}</select>
+              <button type="button" class="btn-ok" data-act="approve" data-id="${esc(iid)}">✅ 承認＆執筆</button>
+              <button type="button" class="btn-warn" data-act="reject" data-id="${esc(iid)}">⛔ 却下</button>
+              <button type="button" class="btn-danger" data-act="trash-idea" data-id="${esc(iid)}">🗑️ ゴミ箱</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="d-card" style="color:var(--muted);">承認待ちの企画はありません（必要なら下または上の発掘ボタンでスカウトしてください）。</div>`;
+
+      const labFilterButtons = [`<button type="button" class="drawer-tab${!filter ? " active" : ""}" data-act="set-div-filter" data-div="">全ラボ (${ideas.length})</button>`]
+        .concat(LAB_OPTIONS.map(l => {
+          const c = ideas.filter(it => (it.division || it.site_id) === l.id).length;
+          return `<button type="button" class="drawer-tab${filter === l.id ? " active" : ""}" data-act="set-div-filter" data-div="${l.id}">${esc(l.name)} (${c})</button>`;
+        })).join("");
+
+      return `
+        ${quietBanner}
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>✍️ 統合記事生成ハブ（直接トピック投入 -> 執筆＆公開一式）</strong>
+            <span class="d-badge">article_generator.py + package_builder</span>
+          </div>
+          <form id="directPubForm" class="d-grid-2">
+            <div>
+              <label class="section-label">ラボ (site_id)</label>
+              <select class="d-select" name="site_id" style="width:100%;">${buildLabOptions(drawerState.divFilter || "smartailife")}</select>
+            </div>
+            <div>
+              <label class="section-label">推論エンジン (prefer)</label>
+              <select class="d-select" name="prefer" style="width:100%;">${buildPreferOptions("auto")}</select>
+            </div>
+            <div>
+              <label class="section-label">記事タイトル</label>
+              <input class="d-input" name="title" type="text" required placeholder="記事タイトル" style="width:100%;" />
+            </div>
+            <div>
+              <label class="section-label">スラッグ (英数字ハイフン)</label>
+              <input class="d-input" name="slug" type="text" required placeholder="example-article-2026" style="width:100%;" />
+            </div>
+            <div>
+              <label class="section-label">記事テイスト (style_preset)</label>
+              <select class="d-select" name="style_preset" style="width:100%;">${buildStyleOptions((drawerState.divFilter || "smartailife") === "nanbyo" ? "limo" : "default")}</select>
+            </div>
+            <div>
+              <label class="section-label">参考サイトURL（任意・テイスト自動抽出）</label>
+              <div class="d-row" style="gap:6px;">
+                <input class="d-input" id="directStyleUrlInput" name="style_url" type="url" placeholder="https://limo.media/articles/-/141533?page=1" style="flex:1;" />
+                <button type="button" class="btn-accent" data-act="analyze-style-url" style="white-space:nowrap;">🔍 解析</button>
+              </div>
+            </div>
+            <div id="styleUrlPreview" style="grid-column:1 / -1;display:none;font-size:11px;color:#a5f3fc;background:rgba(14,116,144,0.18);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 10px;"></div>
+            <div style="grid-column:1 / -1;">
+              <label class="section-label">トピック・構成メモ</label>
+              <textarea class="d-textarea" name="topic" rows="2" required placeholder="記事のテーマや含めたい実測値・観点を入力" style="width:100%;"></textarea>
+            </div>
+            <div style="grid-column:1 / -1;" class="d-row">
+              <button type="submit" class="btn-ok">🚀 記事一式を生成して公開実行</button>
+              <span style="font-size:11px;color:var(--muted);">※ 執筆からパッケージ生成まで同期実行します（1〜3分かかる場合があります）</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>🔭 ネタ発掘スカウト (/api/scout)</strong>
+            <div class="d-row">
+              <select id="scoutDivSel" class="d-select">
+                <option value="all">all (全8ラボ)</option>
+                ${buildLabOptions(drawerState.divFilter || "smartailife")}
+              </select>
+              <input id="scoutCntInp" class="d-input" type="number" min="1" max="5" value="1" style="width:64px;" />
+              <button type="button" class="btn-accent" data-act="run-scout">🔭 発掘実行</button>
+            </div>
+          </div>
+          <div class="d-row" style="margin-top:6px;">${labFilterButtons}</div>
+        </div>
+
+        ${ideaCards}
+      `;
+    }
+
+    function renderProductionTab() {
+      const working = drawerState.hudState?.working || [];
+      const approvals = drawerState.hudState?.approvals || {};
+      const logs = [...(drawerState.publisherStatus?.recent_logs || [])].reverse();
+      const gantt = liveData?.gantt_tasks || [];
+      const isPub = Boolean(drawerState.publisherStatus?.is_publishing);
+
+      const workingHtml = working.length ? working.map(w => `
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>${esc(w.title || w.id)}</strong>
+            <span class="d-badge ${w.writing_status === "error" ? "err" : "warn"}">${esc(w.writing_status || "-")} ・ ${w.age_days ?? 0}日前</span>
+          </div>
+          <div style="font-size:11px;color:#9aa5ce;">ID: ${esc(w.id)} / division: ${esc(w.division || "-")}</div>
+          ${w.error ? `<pre class="d-pre" style="color:#ff8fab;">${esc(w.error)}</pre>` : ""}
+        </div>
+      `).join("") : `<div class="d-card" style="color:var(--muted);">03_working に進行中の企画ファイルはありません。</div>`;
+
+      const approvalRows = Object.entries(approvals)
+        .sort((a, b) => String(b[1]?.finished_at || b[1]?.started_at || "").localeCompare(String(a[1]?.finished_at || a[1]?.started_at || "")))
+        .slice(0, 15)
+        .map(([k, v]) => `
+        <tr>
+          <td>${esc(k)}</td>
+          <td>${esc(v.status || "-")}</td>
+          <td>${esc(v.prefer || "-")}</td>
+          <td style="color:#9aa5ce;">${esc((v.started_at || v.finished_at || "").slice(0, 19))}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:#9aa5ce;text-align:center;">履歴なし</td></tr>`;
+
+      const ganttRows = gantt.map(t => `
+        <tr>
+          <td>${esc(t.title)}</td>
+          <td>${esc(t.division)}</td>
+          <td>${esc(t.llm || "-")}</td>
+          <td>${esc(t.stage)} (${Number(t.progress) || 0}%)</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:#9aa5ce;text-align:center;">タスクなし</td></tr>`;
+
+      return `
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>⚡ 自律制作・バッチ一斉実行</strong>
+            <span class="d-badge ${isPub ? "warn" : "ok"}">${isPub ? "一斉バッチ稼働中" : "待機中"}</span>
+          </div>
+          <div class="d-row">
+            <button type="button" class="btn-ok" data-act="run-tick">🚀 パイプラインTick (滞留消化)</button>
+            <select id="batchDivSel" class="d-select">
+              <option value="all">all (全8ラボ)</option>
+              ${buildLabOptions("smartailife")}
+            </select>
+            <select id="batchPreferSel" class="d-select">${buildPreferOptions("auto")}</select>
+            <button type="button" class="btn-warn" data-act="auto-pub-all">⚡ 一括執筆・公開バッチ起動</button>
+          </div>
+        </div>
+        <div class="section-label">制作中アイテム (03_working)</div>
+        ${workingHtml}
+        <div class="d-card">
+          <div class="section-label">最近の承認ワーカー履歴 (/api/state)</div>
+          <table class="gantt-table">
+            <thead><tr><th>ID</th><th>状態</th><th>エンジン</th><th>時刻</th></tr></thead>
+            <tbody>${approvalRows}</tbody>
+          </table>
+        </div>
+        <div class="d-card">
+          <div class="section-label">全ガントタスク (${gantt.length}件)</div>
+          <table class="gantt-table">
+            <thead><tr><th>タイトル</th><th>ラボ</th><th>LLM</th><th>段階</th></tr></thead>
+            <tbody>${ganttRows}</tbody>
+          </table>
+        </div>
+        <div class="d-card">
+          <div class="section-label">Auto Publisher 直近ログ (/api/publisher_status)</div>
+          <pre class="d-pre">${esc(logs.join("\n") || "ログはまだありません")}</pre>
+        </div>
+      `;
+    }
+
+    function renderOutboxTab() {
+      const files = drawerState.hudState?.outbox || [];
+      const q = (drawerState.outboxFilter || "").toLowerCase();
+      const shown = q ? files.filter(f => `${f.name} ${f.title} ${f.slug} ${f.site_id}`.toLowerCase().includes(q)) : files;
+
+      const editorHtml = drawerState.editingFile ? `
+        <div class="d-card" style="border-color:var(--accent);">
+          <div class="d-card-head">
+            <strong>📝 ファイル編集中: ${esc(drawerState.editingFile.path)}</strong>
+            <div class="d-row">
+              <button type="button" class="btn-ok" data-act="save-file">💾 保存する</button>
+              <button type="button" data-act="close-editor">✕ 閉じる</button>
+            </div>
+          </div>
+          <textarea id="outboxFileEditor" class="d-textarea code-editor">${esc(drawerState.editingFile.content)}</textarea>
+        </div>
+      ` : "";
+
+      const cmdHtml = drawerState.cmdOutput ? `
+        <div class="d-card">
+          <div class="d-card-head"><strong>実行結果ログ</strong><button type="button" data-act="clear-cmd-log">消去</button></div>
+          <pre class="d-pre">${esc(drawerState.cmdOutput)}</pre>
+        </div>
+      ` : "";
+
+      const listHtml = shown.length ? shown.map(f => {
+        const kb = Math.round(((f.size || 0) / 1024) * 10) / 10;
+        const p = f.path || "";
+        const slug = f.slug || "";
+        const title = f.title || f.name || "";
+        return `
+          <div class="d-card outbox-card">
+            <div class="d-card-head">
+              <div>
+                <span class="d-badge">${esc(f.site_id || "-")}</span>
+                <span class="d-badge ${f.status === "draft" ? "warn" : "ok"}">${esc(f.status || "-")}</span>
+                <span class="d-badge">${kb} KB</span>
+                <div style="font-size:13px;font-weight:800;color:#fff;margin-top:4px;">${esc(title)}</div>
+                <div style="font-size:10px;color:#9aa5ce;">${esc(f.name)} / slug: ${esc(slug)} ${f.date ? `/ ${esc(f.date)}` : ""}</div>
+              </div>
+            </div>
+            <div class="d-row">
+              <button type="button" data-act="edit-file" data-path="${esc(p)}">📝 編集</button>
+              <button type="button" class="btn-ok" data-act="pub-blog" data-path="${esc(p)}">🌐 ブログ/はてな更新</button>
+              <button type="button" class="btn-accent" data-act="repurpose" data-path="${esc(p)}">✂️ Shorts/X展開</button>
+              <select class="d-select outbox-voice" style="padding:4px 6px;font-size:11px;">
+                <option value="pottle">声: pottle</option>
+                <option value="tech_pro">声: tech_pro</option>
+                <option value="shachifuku">声: shachifuku</option>
+                <option value="capybara">声: capybara</option>
+              </select>
+              <button type="button" class="btn-warn" data-act="gen-shorts" data-path="${esc(p)}">🎬 Shorts生成</button>
+              <button type="button" data-act="gen-info" data-path="${esc(p)}">🖼️ 図解SVG</button>
+              <button type="button" class="btn-warn" data-act="unpublish" data-path="${esc(p)}" data-slug="${esc(slug)}">📦 下書き化</button>
+              <button type="button" class="btn-danger" data-act="trash-outbox" data-path="${esc(p)}">🗑️ ゴミ箱</button>
+              <button type="button" class="btn-danger" data-act="del-post" data-path="${esc(p)}" data-slug="${esc(slug)}" data-title="${esc(title)}">❌ 完全削除</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="d-card" style="color:var(--muted);">該当するOutbox成果物はありません。</div>`;
+
+      return `
+        <div class="d-card">
+          <div class="d-row">
+            <input id="outboxSearchInput" class="d-input" type="text" value="${esc(drawerState.outboxFilter)}" placeholder="タイトル・スラッグ・ラボ名で絞り込み" style="flex:1;" />
+            <span class="d-badge">${shown.length} / ${files.length}件</span>
+          </div>
+        </div>
+        ${editorHtml}
+        ${cmdHtml}
+        ${listHtml}
+      `;
+    }
+
+    function renderDivisionsTab() {
+      const divsMeta = drawerState.divisionsData?.divisions || [];
+      const divsLive = liveData?.divisions || [];
+      const activeId = selectedDivId || (divsMeta[0]?.id || "smartailife");
+      const meta = divsMeta.find(d => d.id === activeId) || divsMeta[0];
+      const liveDiv = divsLive.find(d => d.id === activeId) || {};
+      const toolsAll = drawerState.aiTools?.items || [];
+      const tools = toolsAll.filter(t => t.division_id === activeId || t.division_id === "common");
+
+      const divSwitchers = (divsMeta.length ? divsMeta : LAB_OPTIONS).map(d => {
+        const ld = divsLive.find(x => x.id === d.id) || {};
+        return `<button type="button" class="drawer-tab${d.id === activeId ? " active" : ""}" data-act="pick-div" data-div="${esc(d.id)}">${esc(d.icon || ld.icon || "")} ${esc(d.name)} (${(ld.pending || 0) + (ld.working || 0)})</button>`;
+      }).join("");
+
+      const roadmapHtml = (meta?.roadmap || []).map(r => `
+        <div style="padding:6px 8px;border-left:3px solid ${r.done ? "#70e000" : "#ffd166"};background:#111729;margin-bottom:5px;">
+          <div style="font-weight:700;color:${r.done ? "#b7e4c7" : "#eef2ff"};">${r.done ? "✅" : "🔜"} ${esc(r.phase)}: ${esc(r.title)}</div>
+          <div style="font-size:11px;color:#9aa5ce;">${esc(r.desc)}</div>
+        </div>
+      `).join("") || `<div style="color:var(--muted);">ロードマップ未登録</div>`;
+
+      const toolsHtml = tools.map(t => `
+        <div class="d-card" style="background:#12182b;">
+          <div class="d-card-head">
+            <div>
+              <span class="d-badge">${esc(t.type_label || t.division || "TOOL")}</span>
+              <strong style="margin-left:6px;color:#fff;">${esc(t.title)}</strong>
+            </div>
+            <button type="button" data-act="dismiss-tool" data-tool-id="${esc(t.id)}" style="padding:2px 6px;font-size:10px;">非表示</button>
+          </div>
+          <div style="color:#b8c3e6;font-size:11px;line-height:1.5;">${esc(t.summary || "")}</div>
+          <div class="d-row" style="margin-top:6px;">
+            ${(t.specs || []).map(sp => `<span class="d-badge">${esc(sp)}</span>`).join("")}
+            ${safeHref(t.url) !== "#" ? `<a class="btn" href="${esc(safeHref(t.url))}" target="_blank" rel="noopener" style="padding:2px 6px;font-size:10px;">参照</a>` : ""}
+          </div>
+        </div>
+      `).join("") || `<div class="d-card" style="color:var(--muted);">該当ツールなし</div>`;
+
+      const tr = drawerState.trackRecord || {};
+      const trSummary = Object.keys(tr).length
+        ? `<div class="d-card"><div class="section-label">運用トラックレコード概要</div><pre class="d-pre">${esc(JSON.stringify(tr, null, 2).slice(0, 1200))}</pre></div>`
+        : "";
+
+      return `
+        <div class="d-row">${divSwitchers}</div>
+        ${meta ? `
+          <div class="d-card" style="border-color:${esc(meta.color || "#4deeea")};">
+            <div class="d-card-head">
+              <div>
+                <div style="font-size:16px;font-weight:800;color:#fff;">${esc(meta.icon)} ${esc(meta.name)} <span class="d-badge">${esc(liveDiv.harness_version || "v1.0.0")}</span></div>
+                <div style="color:#b8c3e6;margin-top:4px;">${esc(meta.mission)}</div>
+              </div>
+              <div class="d-row">
+                <button type="button" class="btn-accent" data-act="scout-div" data-div="${esc(meta.id)}">🔭 ネタ発掘</button>
+                <button type="button" class="btn-warn" data-act="evolver-div" data-div="${esc(meta.id)}">🧬 進化チェック</button>
+              </div>
+            </div>
+            <div class="d-row" style="margin-top:6px;">
+              <span class="d-badge">ネタ: ${liveDiv.ideas ?? 0}</span>
+              <span class="d-badge warn">承認待: ${liveDiv.pending ?? 0}</span>
+              <span class="d-badge warn">制作中: ${liveDiv.working ?? 0}</span>
+              <span class="d-badge ok">納品: ${liveDiv.outbox ?? 0}</span>
+              ${(meta.features || []).map(ft => `<span class="d-badge">${esc(ft)}</span>`).join("")}
+            </div>
+          </div>
+          <div class="d-card">
+            <div class="section-label">フェーズ別ロードマップ</div>
+            ${roadmapHtml}
+          </div>
+        ` : ""}
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>🛠️ LAB AI TOOLS (${tools.length}件)</strong>
+            <button type="button" class="btn-accent" data-act="refresh-tools">🔄 最新ツール再探索</button>
+          </div>
+          ${toolsHtml}
+        </div>
+        ${trSummary}
+      `;
+    }
+
+    function renderTrashTab() {
+      const trash = drawerState.trashItems || [];
+      const audit = drawerState.auditItems || [];
+      const dups = drawerState.hudState?.duplicates?.items || [];
+      const bnd = drawerState.boundaryReport || {};
+
+      const trashHtml = trash.length ? trash.map(t => `
+        <div class="d-card">
+          <div class="d-card-head">
+            <div>
+              <span class="d-badge">${esc(t.kind || "-")}</span>
+              <span class="d-badge warn">${esc(t.original_dir || "-")}</span>
+              <span style="font-weight:800;color:#fff;margin-left:6px;">${esc(t.title || t.original || t.trash_name)}</span>
+            </div>
+            <button type="button" class="btn-ok" data-act="restore-trash" data-trash-name="${esc(t.trash_name)}">♻️ 復元</button>
+          </div>
+          <div style="font-size:11px;color:#9aa5ce;">理由: ${esc(t.reason || "-")} ・ 日時: ${esc(t.trashed_at || "-")}</div>
+          ${t.snippet ? `<div style="font-size:11px;color:#cbd5e1;margin-top:4px;">${esc(t.snippet)}</div>` : ""}
+        </div>
+      `).join("") : `<div class="d-card" style="color:var(--muted);">ゴミ箱は空です。</div>`;
+
+      const auditRows = audit.slice(0, 30).map(a => `
+        <tr>
+          <td style="white-space:nowrap;">${esc((a.time || a.ts || "").slice(0, 19))}</td>
+          <td>${esc(a.action || "-")}</td>
+          <td>${esc(a.target || "")}</td>
+          <td style="color:#9aa5ce;">${esc(a.detail || a.msg || "")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="text-align:center;color:#9aa5ce;">監査ログなし</td></tr>`;
+
+      return `
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>🧹 パイプライン整合・公開境界チェック</strong>
+            <span class="d-badge ${bnd.ok ? "ok" : "err"}">公開境界: ${bnd.ok ? "OK" : (bnd.ok === false ? "要確認" : "未計測")}</span>
+          </div>
+          <div class="d-row">
+            <button type="button" class="btn-accent" data-act="reconcile-dry">🔍 重複スキャン (Dry Run)</button>
+            <button type="button" class="btn-warn" data-act="reconcile-apply">🧹 重複をゴミ箱へ退避</button>
+            <button type="button" data-act="check-boundary">🛡️ 公開境界を再検証</button>
+            <button type="button" class="btn-danger" data-act="empty-trash">🔥 ゴミ箱を空にする (${trash.length}件)</button>
+          </div>
+          ${dups.length ? `<pre class="d-pre">検出中の重複 (${dups.length}件):\n${esc(JSON.stringify(dups, null, 2).slice(0, 1500))}</pre>` : ""}
+          ${bnd.ok === false ? `<pre class="d-pre" style="color:#ff8fab;">${esc(JSON.stringify(bnd, null, 2).slice(0, 1200))}</pre>` : ""}
+        </div>
+        <div class="section-label">ゴミ箱 (${trash.length}件 / 復元可能)</div>
+        ${trashHtml}
+        <div class="d-card">
+          <div class="section-label">運営監査ログ (最新30件)</div>
+          <table class="gantt-table">
+            <thead><tr><th>時刻</th><th>操作</th><th>対象</th><th>詳細</th></tr></thead>
+            <tbody>${auditRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderClusterTab() {
+      const wp = drawerState.clusterTelemetry?.window_policy || liveData?.window_policy || {};
+      const tel = drawerState.clusterTelemetry || {};
+      const econWrap = drawerState.economics || {};
+      const econ = econWrap.economics || {};
+      const ga = drawerState.ga4Strategy || {};
+      const gaSummary = ga.summary || {};
+      const rp = drawerState.restartPlan || {};
+      const cc = tel.cloud_compute || liveData?.cloud_compute || {};
+      const ccColab = cc.google_colab || {};
+      const ccOmni = cc.gemini_omni_1_2_flash || {};
+
+      const topPagesRows = (ga.top_pages || []).slice(0, 8).map(p => `
+        <tr>
+          <td>${esc(p.path)}</td>
+          <td>${Number(p.views) || 0}</td>
+          <td>${Number(p.users) || 0}</td>
+          <td>${Number(p.avg_stay_sec) || 0}s</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="text-align:center;color:#9aa5ce;">データなし</td></tr>`;
+
+      return `
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>🌓 時間帯GPU負荷制御ポリシー &amp; クラスタ状態</strong>
+            <div class="d-row" style="gap:6px;">
+              <span class="d-badge">計測: ${esc(tel.timestamp || "-")}</span>
+              <span class="d-badge ${tel.health_score >= 90 ? "ok" : "warn"}">スコア: ${tel.health_score ?? "-"} (${esc(tel.status_label || "-")})</span>
+            </div>
+          </div>
+          <div style="line-height:1.7;">
+            <div>モード: <strong>${esc(wp.mode || "-")}</strong> (${wp.quiet_hours ? "🌙 23:00-07:00 Z790-AL静音時間帯" : "☀️ 07:00-23:00 フル稼働時間帯"})</div>
+            <div>優先エンジン順: <code>${esc((wp.preferred_engines || []).join(" -> ") || "-")}</code></div>
+            <div>並列モード: 2ノード(Z790+BC250)=${wp.allow_dual_node_parallel ? "有効" : "無効"} / 3ノード(Strata+Z790+BC250)=${wp.allow_tri_node_parallel ? "有効" : "抑制中"}</div>
+          </div>
+          <div class="d-row" style="margin-top:8px;">
+            <span class="d-badge ${ccColab?.authenticated ? "ok" : "warn"}">Colab CLI: ${Number(ccColab?.cu_used ?? 0).toFixed(1)}/${Number(ccColab?.cu_budget ?? 100).toFixed(0)} CU</span>
+            <span class="d-badge ${ccOmni?.ready ? "ok" : "err"}">Gemini Omni 動画枠: $${Number(ccOmni?.usd_used ?? 0).toFixed(2)}/$${Number(ccOmni?.usd_budget ?? 15).toFixed(0)}</span>
+          </div>
+        </div>
+
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>📊 各LLM 稼働実績・処理シェア（実測トラッカー）</strong>
+            <div class="d-row" style="gap:6px;">
+              <span class="d-badge info">行をクリックで履歴ログ ↗</span>
+              <span class="d-badge">総呼出: ${Number(liveData?.llm_usage_summary?.total_calls || 0).toLocaleString()}回 / 総生成: ${Number(liveData?.llm_usage_summary?.total_output_chars || 0).toLocaleString()}字</span>
+            </div>
+          </div>
+          <table class="gantt-table">
+            <thead>
+              <tr>
+                <th>LLMノード (クリックで履歴)</th>
+                <th>処理シェア %</th>
+                <th>実測稼働率 %</th>
+                <th>呼出 (成功/失敗)</th>
+                <th>生成文字数</th>
+                <th>累積推論時間</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(liveData?.llms || []).map(n => {
+                const sp = Number(n.work_share_pct ?? 0);
+                const dp = n.duty_pct !== null && n.duty_pct !== undefined ? `${Number(n.duty_pct).toFixed(1)}%` : "--%";
+                const dotColor = n.online ? "#34D399" : "#6B7280";
+                return `
+                  <tr class="llm-hist-trigger" data-engine="${esc(n.id)}" tabindex="0" role="button" title="クリックして稼働履歴ログを開く">
+                    <td><span style="color:${dotColor};margin-right:6px;">●</span><strong>${esc(n.name)}</strong></td>
+                    <td style="min-width:140px;">
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <div class="llm-bar-track" style="flex:1;"><div class="llm-bar-fill" style="width:${Math.min(100, Math.max(0, sp))}%;"></div></div>
+                        <strong style="color:#ffd166;min-width:44px;text-align:right;">${sp.toFixed(1)}%</strong>
+                      </div>
+                    </td>
+                    <td style="text-align:center;color:#4deeea;font-weight:700;">${dp}</td>
+                    <td style="text-align:center;">${Number(n.calls || 0)} (${Number(n.ok_calls || 0)}/${Number(n.err_calls || 0)})</td>
+                    <td style="text-align:right;">${Number(n.output_chars || 0).toLocaleString()} 字</td>
+                    <td style="text-align:right;">${Number(n.elapsed_sec || 0).toFixed(1)} s</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>💰 推論コスト＆トークン節約テレメトリ (ライブ元帳集計)</strong>
+            <div class="d-row" style="gap:6px;">
+              <span class="d-badge">更新: ${esc(econWrap.updated_at || "-")}</span>
+              <span class="d-badge ok">ローカルオフロード率: ${econ.local_ratio_pct ?? "-"}%</span>
+            </div>
+          </div>
+          <div class="d-grid-3">
+            <div>累積処理: <strong>${Number(econ.total_tokens || 0).toLocaleString()}</strong> tok</div>
+            <div>Strata/ローカル: <strong>${Number(econ.strata_tokens || 0).toLocaleString()}</strong> tok</div>
+            <div>推定節約額: <strong>¥${Number(econ.saved_yen || 0).toLocaleString()}</strong></div>
+          </div>
+        </div>
+
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>📈 GA4 週次戦略サマリー (${esc(ga.period || "-")})</strong>
+            <button type="button" class="btn-accent" data-act="run-ga4">📊 GA4週次分析を実行</button>
+          </div>
+          <div class="d-row" style="margin-bottom:8px;">
+            <span class="d-badge">ユーザー: ${gaSummary.active_users ?? "-"}</span>
+            <span class="d-badge">セッション: ${gaSummary.sessions ?? "-"}</span>
+            <span class="d-badge">PV: ${gaSummary.page_views ?? "-"}</span>
+            <span class="d-badge">平均滞在: ${gaSummary.avg_duration_sec ?? "-"}秒</span>
+          </div>
+          <table class="gantt-table">
+            <thead><tr><th>パス</th><th>PV</th><th>UU</th><th>滞在</th></tr></thead>
+            <tbody>${topPagesRows}</tbody>
+          </table>
+        </div>
+
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>⚙️ HUDサーバー管理 &amp; リビジョン</strong>
+            <div class="d-row">
+              <a class="btn" href="/legacy">📋 旧HUD (/legacy)</a>
+              <a class="btn" href="/divisions/legacy">🏢 旧ラボボード</a>
+              <button type="button" class="btn-danger" data-act="restart-hud">🔁 HUDサーバー再起動</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;line-height:1.6;">
+            <div>REV: <code>${esc(rp.hud_rev || window.HUD_REV)}</code> ・ Container: <code>${String(Boolean(rp.in_container))}</code> ・ Git HEAD: <code>${esc(rp.git_head || "-")}</code></div>
+            <div>${(rp.recommended_actions || []).map(a => `<div>• ${esc(a)}</div>`).join("")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderYouTubeTab() {
+      const yp = drawerState.youtubePipeline || {};
+      const daily = yp.daily || { target: 2, uploaded_today: 0, rendered_today: 0 };
+      const st = yp.state || {};
+      const uploads = yp.uploads || [];
+      const cands = st.candidates || [];
+      const mp4s = daily.today_mp4s || [];
+      const pct = Math.min(100, Math.round((Number(daily.uploaded_today || 0) / Math.max(1, Number(daily.target || 2))) * 100));
+      const stColor = st.running ? "#38BDF8" : (st.stage === "error" ? "#FB7185" : "#34D399");
+
+      let upRank = 0;
+      const candRows = cands.map(c => {
+        const slug = String(c.slug || "");
+        const doneToday = (slug && mp4s.some(f => String(f).includes(slug)))
+          || (st.stage === "completed" && c.title && c.title === st.current_title && Number(daily.rendered_today || 0) > 0);
+        let badge = "";
+        if (doneToday) {
+          badge = `<span class="d-badge ok">✅ 本日生成済</span>`;
+        } else {
+          upRank += 1;
+          if (upRank === 1) badge = `<span class="d-badge info">▶ 次回予定 #1</span>`;
+          else if (upRank === 2) badge = `<span class="d-badge warn">次々回 #2</span>`;
+          else badge = `<span class="d-badge">待機 #${upRank}</span>`;
+        }
+        const sc = c.evergreen_score != null ? `${Number(c.evergreen_score).toFixed(1)}点` : "-";
+        return `
+          <div style="padding:7px 9px;border-radius:8px;background:#1A1A1A;border:1px solid ${upRank === 1 && !doneToday ? "rgba(56,189,248,0.45)" : "#2D2D2D"};margin-bottom:6px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">${badge}<span class="d-badge">${esc(c.lab || "-")}</span><span class="d-badge warn tabular">${sc}</span></div>
+              <span style="font-size:10.5px;color:#8E8E96;" class="tabular">記事日: ${esc(c.date || "-")}</span>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:#F4F4F5;line-height:1.45;">${esc(c.title || c.slug)}</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="d-card">
+          <div class="d-card-head">
+            <strong>📺 調査・分析YouTube動画 量産状況（目標: 1日${daily.target || 2}本）</strong>
+            <button type="button" class="btn-accent" id="btnRunYtAutopilot">🎬 今すぐ1本生成・公開</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:12px;">
+            <span class="d-badge ok">本日公開: <strong>${daily.uploaded_today || 0} / ${daily.target || 2}本</strong></span>
+            <span class="d-badge">本日MP4生成: <strong>${daily.rendered_today || 0}本</strong></span>
+            <span class="d-badge" style="color:${stColor};">稼働状態: <strong>${st.running ? "実行中" : esc(st.stage || "idle")} (${st.progress_pct || 0}%)</strong></span>
+          </div>
+          <div class="llm-bar-track" style="height:8px;margin:6px 0 8px;">
+            <div class="llm-bar-fill" style="width:${pct}%;"></div>
+          </div>
+          <div style="font-size:11.5px;color:#B8B8BE;">現在/直近対象: ${esc(st.current_title || "-")}</div>
+          ${st.error ? `<div style="font-size:11.5px;color:#FB7185;margin-top:6px;">⚠️ 直近エラー: ${esc(String(st.error).slice(0, 220))}</div>` : ""}
+        </div>
+
+        <div class="d-card">
+          <div class="d-card-head">
+            <div class="section-label" style="margin:0;">🗂️ 次以降の投稿案キュー (次以降 ${upRank}件 / 全${cands.length}件)</div>
+            <a class="btn" href="/pipeline" style="padding:3px 9px;font-size:11px;">⚡ パイプライン全画面 ↗</a>
+          </div>
+          ${candRows || `<div style="font-size:12px;color:#8E8E96;">待機中の投稿案はありません</div>`}
+        </div>
+
+        <div class="d-card">
+          <div class="section-label">✅ 公開済み動画履歴 (${uploads.length}件)</div>
+          ${(uploads.slice(0, 10).map(u => `<div style="font-size:11.5px;padding:5px 0;border-bottom:1px solid #2A2A2A;display:flex;justify-content:space-between;gap:8px;"><span>${esc(u.date || "")} ${esc(u.title || u.slug)}</span><a href="${esc(u.youtube_url || "#")}" target="_blank" rel="noopener" style="color:#38BDF8;white-space:nowrap;">▶ YouTube ↗</a></div>`).join("")) || `<div style="font-size:12px;color:#8E8E96;">公開履歴なし</div>`}
+        </div>
+      `;
+    }
+
+    async function renderDrawerBody() {
+      const bodyEl = document.getElementById("drawerBody");
+      const badgeEl = document.getElementById("drawerContextBadge");
+      if (!bodyEl) return;
+      if (badgeEl) {
+        badgeEl.textContent = selectedDivId ? `選択中ラボ: ${selectedDivId}` : "全ラボ表示";
+      }
+      document.querySelectorAll("#drawerTabs .drawer-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === drawerState.activeTab);
+      });
+      bodyEl.innerHTML = `<div class="d-card" style="color:var(--accent);">データを取得しています...</div>`;
+      try {
+        await loadDrawerData(drawerState.activeTab, false);
+        if (drawerState.activeTab === "approvals") bodyEl.innerHTML = renderApprovalsTab();
+        else if (drawerState.activeTab === "production") bodyEl.innerHTML = renderProductionTab();
+        else if (drawerState.activeTab === "outbox") bodyEl.innerHTML = renderOutboxTab();
+        else if (drawerState.activeTab === "divisions") bodyEl.innerHTML = renderDivisionsTab();
+        else if (drawerState.activeTab === "trash") bodyEl.innerHTML = renderTrashTab();
+        else if (drawerState.activeTab === "youtube") bodyEl.innerHTML = renderYouTubeTab();
+        else if (drawerState.activeTab === "cluster") bodyEl.innerHTML = renderClusterTab();
+        bindDrawerDynamicInputs();
+      } catch (err) {
+        bodyEl.innerHTML = `<div class="d-card" style="border-color:#800f2f;color:#ff8fab;">読込エラー: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function bindDrawerDynamicInputs() {
+      document.querySelectorAll(".llm-hist-trigger[data-engine]").forEach(row => {
+        const trigger = () => {
+          const eng = row.dataset.engine;
+          if (eng) openEngineHistory(eng);
+        };
+        row.addEventListener("click", trigger);
+        row.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            trigger();
+          }
+        });
+      });
+      const ytBtn = document.getElementById("btnRunYtAutopilot");
+      if (ytBtn) {
+        ytBtn.onclick = async () => {
+          ytBtn.disabled = true;
+          ytBtn.textContent = "⏳ 起動中...";
+          try {
+            const r = await apiPost("/api/youtube_autopilot/run", {});
+            showToast(r.message || "YouTube動画生成を開始しました", "ok");
+            await loadDrawerData("youtube", true);
+            renderDrawerBody();
+          } catch (err) {
+            showToast("起動失敗: " + err.message, "err");
+          }
+        };
+      }
+      const directForm = document.getElementById("directPubForm");
+      if (directForm) {
+        const siteSel = directForm.querySelector('select[name="site_id"]');
+        const styleSel = directForm.querySelector('select[name="style_preset"]');
+        if (siteSel && styleSel) {
+          siteSel.onchange = () => {
+            if (siteSel.value === "nanbyo") styleSel.value = "limo";
+            else if (styleSel.value === "limo") styleSel.value = "default";
+          };
+        }
+        directForm.onsubmit = async (ev) => {
+          ev.preventDefault();
+          const btn = directForm.querySelector('button[type="submit"]');
+          if (btn) btn.disabled = true;
+          showToast("統合記事生成ハブで執筆＆パッケージ生成を実行中です...", "info");
+          try {
+            const fd = new FormData(directForm);
+            const payload = {
+              site_id: fd.get("site_id"),
+              prefer: fd.get("prefer"),
+              style_preset: fd.get("style_preset") || "default",
+              style_url: fd.get("style_url") || "",
+              title: fd.get("title"),
+              slug: fd.get("slug"),
+              topic: fd.get("topic"),
+            };
+            const res = await apiPost("/api/publish_emdash", payload);
+            drawerState.cmdOutput = [res.output || "", res.package_output || "", res.stderr || ""].filter(Boolean).join("\n---\n");
+            showToast(res.status === "success" ? "記事一式の生成・公開処理が完了しました" : "記事生成エラー（詳細はOutboxタブのログ参照）", res.status === "success" ? "ok" : "err");
+            await loadDrawerData(drawerState.activeTab, true);
+            await renderDrawerBody();
+            fetchLive();
+          } catch (err) {
+            showToast(`実行エラー: ${err.message}`, "err");
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        };
+      }
+      const outSearch = document.getElementById("outboxSearchInput");
+      if (outSearch) {
+        outSearch.oninput = () => {
+          drawerState.outboxFilter = outSearch.value;
+          const pos = outSearch.selectionStart;
+          document.getElementById("drawerBody").innerHTML = renderOutboxTab();
+          bindDrawerDynamicInputs();
+          const nextInp = document.getElementById("outboxSearchInput");
+          if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+        };
+      }
+    }
+
+    function openDrawer(tab = "approvals") {
+      drawerState.activeTab = tab;
+      drawerState.open = true;
+      clearToast();
+      document.getElementById("hudDrawer").classList.add("open");
+      renderDrawerBody();
+    }
+    function closeDrawer() {
+      drawerState.open = false;
+      document.getElementById("hudDrawer").classList.remove("open");
+    }
+
+    document.getElementById("drawerTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".drawer-tab");
+      if (!btn || !btn.dataset.tab) return;
+      drawerState.activeTab = btn.dataset.tab;
+      renderDrawerBody();
+    });
+
+    document.getElementById("drawerBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      try {
+        if (act === "set-div-filter") {
+          drawerState.divFilter = btn.dataset.div || "";
+          document.getElementById("drawerBody").innerHTML = renderApprovalsTab();
+          bindDrawerDynamicInputs();
+          return;
+        }
+        if (act === "pick-div") {
+          selectedDivId = btn.dataset.div || "smartailife";
+          if (liveData?.divisions) renderDivisions(liveData.divisions);
+          document.getElementById("drawerBody").innerHTML = renderDivisionsTab();
+          return;
+        }
+        if (act === "close-editor") {
+          drawerState.editingFile = null;
+          document.getElementById("drawerBody").innerHTML = renderOutboxTab();
+          bindDrawerDynamicInputs();
+          return;
+        }
+        if (act === "clear-cmd-log") {
+          drawerState.cmdOutput = "";
+          document.getElementById("drawerBody").innerHTML = renderOutboxTab();
+          bindDrawerDynamicInputs();
+          return;
+        }
+
+        if (act === "analyze-style-url") {
+          const urlVal = document.getElementById("directStyleUrlInput")?.value?.trim() || "";
+          const prevEl = document.getElementById("styleUrlPreview");
+          if (!urlVal) { showToast("参考サイトURLを入力してください", "err"); return; }
+          btn.disabled = true;
+          try {
+            const res = await apiPost("/api/analyze_style_url", { url: urlVal });
+            if (prevEl) {
+              prevEl.style.display = "block";
+              prevEl.innerHTML = `<strong>✅ テイスト抽出完了: ${esc(res.title || urlVal)}</strong><br>${esc((res.headings || []).slice(0, 5).join(" / "))}`;
+            }
+            showToast("参考サイトのテイストを抽出しました", "ok");
+          } catch (err) {
+            showToast(`URL解析失敗: ${err.message}`, "err");
+          } finally {
+            btn.disabled = false;
+          }
+          return;
+        }
+        btn.disabled = true;
+        if (act === "approve") {
+          const card = btn.closest(".idea-card");
+          const comment = card?.querySelector(".idea-comment")?.value || "";
+          const style_preset = card?.querySelector(".idea-style")?.value || "default";
+          const prefer = card?.querySelector(".idea-prefer")?.value || "auto";
+          const res = await apiPost("/api/approve", { idea_id: btn.dataset.id, user_comment: comment, prefer, style_preset });
+          showToast(res.message || "承認しました", "ok");
+        } else if (act === "reject") {
+          const res = await apiPost("/api/reject", { idea_id: btn.dataset.id });
+          showToast(res.message || "却下しました", "ok");
+        } else if (act === "trash-idea") {
+          const res = await apiPost("/api/trash_item", { kind: "idea", idea_id: btn.dataset.id });
+          showToast(res.message || "ゴミ箱へ移動しました", "ok");
+        } else if (act === "run-scout" || act === "scout-div") {
+          const div = act === "scout-div" ? btn.dataset.div : (document.getElementById("scoutDivSel")?.value || "all");
+          const count = Number(document.getElementById("scoutCntInp")?.value || 1);
+          showToast(`発掘スカウト実行中 (${div})...`, "info");
+          const res = await apiPost("/api/scout", { division: div, count });
+          showToast(res.message || "発掘完了", "ok");
+        } else if (act === "run-tick") {
+          const res = await apiPost("/api/run_pipeline_tick", { promote_limit: 2 });
+          showToast(res.message || "パイプラインTick開始", "ok");
+        } else if (act === "auto-pub-all") {
+          const division = document.getElementById("batchDivSel")?.value || "all";
+          const prefer = document.getElementById("batchPreferSel")?.value || "auto";
+          const res = await apiPost("/api/auto_publish_all", { division, prefer });
+          showToast(res.message || "一斉執筆バッチ開始", "ok");
+        } else if (act === "edit-file") {
+          const res = await apiGet(`/api/file?path=${encodeURIComponent(btn.dataset.path || "")}`);
+          drawerState.editingFile = { path: btn.dataset.path, content: res.content || "" };
+          document.getElementById("drawerBody").innerHTML = renderOutboxTab();
+          bindDrawerDynamicInputs();
+          return;
+        } else if (act === "save-file") {
+          const content = document.getElementById("outboxFileEditor")?.value ?? "";
+          const res = await apiPost("/api/save_file", { path: drawerState.editingFile.path, content });
+          showToast(res.message || "保存しました", "ok");
+          drawerState.editingFile.content = content;
+        } else if (act === "pub-blog") {
+          showToast("ブログ・はてな自動更新を実行中...", "info");
+          const res = await apiPost("/api/publish_blog", { path: btn.dataset.path });
+          drawerState.cmdOutput = res.output || "";
+          showToast(res.message || "公開更新完了", res.status === "success" ? "ok" : "err");
+        } else if (act === "repurpose") {
+          showToast("SNS/Shorts台本を展開中...", "info");
+          const res = await apiPost("/api/repurpose", { path: btn.dataset.path });
+          drawerState.cmdOutput = res.output || "";
+          showToast(res.message || "展開完了", "ok");
+        } else if (act === "gen-shorts") {
+          const card = btn.closest(".outbox-card");
+          const voice = card?.querySelector(".outbox-voice")?.value || "pottle";
+          showToast(`YouTube Shorts生成中 (声: ${voice})...`, "info");
+          const res = await apiPost("/api/generate_shorts", { path: btn.dataset.path, voice });
+          drawerState.cmdOutput = res.output || "";
+          showToast(res.message || "Shorts生成完了", "ok");
+        } else if (act === "gen-info") {
+          showToast("インフォグラフィックSVG生成中...", "info");
+          const res = await apiPost("/api/generate_infographic", { path: btn.dataset.path });
+          drawerState.cmdOutput = res.output || "";
+          showToast(res.message || "図解SVG生成完了", "ok");
+        } else if (act === "unpublish") {
+          const res = await apiPost("/api/unpublish", { slug: btn.dataset.slug, path: btn.dataset.path });
+          showToast(res.message || "下書きに戻しました", "ok");
+        } else if (act === "trash-outbox") {
+          const res = await apiPost("/api/trash_item", { kind: "outbox", path: btn.dataset.path });
+          showToast(res.message || "ゴミ箱へ移動しました", "ok");
+        } else if (act === "del-post") {
+          if (!window.confirm(`記事 [${btn.dataset.title || btn.dataset.slug}] を公開面からも削除し、ローカルをゴミ箱へ退避しますか？`)) {
+            btn.disabled = false;
+            return;
+          }
+          const res = await apiPost("/api/delete_post", { slug: btn.dataset.slug, path: btn.dataset.path, title: btn.dataset.title });
+          showToast(res.message || "削除しました", "ok");
+        } else if (act === "evolver-div") {
+          const res = await apiPost("/api/run_evolver", { division: btn.dataset.div || "smartailife" });
+          showToast(res.message || "Evolver起動", "ok");
+        } else if (act === "refresh-tools") {
+          const res = await apiPost("/api/refresh_division_tools", { trigger: "hud_manual" });
+          drawerState.aiTools = res.data || drawerState.aiTools;
+          showToast(res.message || "ツールを再探索しました", "ok");
+        } else if (act === "dismiss-tool") {
+          const res = await apiPost("/api/dismiss_division_tool", { tool_id: btn.dataset.toolId });
+          drawerState.aiTools = res.data || drawerState.aiTools;
+          showToast(res.message || "非表示にしました", "ok");
+        } else if (act === "restore-trash") {
+          const res = await apiPost("/api/restore", { trash_name: btn.dataset.trashName });
+          showToast(res.message || "復元しました", "ok");
+        } else if (act === "reconcile-dry" || act === "reconcile-apply") {
+          const res = await apiPost("/api/reconcile", { dry_run: act === "reconcile-dry" });
+          showToast(res.message || "整合チェック完了", "ok");
+        } else if (act === "check-boundary") {
+          drawerState.boundaryReport = await apiGet("/api/public_boundary");
+          showToast(`公開境界チェック: ${drawerState.boundaryReport.ok ? "OK" : "要確認"}`, drawerState.boundaryReport.ok ? "ok" : "err");
+        } else if (act === "empty-trash") {
+          if (!window.confirm("ゴミ箱内のファイルを完全に削除しますか？（復元できなくなります）")) {
+            btn.disabled = false;
+            return;
+          }
+          const res = await apiPost("/api/empty_trash", {});
+          showToast(res.message || "ゴミ箱を空にしました", "ok");
+        } else if (act === "run-ga4") {
+          const res = await apiPost("/api/run_ga4_strategy", {});
+          showToast(res.message || "GA4週次バッチを開始しました", "ok");
+        } else if (act === "restart-hud") {
+          if (!window.confirm("HUDサーバーを再起動しますか？")) {
+            btn.disabled = false;
+            return;
+          }
+          const res = await apiPost("/api/restart", {}, true);
+          showToast(res.message || "再起動要求を送信しました", "ok");
+        }
+        await loadDrawerData(drawerState.activeTab, true);
+        await renderDrawerBody();
+        fetchLive();
+      } catch (err) {
+        showToast(`操作エラー: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll("[data-drawer-tab]").forEach(el => {
+      el.addEventListener("click", () => openDrawer(el.dataset.drawerTab || "approvals"));
+    });
+    document.getElementById("btnOpenCockpit").onclick = () => openDrawer(drawerState.activeTab || "approvals");
+    document.getElementById("btnOpenDivisions").onclick = () => openDrawer("divisions");
+    document.getElementById("btnInspDrawer").onclick = () => {
+      const ag = (liveData?.agents || []).find(a => a.id === selectedId);
+      openDrawer(ZONE_TAB_MAP[ag?.zone] || "approvals");
+    };
+    document.getElementById("btnDrawerClose").onclick = closeDrawer;
+    document.getElementById("btnDrawerRefresh").onclick = async () => {
+      await loadDrawerData(drawerState.activeTab, true);
+      await renderDrawerBody();
+    };
+    document.getElementById("hudDrawer").addEventListener("click", (e) => {
+      if (e.target.id === "hudDrawer") closeDrawer();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawerState.open) closeDrawer();
+    });
+
+    document.getElementById("btnRunTick").onclick = async () => {
+      try {
+        const res = await fetch("/api/run_pipeline_tick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ promote_limit: 2 }) });
+        const d = await res.json();
+        document.getElementById("tickerMsg").textContent = `🚀 ${d.message || "実行開始"}`;
+        fetchLive();
+      } catch (e) {
+        document.getElementById("tickerMsg").textContent = `⚠️ 起動失敗: ${e.message}`;
+      }
+    };
+    document.getElementById("btnRunEvolver").onclick = async () => {
+      try {
+        const div = selectedDivId || "smartailife";
+        const res = await fetch("/api/run_evolver", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ division: div }) });
+        const d = await res.json();
+        document.getElementById("tickerMsg").textContent = `🧬 ${d.message || "進化チェック開始"}`;
+        fetchLive();
+      } catch (e) {
+        document.getElementById("tickerMsg").textContent = `⚠️ 起動失敗: ${e.message}`;
+      }
+    };
+    document.getElementById("btnPause").onclick = (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? "▶ 再開" : "⏸ 一時停止";
+      e.target.classList.toggle("active", paused);
+    };
+    document.getElementById("btnSpeed").onclick = (e) => {
+      speedMult = speedMult === 1 ? 2 : 1;
+      e.target.textContent = `⚡ ${speedMult}x`;
+      e.target.classList.toggle("active", speedMult === 2);
+    };
+    document.getElementById("btnMeeting")?.addEventListener("click", (e) => {
+      meetingMode = !meetingMode;
+      e.target.textContent = meetingMode ? "💻 自席に戻る" : "🤝 定例会議";
+      e.target.classList.toggle("active", meetingMode);
+    });
+    document.getElementById("btnRefresh").onclick = fetchLive;
+
+    function loop() {
+      updateActors();
+      drawOfficeMap();
+      Object.entries(actors).sort((a, b) => a[1].y - b[1].y).forEach(([id, a]) => drawSprite(id, a));
+      requestAnimationFrame(loop);
+    }
+
+    fetchLive();
+    apiGet("/api/state").then(s => {
+      drawerState.hudState = s;
+      const tc = document.getElementById("cntTrash");
+      if (tc) tc.textContent = s.trash_count ?? 0;
+    }).catch(() => {});
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initDiv = urlParams.get("div");
+    if (initDiv) selectedDivId = initDiv;
+    const initPanel = urlParams.get("panel");
+    if (initPanel && ["approvals", "production", "outbox", "divisions", "trash", "cluster"].includes(initPanel)) {
+      openDrawer(initPanel);
+    }
+
+    // --- Ops Dropdown Menu ---
+    const opsBtn = document.getElementById("btnOpsMenu");
+    const opsPanel = document.getElementById("opsMenuPanel");
+    if (opsBtn && opsPanel) {
+      opsBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const isOpen = opsPanel.classList.toggle("open");
+        opsBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+      document.addEventListener("click", (ev) => {
+        if (!opsPanel.contains(ev.target) && ev.target !== opsBtn) {
+          opsPanel.classList.remove("open");
+          opsBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+      opsPanel.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          opsPanel.classList.remove("open");
+          opsBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    // --- Inspector Activity Tabs ---
+    document.querySelectorAll("[data-act-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.actTab;
+        document.querySelectorAll("[data-act-tab]").forEach(b => {
+          const act = b === btn;
+          b.classList.toggle("active", act);
+          b.setAttribute("aria-selected", act ? "true" : "false");
+        });
+        document.getElementById("actPaneEvents")?.classList.toggle("hidden", target !== "events");
+        document.getElementById("actPaneCompleted")?.classList.toggle("hidden", target !== "completed");
+      });
+    });
+
+    // --- Tagline Word Reveal ---
+    (function initTaglineReveal() {
+      const words = document.querySelectorAll("#hudTagline .tagline-word");
+      if (!words.length) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || !("IntersectionObserver" in window)) {
+        words.forEach(w => w.classList.add("is-active"));
+        return;
+      }
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            words.forEach((w, i) => setTimeout(() => w.classList.add("is-active"), i * 100));
+            obs.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      const el = document.getElementById("hudTagline");
+      if (el) obs.observe(el);
+    })();
+
+    // --- Engine Operating History Modal (YASAKANI / Strata / All Nodes) ---
+    let engHistState = { open: false, engine: "yasakani", timer: null };
+
+    function fmtDurationSec(secVal) {
+      const total = Math.max(0, Math.round(Number(secVal || 0)));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}時間 ${m}分`;
+      if (m > 0) return `${m}分 ${s}秒`;
+      return `${s}秒`;
+    }
+
+    function fmtRelTime(isoStr) {
+      if (!isoStr) return "記録なし";
+      const d = new Date(isoStr.replace(" ", "T"));
+      if (isNaN(d.getTime())) return isoStr;
+      const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+      if (diff < 60) return `${diff}秒前`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}分前`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}時間前`;
+      return `${Math.floor(diff / 86400)}日前`;
+    }
+
+    async function loadAndRenderEngineHistory(engineId) {
+      engHistState.engine = engineId || engHistState.engine || "yasakani";
+      const bodyEl = document.getElementById("engHistBody");
+      const switcherEl = document.getElementById("engSwitcherBar");
+      const titleEl = document.getElementById("engHistTitle");
+      const updEl = document.getElementById("engHistUpdated");
+      if (!bodyEl) return;
+      try {
+        const d = await apiGet(`/api/llm_history?engine=${encodeURIComponent(engHistState.engine)}&limit=50`);
+        const st = d.stats || {};
+        const hw = d.hardware || {};
+        const gpu = hw.gpu || null;
+        const inf = hw.active_inference || null;
+        const calls = [...(d.recent_calls || [])].sort((a, b) => String(b.ts || "").localeCompare(String(a.ts || "")));
+
+        if (titleEl) {
+          const stBadge = d.busy ? "⚡ 推論稼働中" : (d.online ? "🟢 ONLINE" : "🔴 STANDBY");
+          titleEl.innerHTML = `${esc(d.name || d.engine)} <span class="d-badge ${d.busy ? "ok" : (d.online ? "info" : "err")}">${stBadge}</span>`;
+        }
+        if (updEl) updEl.textContent = `SYNC ${d.server_time || "-"}`;
+
+        if (switcherEl && Array.isArray(d.all_engines)) {
+          switcherEl.innerHTML = d.all_engines.map(en => {
+            const act = en.id === d.engine ? "active" : "";
+            const dot = en.busy ? "⚡" : (en.online ? "🟢" : "⚪");
+            return `<button type="button" class="drawer-tab ${act}" data-eng-switch="${esc(en.id)}">${dot} ${esc(en.name)} (${en.calls || 0})</button>`;
+          }).join("");
+          switcherEl.querySelectorAll("[data-eng-switch]").forEach(btn => {
+            btn.onclick = () => loadAndRenderEngineHistory(btn.dataset.engSwitch);
+          });
+        }
+
+        const totalCalls = Number(st.calls || 0);
+        const okCalls = Number(st.ok_calls || 0);
+        const errCalls = Number(st.err_calls || 0);
+        const succRate = st.success_rate_pct !== null && st.success_rate_pct !== undefined ? `${st.success_rate_pct}%` : "--%";
+        const elapsedSec = Number(st.elapsed_sec || 0);
+        const avgWall = Number(st.avg_wall_sec || 0);
+        const lastWall = Number(st.last_wall_sec || 0);
+        const dispTok = Number(st.display_tokens || 0);
+        const ptTok = Number(st.prompt_tokens || 0);
+        const ctTok = Number(st.completion_tokens || 0);
+        const tokKindLabel = st.tokens_kind === "measured" ? "実測トークン" : "推定トークン (文字数換算)";
+        const outChars = Number(st.output_chars || 0);
+        const dutyTxt = st.duty_pct !== null && st.duty_pct !== undefined ? `${Number(st.duty_pct).toFixed(1)}%` : "--%";
+        const sharePct = Number(st.work_share_pct || 0);
+        const onlineHrs = Number(st.estimated_online_hours || 0);
+        const lastTps = Number(st.last_tps || 0);
+        const avgTps = Number(st.avg_tps || 0);
+        const peakTps = Number(st.peak_tps || 0);
+
+        let hwHtml = "";
+        if (hw.unit || gpu) {
+          const vramPct = gpu ? Number(gpu.vram_pct || 0) : 0;
+          const utilPct = gpu ? Number(gpu.util_pct || 0) : 0;
+          hwHtml = `
+            <div class="d-card">
+              <div class="d-card-head">
+                <strong>🖥️ サービス稼働時間 &amp; ハードウェア実測</strong>
+                <span class="d-badge ${hw.service_state && hw.service_state.includes("active") ? "ok" : ""}">${esc(hw.unit || "node")} (${esc(hw.service_state || "online")})</span>
+              </div>
+              <div class="d-grid-3" style="font-size:12px;">
+                <div>
+                  <div class="eng-kpi-label">連続稼働時間 (Uptime)</div>
+                  <div style="font-size:16px;font-weight:800;color:var(--green);" class="tabular">${esc(hw.uptime_human || "計測中")}</div>
+                  <div class="eng-kpi-sub">起動: ${esc(hw.started_at || "-")}</div>
+                </div>
+                <div>
+                  <div class="eng-kpi-label">GPU 稼働率 / 温度 / 電力</div>
+                  <div style="font-size:16px;font-weight:800;color:var(--accent);" class="tabular">${gpu ? `${utilPct.toFixed(0)}% · ${gpu.temp_c}°C · ${gpu.power_w}W` : "N/A"}</div>
+                  <div class="eng-kpi-sub">${gpu ? esc(gpu.name) : esc(d.model || "-")}</div>
+                </div>
+                <div>
+                  <div class="eng-kpi-label">VRAM 使用量</div>
+                  <div style="font-size:16px;font-weight:800;color:var(--gold);" class="tabular">${gpu ? `${(gpu.vram_used_mb / 1024).toFixed(1)} / ${(gpu.vram_total_mb / 1024).toFixed(1)} GB (${vramPct.toFixed(0)}%)` : (hw.process_ram_gb ? `RAM ${hw.process_ram_gb} GB` : "-")}</div>
+                  <div class="llm-bar-track" style="margin-top:5px;"><div class="llm-bar-fill" style="width:${Math.min(100, vramPct)}%;background:var(--gold);"></div></div>
+                </div>
+              </div>
+              ${inf ? `
+                <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);font-size:12px;color:var(--green);">
+                  ⚡ <strong>現在推論ストリーミング中:</strong> ${inf.tokens} / ${inf.max_tokens} tokens (${inf.tps} tok/s, ${inf.elapsed_sec}s経過)
+                </div>
+              ` : ""}
+            </div>
+          `;
+        } else {
+          hwHtml = `
+            <div class="d-card">
+              <div class="d-card-head">
+                <strong>🖥️ ノード情報 &amp; オンライン累積時間</strong>
+                <span class="d-badge">${esc(d.model || "-")}</span>
+              </div>
+              <div class="d-grid-2" style="font-size:12px;">
+                <div>オンライン観測累積時間: <strong class="tabular">${onlineHrs} 時間</strong> (${st.probe_online_ticks || 0} ticks)</div>
+                <div>運用コスト方針: <strong>${esc(d.cost || "-")}</strong></div>
+              </div>
+            </div>
+          `;
+        }
+
+        const kpiHtml = `
+          <div class="eng-kpi-grid">
+            <div class="eng-kpi">
+              <span class="eng-kpi-label">累計呼出回数</span>
+              <span class="eng-kpi-val">${totalCalls.toLocaleString()} <span style="font-size:13px;font-weight:600;color:var(--text-2);">回</span></span>
+              <span class="eng-kpi-sub">成功 ${okCalls.toLocaleString()} / エラー ${errCalls.toLocaleString()} (成功率 ${succRate})</span>
+            </div>
+            <div class="eng-kpi">
+              <span class="eng-kpi-label">累計実行時間</span>
+              <span class="eng-kpi-val">${fmtDurationSec(elapsedSec)}</span>
+              <span class="eng-kpi-sub">平均 ${avgWall.toFixed(1)}s / 直近 ${lastWall.toFixed(1)}s</span>
+            </div>
+            <div class="eng-kpi">
+              <span class="eng-kpi-label">処理トークン数</span>
+              <span class="eng-kpi-val">${dispTok.toLocaleString()} <span style="font-size:12px;font-weight:600;color:var(--text-2);">tok</span></span>
+              <span class="eng-kpi-sub">${tokKindLabel}${ptTok || ctTok ? ` · 入力${ptTok.toLocaleString()} / 出力${ctTok.toLocaleString()}` : ` · 生成 ${outChars.toLocaleString()}字`}</span>
+            </div>
+            <div class="eng-kpi">
+              <span class="eng-kpi-label">推論速度 (tok/s)</span>
+              <span class="eng-kpi-val">${avgTps > 0 ? avgTps.toFixed(1) : "--"} <span style="font-size:12px;font-weight:600;color:var(--text-2);">tok/s</span></span>
+              <span class="eng-kpi-sub">直近 ${lastTps > 0 ? lastTps.toFixed(1) : "--"} / ピーク ${peakTps > 0 ? peakTps.toFixed(1) : "--"} tok/s</span>
+            </div>
+            <div class="eng-kpi">
+              <span class="eng-kpi-label">稼働率 (Duty) / 処理シェア</span>
+              <span class="eng-kpi-val">${dutyTxt} <span style="font-size:13px;color:var(--gold);">(${sharePct.toFixed(1)}%)</span></span>
+              <span class="eng-kpi-sub">オンライン観測 約${onlineHrs}時間 (稼働tick ${st.probe_busy_ticks || 0})</span>
+            </div>
+            <div class="eng-kpi">
+              <span class="eng-kpi-label">最終稼働時刻</span>
+              <span class="eng-kpi-val" style="font-size:16px;">${esc(fmtRelTime(st.last_used_at))}</span>
+              <span class="eng-kpi-sub">${esc(st.last_used_at || "-")}</span>
+            </div>
+          </div>
+        `;
+
+        // Bar chart from recent calls with wall_sec
+        const chartCalls = calls.filter(c => c.wall_sec !== null && c.wall_sec !== undefined).slice(0, 24).reverse();
+        const maxWall = Math.max(1, ...chartCalls.map(c => Number(c.wall_sec || 0)));
+        const chartHtml = chartCalls.length ? `
+          <div class="d-card">
+            <div class="d-card-head">
+              <strong>📊 直近実行時間推移 (最新${chartCalls.length}件)</strong>
+              <span class="eng-kpi-sub">最大 ${maxWall.toFixed(1)}s</span>
+            </div>
+            <div class="eng-chart">
+              ${chartCalls.map(c => {
+                const hPct = Math.max(8, Math.round((Number(c.wall_sec || 0) / maxWall) * 100));
+                const tok = Number(c.total_tokens || c.est_tokens || 0);
+                return `<div class="eng-bar-col" title="${esc(c.ts)} | ${c.wall_sec}s | ${tok} tok | ${esc(c.caller || '')}"><span class="${c.ok ? '' : 'err'}" style="height:${hPct}%;"></span></div>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        const rowsHtml = calls.length ? calls.map(c => {
+          const tokTot = Number(c.total_tokens || 0);
+          const tokStr = tokTot > 0
+            ? `${tokTot.toLocaleString()} (in:${Number(c.prompt_tokens || 0)}/out:${Number(c.completion_tokens || 0)})`
+            : (c.est_tokens > 0 ? `~${Number(c.est_tokens).toLocaleString()} (推定)` : "-");
+          const wallStr = c.wall_sec !== null && c.wall_sec !== undefined ? `${Number(c.wall_sec).toFixed(1)}s` : "-";
+          const tpsStr = c.tps > 0 ? `${Number(c.tps).toFixed(1)} tok/s` : "-";
+          const badge = c.ok ? `<span class="d-badge ok">OK</span>` : `<span class="d-badge err" title="${esc(c.error || '')}">ERR</span>`;
+          return `
+            <tr>
+              <td class="tabular" style="white-space:nowrap;">${esc((c.ts || "").replace("T", " ").slice(0, 19))}</td>
+              <td>${badge}</td>
+              <td class="tabular">${wallStr}</td>
+              <td class="tabular">${tokStr}</td>
+              <td class="tabular">${tpsStr}</td>
+              <td style="color:var(--text-2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(c.caller || '')}">${esc(c.caller || c.source || "-")}</td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">個別呼び出しログはこれからの推論実行から自動記録されます（上記の累計実績 ${totalCalls.toLocaleString()}回 / ${fmtDurationSec(elapsedSec)} は記録済みです）。</td></tr>`;
+
+        const logsHtml = (hw.recent_logs && hw.recent_logs.length) ? `
+          <details class="d-card">
+            <summary style="cursor:pointer;font-weight:700;">📜 systemd サービスログ（最新順・${esc(hw.unit)} 最新${hw.recent_logs.length}行）</summary>
+            <pre class="d-pre">${esc(hw.recent_logs.join("\n"))}</pre>
+          </details>
+        ` : "";
+
+        bodyEl.innerHTML = `
+          ${hwHtml}
+          ${kpiHtml}
+          ${chartHtml}
+          <div class="d-card">
+            <div class="d-card-head">
+              <strong>🕒 実行履歴ログ（最新順・${calls.length}件）</strong>
+              <span class="eng-kpi-sub">実行時間・トークン・推論速度・呼出元</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="gantt-table">
+                <thead>
+                  <tr>
+                    <th>時刻</th>
+                    <th>結果</th>
+                    <th>実行時間</th>
+                    <th>トークン</th>
+                    <th>速度</th>
+                    <th>呼出元 / タスク</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+          ${logsHtml}
+          ${st.last_error ? `<div class="d-card" style="border-color:rgba(251,113,133,0.4);color:var(--pink);">⚠️ 直近エラー: ${esc(st.last_error)}</div>` : ""}
+        `;
+      } catch (err) {
+        bodyEl.innerHTML = `<div class="d-card" style="color:var(--pink);">稼働履歴の取得に失敗しました: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function openEngineHistory(engineId = "yasakani") {
+      engHistState.open = true;
+      document.getElementById("engineHistoryModal")?.classList.add("open");
+      loadAndRenderEngineHistory(engineId);
+      if (engHistState.timer) clearInterval(engHistState.timer);
+      engHistState.timer = setInterval(() => {
+        if (engHistState.open) loadAndRenderEngineHistory(engHistState.engine);
+      }, 10000);
+    }
+
+    function closeEngineHistory() {
+      engHistState.open = false;
+      document.getElementById("engineHistoryModal")?.classList.remove("open");
+      if (engHistState.timer) {
+        clearInterval(engHistState.timer);
+        engHistState.timer = null;
+      }
+    }
+
+    document.getElementById("btnEngHistClose")?.addEventListener("click", closeEngineHistory);
+    document.getElementById("btnEngHistRefresh")?.addEventListener("click", () => loadAndRenderEngineHistory(engHistState.engine));
+    document.getElementById("btnEngHistCluster")?.addEventListener("click", () => {
+      closeEngineHistory();
+      openDrawer("cluster");
+    });
+    document.getElementById("engineHistoryModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "engineHistoryModal") closeEngineHistory();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && engHistState.open) closeEngineHistory();
+    });
+
+    setInterval(fetchLive, 5000);
+    requestAnimationFrame(loop);
+  </script>
+<script>
+document.getElementById("btnQuickScoutAll")?.addEventListener("click", async () => {
+      showToast("全8ラボ ネタ発掘スカウトを実行中...", "info");
+      try {
+        const res = await apiPost("/api/scout", { division: "all", count: 1 });
+        showToast(res.message || "全8ラボ発掘完了", "ok");
+        if (typeof refreshAll === "function") refreshAll();
+      } catch (e) { showToast("発掘エラー: " + e, "err"); }
+    });
+    document.getElementById("btnQuickPublishAll")?.addEventListener("click", async () => {
+      showToast("Outbox一斉公開バッチを開始...", "info");
+      try {
+        const res = await apiPost("/api/auto_publish_all", { division: "all", prefer: "auto" });
+        showToast(res.message || "一斉公開バッチ開始", "ok");
+        if (typeof refreshAll === "function") refreshAll();
+      } catch (e) { showToast("公開エラー: " + e, "err"); }
+    });
+</script>
+</body>
+</html>

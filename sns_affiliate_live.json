@@ -1,0 +1,310 @@
+{
+  "yahoo_instagram": {
+    "platform": "yahoo_instagram",
+    "label": "Yahoo!ショッピング × Instagram",
+    "host": "MacBook.local",
+    "posted_today": 0,
+    "max_posts_per_day": 12,
+    "sale_mode": "super_sale",
+    "sale_reasons": [
+      "Yahoo!ブラックフライデー時期",
+      "Yahoo!ブラックフライデー"
+    ],
+    "db_stats": {
+      "drafted": 2,
+      "failed": 7,
+      "pending": 18,
+      "posted": 3,
+      "total": 30
+    },
+    "recent_items": [
+      {
+        "id": 25,
+        "title": "＼ウメ新登場／強炭酸水【 OZA SODA 48本 】 炭酸水 500ml 24本入×2ケース 48本入 強炭酸 LIFEDRINK 無糖 ソーダ まとめ買い ポイント消化 ラベルレス 爆買",
+        "price": "2,448円",
+        "status": "posted",
+        "posted_at": "2026-11-26T21:36:44+09:00",
+        "item_url": "https://store.shopping.yahoo.co.jp/lifedrinkcompany/zaosoda-500-48.html",
+        "error_msg": "",
+        "pick_no": 24,
+        "affiliate_url": "https://yahoo.jp/n8e3bu",
+        "commission_rate": 1.0,
+        "review_notes": "OK"
+      },
+      {
+        "id": 24,
+        "title": "国産 カットわかめ 80g ×２袋セット 計160g ネコポス チャック付 送料込 三陸産 お土産 海藻 お取り寄せ 乾燥 ポイント消化 送料無料 ランキング 人気 お得",
+        "price": "1,400円",
+        "status": "posted",
+        "posted_at": "2026-11-26T19:22:15+09:00",
+        "item_url": "https://store.shopping.yahoo.co.jp/hokumin/a10202.html",
+        "error_msg": "",
+        "pick_no": 23,
+        "affiliate_url": "https://yahoo.jp/5rGJwp",
+        "commission_rate": 14.0,
+        "review_notes": "OK"
+      },
+      {
+        "id": 7,
+        "title": "【増量対象】ヤフーショッピング商品券20,000円分（デジタルギフト）【受け取り・利用期限あり】",
+        "price": "20,000円",
+        "status": "posted",
+        "posted_at": "2026-11-26T17:49:46+09:00",
+        "item_url": "https://store.shopping.yahoo.co.jp/yshopping-giftcard/more212002609.html",
+        "error_msg": "",
+        "pick_no": 7,
+        "affiliate_url": "https://store.shopping.yahoo.co.jp/yshopping-giftcard/more212002609.html",
+        "commission_rate": 1.0,
+        "review_notes": "OK"
+      },
+      {
+        "id": 29,
+        "title": "（5ヵ月頃から）はじめてのベビーフード　トマトとにんじんのリゾット　1セット（1個×3） 森永乳業　離乳食",
+        "price": "5,170円",
+        "status": "drafted",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/h-lohaco/wne0450.html",
+        "error_msg": "",
+        "pick_no": 28,
+        "affiliate_url": "https://store.shopping.yahoo.co.jp/h-lohaco/wne0450.html",
+        "commission_rate": 14.0,
+        "review_notes": "OK"
+      },
+      {
+        "id": 35,
+        "title": "MSI｜エムエスアイ MSI GeForce RTX 5060 8G VENTUS 2X OC V1...",
+        "price": "2,500円",
+        "status": "drafted",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/joshin/4711377460880-44-73966.html",
+        "error_msg": "",
+        "pick_no": 34,
+        "affiliate_url": "https://yahoo.jp/8w4H3H",
+        "commission_rate": 1.0,
+        "review_notes": "yacamochi_x_v1"
+      },
+      {
+        "id": 32,
+        "title": "【送料無料】あんしんGenki！ おむつ パンツ L（9~14kg）1セット（62枚入×3パック）ふわもちタッチ 大容量 ゲンキ Genki アイリスオーヤマ",
+        "price": "5,170円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/h-lohaco/wkw7557.html",
+        "error_msg": "",
+        "pick_no": 31,
+        "affiliate_url": "",
+        "commission_rate": 14.0,
+        "review_notes": ""
+      },
+      {
+        "id": 31,
+        "title": "メリーズ おむつ テープ S（4〜8kg）1セット（54枚入×4パック）ファーストプレミアム 花王",
+        "price": "5,170円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/h-lohaco/u216486.html",
+        "error_msg": "",
+        "pick_no": 30,
+        "affiliate_url": "",
+        "commission_rate": 14.0,
+        "review_notes": ""
+      },
+      {
+        "id": 30,
+        "title": "メリーズ おむつ パンツ ビッグ（12〜22kg）1セット（1パック（46枚入）×3）エアスルー 男女共用 花王",
+        "price": "5,170円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/h-lohaco/rx51983.html",
+        "error_msg": "",
+        "pick_no": 29,
+        "affiliate_url": "",
+        "commission_rate": 14.0,
+        "review_notes": ""
+      },
+      {
+        "id": 34,
+        "title": "ナノックス ワン（NANOX one）PRO プロ 詰め替え 超特大 1010g 1セット （5個入） 洗濯 洗剤 ライオン",
+        "price": "3,760円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/h-lohaco/ep66903.html",
+        "error_msg": "",
+        "pick_no": 33,
+        "affiliate_url": "",
+        "commission_rate": 13.0,
+        "review_notes": ""
+      },
+      {
+        "id": 33,
+        "title": "アリエール ジェルボール プロ 部屋干し＆スポーツ 部屋干しでもさわやかな香り 詰め替え テラジャンボ 1セット（89粒入×4個） 洗濯洗剤 P＆G",
+        "price": "3,760円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/h-lohaco/wne1780.html",
+        "error_msg": "",
+        "pick_no": 32,
+        "affiliate_url": "",
+        "commission_rate": 13.0,
+        "review_notes": ""
+      },
+      {
+        "id": 40,
+        "title": "GIGABYTE NVIDIA GeForce RTX 5060 WINDFORCE MAX OC ...",
+        "price": "2,500円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/joshin/4988755077552-44-73966.html",
+        "error_msg": "",
+        "pick_no": 39,
+        "affiliate_url": "https://yahoo.jp/X4NUAF",
+        "commission_rate": 1.0,
+        "review_notes": ""
+      },
+      {
+        "id": 39,
+        "title": "ASUS(エイスース) グラフィックボード TUF Gaming GeForce RTX 5060 ...",
+        "price": "5,000円",
+        "status": "pending",
+        "posted_at": "",
+        "item_url": "https://store.shopping.yahoo.co.jp/y-sofmap/0197105994386.html",
+        "error_msg": "",
+        "pick_no": 38,
+        "affiliate_url": "https://yahoo.jp/tjFuxT",
+        "commission_rate": 1.0,
+        "review_notes": ""
+      }
+    ],
+    "next_allowed_at": "2026-11-26T23:38:44+09:00",
+    "updated_at": "2026-11-27T23:57:54+09:00"
+  },
+  "rakuten_room": {
+    "platform": "rakuten_room",
+    "label": "楽天ROOM 自動投稿",
+    "host": "MacBook.local",
+    "posted_today": 22,
+    "max_posts_per_day": 36,
+    "sale_mode": "super_sale",
+    "sale_reasons": [
+      "楽天ブラックフライデー時期"
+    ],
+    "db_stats": {
+      "pending": 6,
+      "posted": 34,
+      "skipped": 1,
+      "total": 41
+    },
+    "recent_items": [
+      {
+        "id": 35,
+        "title": "本日23:59までP5倍以上！間もなく値上げ★その前に！早割6000円OFFクーポンで8960円〜送料無料＼2025年一番売れたカニ…",
+        "price": "6000円",
+        "status": "posted",
+        "posted_at": "2026-11-27T19:18:56+09:00",
+        "item_url": "https://item.rakuten.co.jp/masuyone/130007/",
+        "error_msg": ""
+      },
+      {
+        "id": 34,
+        "title": "【本日限定！12点が10780円⇒9580円だけ！】CAROTE カローテ フライパン セット12・9・8・4点 IH対応 PFOA PFOS フリ…",
+        "price": "10780円",
+        "status": "posted",
+        "posted_at": "2026-11-27T18:50:49+09:00",
+        "item_url": "https://item.rakuten.co.jp/cookware-carote/j08886/",
+        "error_msg": ""
+      },
+      {
+        "id": 33,
+        "title": "【本日限定！18点が11680円⇒9680円だけ！】CAROTE カローテ フライパン セット 18点 鍋セット IH対応 PFOA PFOS フリ…",
+        "price": "11680円",
+        "status": "posted",
+        "posted_at": "2026-11-27T18:27:22+09:00",
+        "item_url": "https://item.rakuten.co.jp/cookware-carote/j05836/",
+        "error_msg": ""
+      },
+      {
+        "id": 32,
+        "title": "着るスクイーズニット",
+        "price": "2,990円",
+        "status": "posted",
+        "posted_at": "2026-11-27T16:39:13+09:00",
+        "item_url": "https://item.rakuten.co.jp/antiqua-a/na-00566/",
+        "error_msg": ""
+      },
+      {
+        "id": 31,
+        "title": "moment＋ 金ボタンカーディガン",
+        "price": "4,990円",
+        "status": "posted",
+        "posted_at": "2026-11-27T16:10:45+09:00",
+        "item_url": "https://item.rakuten.co.jp/momentplus/mt06428/",
+        "error_msg": ""
+      },
+      {
+        "id": 30,
+        "title": "PUMA プーマ ユニセックス スウェード クラシック スニーカー",
+        "price": "11,550円",
+        "status": "posted",
+        "posted_at": "2026-11-27T15:32:18+09:00",
+        "item_url": "https://item.rakuten.co.jp/puma/399781_01/",
+        "error_msg": ""
+      },
+      {
+        "id": 29,
+        "title": "エコバッグ キャリーオンバッグ",
+        "price": "2,380円",
+        "status": "posted",
+        "posted_at": "2026-11-27T15:03:41+09:00",
+        "item_url": "https://item.rakuten.co.jp/aetonyx/ab800/",
+        "error_msg": ""
+      },
+      {
+        "id": 28,
+        "title": "ハイウエスト ロングガードル",
+        "price": "3,980円",
+        "status": "posted",
+        "posted_at": "2026-11-27T14:24:57+09:00",
+        "item_url": "https://item.rakuten.co.jp/inne-store/innelg/",
+        "error_msg": ""
+      },
+      {
+        "id": 27,
+        "title": "aimerfeel 3点セットROOMウェア",
+        "price": "6,930円",
+        "status": "posted",
+        "posted_at": "2026-11-27T13:51:12+09:00",
+        "item_url": "https://item.rakuten.co.jp/sockkobe/810468/",
+        "error_msg": ""
+      },
+      {
+        "id": 26,
+        "title": "キッズ用 うさ耳 ニット帽",
+        "price": "2,180円",
+        "status": "posted",
+        "posted_at": "2026-11-27T13:22:35+09:00",
+        "item_url": "https://item.rakuten.co.jp/clarah/gh191018218/",
+        "error_msg": ""
+      },
+      {
+        "id": 25,
+        "title": "ナイトブラ一体型ルームウェア",
+        "price": "8,390円",
+        "status": "posted",
+        "posted_at": "2026-11-27T12:54:13+09:00",
+        "item_url": "https://item.rakuten.co.jp/tu-hacci/8816pc/",
+        "error_msg": ""
+      },
+      {
+        "id": 24,
+        "title": "ROOMに投稿する ≫",
+        "price": "3,650円",
+        "status": "posted",
+        "posted_at": "2026-11-27T12:15:21+09:00",
+        "item_url": "https://item.rakuten.co.jp/sljapan1/sa10724/",
+        "error_msg": ""
+      }
+    ],
+    "next_allowed_at": "2026-11-27T19:45:54+09:00",
+    "updated_at": "2026-11-27T19:19:55+09:00"
+  }
+}

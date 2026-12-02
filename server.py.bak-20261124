@@ -1,0 +1,2858 @@
+#!/usr/bin/env python3
+"""
+dashboard / server.py
+AIカンパニー 統合管理ダッシュボード ＆ 承認実行サーバー
+- ポート: 8899
+- 機能: ネタ一覧、リアルタイム発掘、承認実行、成果物プレビュー、カンバン同期
+"""
+
+import os
+import sys
+import json
+import re
+import time
+import difflib
+import datetime
+import subprocess
+import hashlib
+import hmac
+import shutil
+import urllib.request
+import urllib.parse
+import ssl
+import threading
+from pathlib import Path
+from http.server import HTTPServer, ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+import sys as _sla_sys, pathlib as _sla_pathlib  # noqa: E402
+_sla_sys.path.insert(0, str(_sla_pathlib.Path(__file__).resolve().parent.parent / "scripts"))  # noqa: E402
+_sla_sys.path.insert(0, str(_sla_pathlib.Path(__file__).resolve().parent.parent / "shared_scripts"))  # noqa: E402
+import emdash_auth  # noqa: E402  # pages.dev 宛リクエストへ運営トークンを自動付与
+import workload_policy  # noqa: E402
+import llm_usage_tracker  # noqa: E402
+import comfyui_client  # noqa: E402
+PORT = int(os.environ.get("HUD_PORT", "8899"))
+BASE_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = BASE_DIR.parent
+PIPELINE_IDEAS = BASE_DIR / "pipeline" / "01_ideas"
+PIPELINE_PENDING = BASE_DIR / "pipeline" / "02_pending_approval"
+PIPELINE_WORKING = BASE_DIR / "pipeline" / "03_working"
+PIPELINE_OUTBOX = BASE_DIR / "pipeline" / "04_outbox"
+PIPELINE_REJECTED = BASE_DIR / "pipeline" / "05_rejected"
+PIPELINE_ARCHIVE = BASE_DIR / "pipeline" / "05_archive"
+PIPELINE_TRASH = BASE_DIR / "pipeline" / "06_trash"
+SEEN_REGISTRY_FILE = BASE_DIR / "pipeline" / "seen_history_registry.json"
+RESTORE_ALLOW_FILE = BASE_DIR / "pipeline" / "restore_allow.json"
+APPROVALS_STATE_FILE = BASE_DIR / "dashboard" / "approvals_state.json"
+AUDIT_LOG_FILE = BASE_DIR / "dashboard" / "hud_audit.json"
+# 運営資格情報の置き場所（読むのはこのファイル経由。/api/file では読み取り禁止）
+CREDENTIALS_FILE = BASE_DIR / "config" / "credentials" / "ops.credentials.json"
+HUD_REV = "2026-11-15a"
+
+# /api/restart が起動する補助スクリプト（NAS/コンテナ側でHUD自身を再起動する）。
+# 依存は標準ライブラリのみ。docker が無い環境（nohup 起動）でも Python を再起動する。
+RESTART_HELPER_LINES = [
+    "# -*- coding: utf-8 -*-",
+    "# HUD自己再起動ヘルパー（server.py が /tmp に書き出して detached で実行する）",
+    "import subprocess, sys, time, shutil, pathlib, os",
+    "",
+    "def run(cmd, timeout=180):",
+    "    try:",
+    "        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)",
+    "        return r.returncode, (r.stdout or '').strip(), (r.stderr or '').strip()",
+    "    except Exception as exc:",
+    "        return 900, '', repr(exc)",
+    "",
+    "def main():",
+    "    repo, parent = sys.argv[1], int(sys.argv[2])",
+    "    log, steps = [], []",
+    "    time.sleep(1.6)  # 応答送信を待つ",
+    "    # ① repo の同期状態を確認だけする（git の書込操作はしない — 権限/lock を荒らさないため）",
+    "    if shutil.which('git'):",
+    "        rc, out, err = run(['git', '-C', repo, 'log', '--oneline', '-1'])",
+    "        if rc == 0 and out:",
+    "            steps.append('git HEAD: ' + out.splitlines()[0][:60])",
+    "        else:",
+    "            log.append('git log -> ' + (err or out or '')[:200])",
+    "            steps.append('git: 現在コミットを取得できず（HUD が読むコードは bind mount 上の実体）')",
+    "    else:",
+    "        steps.append('git: 未インストール（HUD が読むコードは bind mount 上の実体）')",
+    "    # ② docker が使えるなら compose で再起動（bind mount なので再ビルド不要でコードだけ更新）",
+    "    in_container = pathlib.Path('/.dockerenv').exists()",
+    "    if not in_container and pathlib.Path('/proc/1/cgroup').exists():",
+    "        try:",
+    "            blob = pathlib.Path('/proc/1/cgroup').read_bytes()",
+    "            in_container = b'docker' in blob or b'/kubepods' in blob",
+    "        except Exception:",
+    "            pass",
+    "    # 名前指定の docker 操作はこの HUD の compose プロジェクトに対してだけ行う（他の環境を触らない）",
+    "    target_ok = in_container or os.path.isdir('/volume1/Docker/SmartAILife')",
+    "    if shutil.which('docker') and target_ok:",
+    "        for cand in (['docker', 'compose', 'restart', 'ai-company-dashboard'],",
+    "                     ['docker-compose', 'restart', 'ai-company-dashboard'],",
+    "                     ['docker', 'compose', 'up', '-d'],",
+    "                     ['docker-compose', 'up', '-d']):",
+    "            rc, out, err = run(cand, timeout=240)",
+    "            if rc == 0:",
+    "                steps.append('ok: ' + ' '.join(cand))",
+    "                break",
+    "            log.append(' '.join(cand) + ' -> ' + (err or out or '')[:200])",
+    "        else:",
+    "            steps.append('docker: 再起動コマンド失敗')",
+    "    elif shutil.which('docker'):",
+    "        steps.append('docker: この HUD の compose プロジェクト以外への操作は避けました')",
+    "    else:",
+    "        steps.append('docker: 未インストール')",
+    "    # ③ docker で再起動できたなら旧プロセスを停止、できなければプロセス自体を再起動する",
+    "    docker_ok = any(s.startswith('ok: ') for s in steps)",
+    "    if docker_ok:",
+    "        import signal",
+    "        for sig in (signal.SIGTERM, signal.SIGKILL):",
+    "            try:",
+    "                os.kill(parent, sig)",
+    "            except Exception:",
+    "                pass",
+    "            time.sleep(2.5)",
+    "    else:",
+    "        if in_container:",
+    "            # コンテナ内側に docker CLI は無くコンテナ再起動コマンドは打てないが、HUD は PID 1 なので",
+    "            # SIGTERM で止まれば compose の restart: unless-stopped でコンテナが丸ごと再起動し、",
+    "            # bind mount 済みの最新コード（ラボ呼称など）が反映される。",
+    "            steps.append('HUD はコンテナ内で稼働中: 自身に SIGTERM を送り Docker の restart ポリシーでコンテナ再起動を図ります（host 側で docker compose restart ai-company-dashboard でも可）')",
+    "            import signal",
+    "            for sig in (signal.SIGTERM, signal.SIGKILL):",
+    "                try:",
+    "                    os.kill(parent, sig)",
+    "                except Exception:",
+    "                    pass",
+    "                time.sleep(2.5)",
+    "        else:",
+    "            py, script = sys.argv[3], sys.argv[4]",
+    "            try:",
+    "                subprocess.Popen(['nohup', py, script], stdout=open('/tmp/hud_reexec.log', 'ab'),",
+    "                                 stderr=subprocess.STDOUT, start_new_session=True)",
+    "                steps.append('nohup でHUDを再起動')",
+    "            except Exception as exc:",
+    "                steps.append('nohup 再起動失敗: ' + repr(exc))",
+    "            try:",
+    "                import signal",
+    "                os.kill(parent, signal.SIGTERM)",
+    "                time.sleep(3)",
+    "                os.kill(parent, signal.SIGKILL)",
+    "            except Exception:",
+    "                pass",
+    "    try:",
+    "        with open('/tmp/hud_restart.log', 'a', encoding='utf-8') as fh:",
+    "            fh.write(' '.join(steps) + '\\n')",
+    "    except Exception:",
+    "        pass",
+    "    print(' '.join(steps) + (' | ' + ' ;; '.join(log) if log else ''))",
+    "",
+    "main()",
+]
+RESTART_HELPER = "\n".join(RESTART_HELPER_LINES) + "\n"
+
+
+
+def now_iso() -> str:
+    return datetime.datetime.now().isoformat()
+
+
+def clean_title(title: str) -> str:
+    """比較用正規化（scout_engine と同一ルール）"""
+    t = re.sub(r"【.*?】", "", title or "")
+    t = re.sub(r"\[.*?\]", "", t)
+    t = re.sub(r"[\s\-_　]+", "", t)
+    return t.strip().lower()
+
+
+def load_seen_registry() -> dict:
+    """却下・削除・公開済みの永続履歴（id / タイトル / URL）。無ければ空。"""
+    data = {"ids": [], "raw_titles": [], "urls": [], "updated_at": ""}
+    try:
+        if SEEN_REGISTRY_FILE.exists():
+            loaded = json.loads(SEEN_REGISTRY_FILE.read_text("utf-8"))
+            if isinstance(loaded, dict):
+                data.update(loaded)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Registry Load Warning] {exc}", file=sys.stderr)
+    return data
+
+
+def load_restore_allow() -> dict:
+    """オーナーがゴミ箱から「意図的に復元」した物。起動時整合で再退避しないための許可リスト。"""
+    data = {"titles": [], "urls": [], "updated_at": ""}
+    try:
+        if RESTORE_ALLOW_FILE.exists():
+            loaded = json.loads(RESTORE_ALLOW_FILE.read_text("utf-8"))
+            if isinstance(loaded, dict):
+                data.update(loaded)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Restore-Allow Load Warning] {exc}", file=sys.stderr)
+    return data
+
+
+def record_restore_allow(title: str, url: str = "") -> None:
+    try:
+        data = load_restore_allow()
+        titles = set(data.get("titles", []))
+        urls = set(data.get("urls", []))
+        if title:
+            titles.add(clean_title(title))
+        if url:
+            urls.add(str(url).strip().rstrip("/"))
+        payload = {"titles": sorted(t for t in titles if t), "urls": sorted(u for u in urls if u),
+                   "updated_at": now_iso()}
+        RESTORE_ALLOW_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), "utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Restore-Allow Write Warning] {exc}", file=sys.stderr)
+
+
+def exact_title_hit(title: str, known_titles) -> str:
+    """正規化タイトルが完全一致した既存タイトルを返す（無ければ空文字）。"""
+    c = clean_title(title)
+    if not c:
+        return ""
+    return title if c in known_titles else ""
+
+
+def approx_title_hit(title: str, known_titles, threshold: float = 0.97) -> str:
+    """見出しが日ごとに変わるニュースネタ用の近似一致判定（高めの閾値）。
+    一致した既存タイトルを返す（無ければ空文字）。"""
+    c = clean_title(title)
+    if not c:
+        return ""
+    best, best_ratio = "", 0.0
+    for t in known_titles:
+        if len(t) < 12 or abs(len(t) - len(c)) > max(24, len(t) * 0.35):
+            continue
+        ratio = difflib.SequenceMatcher(None, t, c).ratio()
+        if ratio > best_ratio:
+            best, best_ratio = t, ratio
+    return best if best_ratio >= threshold else ""
+
+
+def audit(action: str, target: str, detail: str = "") -> None:
+    """HUD 上で起きた操作（特に削除系）を追跡ログへ残す。"""
+    try:
+        log = []
+        if AUDIT_LOG_FILE.exists():
+            loaded = json.loads(AUDIT_LOG_FILE.read_text("utf-8"))
+            if isinstance(loaded, list):
+                log = loaded
+        log.append({"at": now_iso(), "action": action, "target": target, "detail": detail[:400]})
+        AUDIT_LOG_FILE.write_text(json.dumps(log[-400:], ensure_ascii=False, indent=2), "utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Audit Warning] {exc}", file=sys.stderr)
+
+
+def move_to_trash(src: Path, *, reason: str, keep_name: str | None = None) -> str:
+    """ファイルを消さずにゴミ箱へ移動（復元可能にする）。名前を返す。"""
+    PIPELINE_TRASH.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+    name = f"{stamp}__{keep_name or src.name}"
+    dst = PIPELINE_TRASH / name
+    try:
+        import shutil
+        shutil.move(str(src), str(dst))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Trash Move Error] {exc}", file=sys.stderr)
+        return ""
+    meta = dst.with_suffix(dst.suffix + ".reason.json")
+    meta.write_text(json.dumps({
+        "trash_name": name,
+        "original": src.name,
+        "original_dir": str(src.parent),
+        "reason": reason,
+        "trashed_at": now_iso(),
+    }, ensure_ascii=False, indent=2), "utf-8")
+    return name
+
+
+_BLOCKED_HISTORY_LOCK = threading.Lock()
+_BLOCKED_HISTORY_CACHE: dict = {"ts": 0.0, "sig": None, "data": None, "refreshing": False}
+
+
+def _copy_blocked_history(data: dict) -> dict:
+    return {
+        "ids": set(data["ids"]),
+        "titles": set(data["titles"]),
+        "urls": set(data["urls"]),
+        "url_titles": {k: list(v) for k, v in data.get("url_titles", {}).items()},
+    }
+
+
+def blocked_history(fast_if_cold: bool = False) -> dict:
+    """「一度消した/公開した」履歴 = 再出現させてはいけないもの。
+    評価対象のステージ自身は含めない（自己一致で全部消す事故を防ぐ）。"""
+    dirs = (SEEN_REGISTRY_FILE, PIPELINE_REJECTED, PIPELINE_ARCHIVE, PIPELINE_TRASH, PIPELINE_OUTBOX)
+    sig = tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in dirs)
+    now_ts = time.time()
+
+    with _BLOCKED_HISTORY_LOCK:
+        cached = _BLOCKED_HISTORY_CACHE["data"]
+        if cached is not None and (_BLOCKED_HISTORY_CACHE["sig"] == sig or (now_ts - _BLOCKED_HISTORY_CACHE["ts"]) < 60.0):
+            return _copy_blocked_history(cached)
+        if fast_if_cold and cached is None:
+            if not _BLOCKED_HISTORY_CACHE["refreshing"]:
+                _BLOCKED_HISTORY_CACHE["refreshing"] = True
+
+                def _warm():
+                    try:
+                        blocked_history(fast_if_cold=False)
+                    finally:
+                        with _BLOCKED_HISTORY_LOCK:
+                            _BLOCKED_HISTORY_CACHE["refreshing"] = False
+
+                threading.Thread(target=_warm, daemon=True, name="WarmBlockedHistory").start()
+            reg = load_seen_registry()
+            ids = set(reg.get("ids", []))
+            titles = {clean_title(t) for t in reg.get("raw_titles", [])}
+            urls = {u.strip().rstrip("/") for u in reg.get("urls", []) if u}
+            titles.discard("")
+            urls.discard("")
+            return {"ids": ids, "titles": titles, "urls": urls, "url_titles": {}}
+
+    ids, titles, urls = set(), set(), set()
+    url_titles: dict[str, list] = {}
+    reg = load_seen_registry()
+    ids.update(reg.get("ids", []))
+    titles.update(clean_title(t) for t in reg.get("raw_titles", []))
+    urls.update(u.strip().rstrip("/") for u in reg.get("urls", []) if u)
+    for d in (PIPELINE_REJECTED, PIPELINE_ARCHIVE, PIPELINE_TRASH, PIPELINE_OUTBOX):
+        if not d.exists():
+            continue
+        for f in list(d.glob("*.json")) + list(d.glob("*.md")):
+            ids.add(f.stem)
+            if f.suffix == ".md":
+                head = f.read_text("utf-8", errors="replace")[:600]
+                m = re.search(r"^title:\s*\"?([^\"\n]+)", head, re.M)
+                if m:
+                    titles.add(clean_title(m.group(1)))
+                continue
+            try:
+                data = json.loads(f.read_text("utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            if isinstance(data, dict):
+                if data.get("title"):
+                    titles.add(clean_title(data["title"]))
+                u = str(data.get("source_url", "")).strip().rstrip("/")
+                if u:
+                    urls.add(u)
+                    # 同一URLで別記事を作っている場合があるので、URL単独では消さない
+                    url_titles.setdefault(u, []).append(clean_title(data.get("title", "")))
+        titles.discard("")
+    urls.discard("")
+    titles.discard("")
+    result = {"ids": ids, "titles": titles, "urls": urls, "url_titles": url_titles}
+    with _BLOCKED_HISTORY_LOCK:
+        _BLOCKED_HISTORY_CACHE["data"] = result
+        _BLOCKED_HISTORY_CACHE["ts"] = time.time()
+        _BLOCKED_HISTORY_CACHE["sig"] = sig
+    return _copy_blocked_history(result)
+
+
+def _item_meta(f: Path) -> dict:
+    try:
+        data = json.loads(f.read_text("utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {
+        "id": data.get("id") or f.stem,
+        "title": data.get("title", ""),
+        "url": str(data.get("source_url", "")).strip().rstrip("/"),
+        "site_id": data.get("site_id") or data.get("division") or "",
+        "created_at": data.get("created_at") or data.get("timestamp") or "",
+    }
+
+
+def reconcile_pipeline(dry_run: bool = False, fast_if_cold: bool = False) -> dict:
+    """却下・削除・公開済み・アーカイブ済みと重複する 承認待ち/制作中 をゴミ箱へ退避させる。
+    判定は ①完全一致(id/正規化タイトル/URL) ②タイトルの近似一致(0.97以上) のみ。
+    古い順に処理するので、同一内容が複数ある場合は後のものだけを退避する。
+    dry_run=True なら移動せず検出だけ返す（CLI 検証用）。"""
+    hist = blocked_history(fast_if_cold=(dry_run and fast_if_cold))
+    seen_ids = set(hist["ids"])
+    seen_titles = set(hist["titles"])
+    seen_urls = set(hist["urls"])
+    allow = load_restore_allow()
+    allow_titles = {t for t in allow.get("titles", []) if t}
+    allow_urls = {u for u in allow.get("urls", []) if u}
+    purged, kept = [], []
+
+    for stage, d in (("pending", PIPELINE_PENDING), ("working", PIPELINE_WORKING)):
+        if not d.exists():
+            continue
+        files = [f for f in d.glob("*.json")]
+        if stage == "working":
+            files = [f for f in files if f.stem.startswith("idea_")]
+        for f in sorted(files, key=lambda p: p.stat().st_mtime):  # 古い順 = 最初に出たものを残す
+            meta = _item_meta(f)
+            if not meta:
+                continue
+            why = []
+            id_hit = bool(meta["id"]) and meta["id"] in seen_ids and not (stage == "working" and meta["id"] == f.stem)
+            hit = exact_title_hit(meta["title"], seen_titles)
+            near = "" if hit else approx_title_hit(meta["title"], seen_titles)
+            c_clean = clean_title(meta["title"])
+            url_hit = bool(meta["url"]) and meta["url"] in seen_urls
+            url_title_sim = 0.0
+            if url_hit and not hit and not near:
+                # 同一URLでも別記事があり得るため、URL一致だけでは消さない（タイトルの似ているnessを要求）
+                for t in hist["url_titles"].get(meta["url"], []):
+                    if not t:
+                        continue
+                    r = difflib.SequenceMatcher(None, t, c_clean).ratio()
+                    url_title_sim = max(url_title_sim, r)
+            if id_hit:
+                why.append("id")
+            if hit:
+                why.append("title")
+            elif near:
+                why.append(f"title~{near[:38]}")
+            if url_hit and (hit or near or url_title_sim >= 0.55):
+                why.append(f"url(sim {url_title_sim:.2f})" if url_title_sim else "url")
+            # 制作中の id 一致は「承認で自分が移動させた」結果なので単独では退避しない
+            if stage == "working" and why == ["id"]:
+                why = []
+            # オーナーが意図的に復元した物は自動退避しない（手でゴミ箱へ入れるまで保持）
+            if why and (c_clean in allow_titles or (meta.get("url") and meta["url"] in allow_urls)):
+                why = []
+                kept.append({"stage": stage, "id": meta["id"], "title": meta["title"][:60], "note": "復元許可"})
+                continue
+            if why:
+                purged.append({"stage": stage, "id": meta["id"], "title": meta["title"][:70], "why": why})
+                if not dry_run:
+                    # ゴミ箱を空にした後も再出現を止めるため、永続レジストリへも記録する
+                    record_to_history(meta["id"], meta["title"], meta.get("url", ""))
+                    name = move_to_trash(f, reason="reconcile:" + ",".join(why), keep_name=f.name)
+                    audit("reconcile_purge", meta["id"], f"{stage} -> trash/{name}" if name else stage)
+            else:
+                kept.append({"stage": stage, "id": meta["id"], "title": meta["title"][:60]})
+                seen_ids.add(meta["id"])
+                if meta["title"]:
+                    seen_titles.add(clean_title(meta["title"]))
+                if meta["url"]:
+                    seen_urls.add(meta["url"])
+    return {"purged": purged, "kept": kept, "dry_run": dry_run, "checked_at": now_iso()}
+
+
+def persist_approvals() -> None:
+    try:
+        APPROVALS_STATE_FILE.write_text(json.dumps(ACTIVE_APPROVALS, ensure_ascii=False, indent=2), "utf-8")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Approvals Persist Warning] {exc}", file=sys.stderr)
+
+
+def load_approvals() -> None:
+    """再起動後も 制作中/完了/失敗 の状態を復元する（メモリだけだと履歴が消える）。"""
+    try:
+        if APPROVALS_STATE_FILE.exists():
+            loaded = json.loads(APPROVALS_STATE_FILE.read_text("utf-8"))
+            if isinstance(loaded, dict):
+                ACTIVE_APPROVALS.update(loaded)
+                print(f"[+] 承認状態を復元: {len(loaded)} 件 ({APPROVALS_STATE_FILE.name})")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Approvals Load Warning] {exc}", file=sys.stderr)
+
+def record_to_history(idea_id: str, title: str, url: str = ""):
+    """却下・承認・削除されたアイテムをレジストリへ即時永続保存（再起案・再出現を防止）"""
+    try:
+        data = {"ids": [], "raw_titles": [], "urls": [], "updated_at": datetime.datetime.now().isoformat()}
+        if SEEN_REGISTRY_FILE.exists():
+            with open(SEEN_REGISTRY_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        
+        ids_set = set(data.get("ids", []))
+        titles_set = set(data.get("raw_titles", []))
+        urls_set = set(data.get("urls", []))
+
+        if idea_id:
+            ids_set.add(idea_id)
+        if title:
+            titles_set.add(title)
+        if url:
+            urls_set.add(url.strip().rstrip("/"))
+
+        data["ids"] = sorted(list(ids_set))
+        data["raw_titles"] = sorted(list(titles_set))
+        data["urls"] = sorted(list(urls_set))
+        data["updated_at"] = datetime.datetime.now().isoformat()
+
+        with open(SEEN_REGISTRY_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[Record History Warning] {e}", file=sys.stderr)
+SCOUT_SCRIPT = BASE_DIR / "01_content_scout" / "scout_engine.py"
+PROD_SCRIPT = BASE_DIR / "02_production" / "article_generator.py"
+AUTO_PUBLISHER_SCRIPT = BASE_DIR / "scripts" / "auto_division_publisher.py"
+AUTO_PUBLISHER_LOG = BASE_DIR / "pipeline" / "auto_publisher.log"
+EMDASH_API = "https://ai-living-lab.pages.dev/_emdash/api/content/posts"
+
+PUBLISHER_LOCK = threading.Lock()
+IS_PUBLISHING = False
+PIPELINE_LOCK = threading.Lock()
+IS_PIPELINE_TICKING = False
+IS_EVOLVER_RUNNING = False
+APPROVALS_LOCK = threading.Lock()
+ACTIVE_APPROVALS = {}
+LLM_PROBE_CACHE = {"ts": 0.0, "nodes": [], "mac_cluster": {}, "comfyui": {}, "cloud_compute": {}}
+COMFYUI_STATUS_CACHE = {"ts": 0.0, "data": None}
+
+class AICompanyHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        url = urllib.parse.urlparse(self.path)
+        if url.path == "/api/emdash_divisions":
+            cache_file = BASE_DIR / "dashboard" / "emdash_status_cache.json"
+            data = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
+            self.send_json_response({"status": "ok", "emdash": data})
+            return
+        elif url.path == "/api/divisions_schedule":
+            gantt_file = BASE_DIR / "dashboard" / "divisions_schedule_gantt.json"
+            if not gantt_file.exists():
+                subprocess.run([sys.executable, str(BASE_DIR / "scripts" / "generate_schedule_gantt.py")], check=False)
+            data = json.loads(gantt_file.read_text("utf-8")) if gantt_file.exists() else []
+            self.send_json_response({"status": "ok", "divisions_schedule": data})
+            return
+        elif url.path == "/api/track_record":
+            tr_file = BASE_DIR / "dashboard" / "track_record.json"
+            if not tr_file.exists():
+                subprocess.run([sys.executable, str(BASE_DIR / "scripts" / "generate_track_record.py")], check=False)
+            data = json.loads(tr_file.read_text("utf-8")) if tr_file.exists() else {}
+            self.send_json_response(data)
+            return
+        elif url.path == "/api/cluster_telemetry_live":
+            tel_file = BASE_DIR / "dashboard" / "cluster_telemetry_live.json"
+            if not tel_file.exists():
+                subprocess.run([sys.executable, str(BASE_DIR / "scripts" / "cluster_telemetry_live.py")], check=False)
+            data = json.loads(tel_file.read_text("utf-8")) if tel_file.exists() else {}
+            self.send_json_response(data)
+            return
+        elif url.path == "/api/telemetry_economics":
+            econ_file = BASE_DIR / "dashboard" / "telemetry_economics.json"
+            if not econ_file.exists():
+                subprocess.run([sys.executable, str(BASE_DIR / "scripts" / "telemetry_economics.py")], check=False)
+            data = json.loads(econ_file.read_text("utf-8")) if econ_file.exists() else {}
+            self.send_json_response(data)
+            return
+        elif url.path == "/api/ga4_strategy":
+            strat_file = BASE_DIR / "dashboard" / "ga4_weekly_strategy.json"
+            if not strat_file.exists():
+                strat_script = BASE_DIR / "00_strategy_ops" / "run_weekly_strategy.sh"
+                if strat_script.exists():
+                    subprocess.run(["bash", str(strat_script)], check=False)
+            data = json.loads(strat_file.read_text("utf-8")) if strat_file.exists() else {}
+            self.send_json_response({"status": "ok", "strategy": data})
+            return
+        elif url.path == "/api/status":
+            self.send_json_response(self.get_system_status())
+        elif url.path == "/api/comfyui_status":
+            now_ts = time.time()
+            if COMFYUI_STATUS_CACHE["data"] is None or (now_ts - COMFYUI_STATUS_CACHE["ts"]) > 30.0:
+                COMFYUI_STATUS_CACHE["data"] = comfyui_client.get_status(auto_tunnel=True)
+                COMFYUI_STATUS_CACHE["ts"] = now_ts
+            self.send_json_response(COMFYUI_STATUS_CACHE["data"])
+            return
+        elif url.path == "/api/mac_cluster_status":
+            import mlx_quiet_cluster  # noqa: E402
+            self.send_json_response(mlx_quiet_cluster.get_cluster_status(include_comfyui=True, timeout=0.5))
+            return
+        elif url.path == "/api/cloud_compute_status":
+            import colab_omni_orchestrator  # noqa: E402
+            self.send_json_response(colab_omni_orchestrator.get_monthly_plan(probe_colab_live=True))
+            return
+        elif url.path == "/api/article_styles":
+            import article_style_helper  # noqa: E402
+            self.send_json_response({"status": "ok", "presets": article_style_helper.load_style_presets()})
+            return
+        elif url.path == "/api/division_ai_tools":
+            tools_file = BASE_DIR / "dashboard" / "division_ai_tools.json"
+            if not tools_file.exists():
+                scout_script = BASE_DIR / "scripts" / "scout_division_tools.py"
+                if scout_script.exists():
+                    subprocess.run([sys.executable, str(scout_script)], check=False)
+            data = json.loads(tools_file.read_text("utf-8")) if tools_file.exists() else {"status": "ok", "items": []}
+            self.send_json_response(data)
+            return
+        elif url.path == "/api/active_approvals":
+            with APPROVALS_LOCK:
+                self.send_json_response({"status": "ok", "approvals": ACTIVE_APPROVALS})
+            return
+        elif url.path == "/api/publisher_status":
+            recent_logs = []
+            if AUTO_PUBLISHER_LOG.exists():
+                lines = AUTO_PUBLISHER_LOG.read_text("utf-8").splitlines()
+                recent_logs = lines[-15:] if len(lines) > 15 else lines
+            self.send_json_response({
+                "status": "ok",
+                "is_publishing": IS_PUBLISHING,
+                "recent_logs": recent_logs
+            })
+        elif url.path == "/api/ideas":
+            self.send_json_response(self.get_all_ideas())
+        elif url.path == "/api/outbox":
+            self.send_json_response(self.get_outbox_files())
+        elif url.path == "/api/file":
+            query = urllib.parse.parse_qs(url.query)
+            filepath = query.get("path", [""])[0]
+            self.serve_file_content(filepath)
+        elif url.path == "/api/svg":
+            query = urllib.parse.parse_qs(url.query)
+            filepath = query.get("path", [""])[0]
+            p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".svg"})
+            if p and p.exists():
+                self.send_response(200)
+                self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+                self.end_headers()
+                with open(p, "rb") as f:
+                    self.wfile.write(f.read())
+            else:
+                self.send_json_response({"error": "SVG not found or forbidden"}, status=403 if filepath and p is None else 404)
+        elif url.path in ("/", "/index.html", "/office", "/office/"):
+            office_path = BASE_DIR / "dashboard" / "office.html"
+            if not office_path.exists():
+                self.send_json_response({"error": "office.html not found"}, status=404)
+                return
+            self._serve_html_with_tokens(office_path)
+        elif url.path == "/divisions" or url.path == "/divisions/":
+            self.send_response(302)
+            self.send_header("Location", "/?panel=divisions")
+            self.end_headers()
+        elif url.path == "/divisions/legacy":
+            divisions_html = BASE_DIR / "dashboard" / "divisions.html"
+            if not divisions_html.exists():
+                self.send_json_response({"error": "divisions.html not found"}, status=404)
+                return
+            self._serve_html_with_tokens(divisions_html)
+        elif url.path in ("/ops", "/legacy"):
+            legacy_html = BASE_DIR / "dashboard" / "index.html"
+            if not legacy_html.exists():
+                self.send_json_response({"error": "index.html not found"}, status=404)
+                return
+            self._serve_html_with_tokens(legacy_html)
+        elif url.path == "/api/office_live":
+            self.send_json_response(self.get_office_live())
+        elif url.path == "/api/public_boundary":
+            self.send_json_response(self._public_boundary_report())
+        elif url.path == "/api/divisions_data":
+            self.send_json_response(self.get_divisions_data())
+        elif url.path == "/api/state":
+            self.send_json_response(self.get_hud_state())
+        elif url.path == "/api/trash":
+            self.send_json_response({"status": "ok", "items": self.get_trash_items()})
+        elif url.path == "/api/audit":
+            items = []
+            if AUDIT_LOG_FILE.exists():
+                try:
+                    items = json.loads(AUDIT_LOG_FILE.read_text("utf-8"))
+                except Exception:  # noqa: BLE001
+                    items = []
+            self.send_json_response({"status": "ok", "items": items[-120:][::-1]})
+        elif url.path == "/api/duplicates":
+            self.send_json_response(reconcile_pipeline(dry_run=True))
+        elif url.path == "/api/restart_plan":
+            # 再起動要求の前に稼働環境を報告する（トークンは不要・値は返さない）
+            try:
+                root = Path.cwd().resolve()
+            except Exception:
+                root = BASE_DIR
+            in_container = Path("/.dockerenv").exists()
+            if not in_container and Path("/proc/1/cgroup").exists():
+                try:
+                    blob = Path("/proc/1/cgroup").read_bytes()
+                    in_container = b"docker" in blob or b"/kubepods" in blob
+                except Exception:
+                    pass
+            git_rc, git_head = "", ""
+            if shutil.which("git"):
+                try:
+                    r = subprocess.run(["git", "-C", str(REPO_ROOT), "log", "--oneline", "-1"],
+                                       capture_output=True, text=True, timeout=20)
+                    git_rc = "available"
+                    git_head = (r.stdout or r.stderr or "").strip().splitlines()[0][:80] if (r.stdout or r.stderr) else ""
+                except Exception as exc:
+                    git_rc = f"error: {type(exc).__name__}"
+            actions = []
+            if in_container and not shutil.which("docker"):
+                actions.append("このHUDはコンテナ内で稼働中のため、コンテナ内からは自己再起動できません。host 側で再起動してください:")
+                actions.append("(a) ASUSTOR の Docker アプリ → Container List → ai-company-dashboard を再起動（コンテナの再起動だけで良く、イメージ再ビルドは不要）")
+                actions.append("(b) NAS の SSH/Terminal で: cd /volume1/Docker/SmartAILife/ai_company && docker compose restart ai-company-dashboard")
+                actions.append("(c) 上記が使えない場合: cd /volume1/Docker/SmartAILife && sh ai_company/run_docker_nas.sh")
+            elif shutil.which("docker"):
+                actions.append("HUD 再起動ボタンで docker compose restart ai-company-dashboard を自動実行できます")
+            else:
+                actions.append("HUD 再起動ボタンで HUD プロセスを起動し直します")
+            self.send_json_response({
+                "status": "ok",
+                "hud_rev": HUD_REV,
+                "code_root": str(root),
+                "repo_root": str(REPO_ROOT),
+                "in_container": in_container,
+                "docker_available": bool(shutil.which("docker")),
+                "git_available": bool(shutil.which("git")),
+                "git_status": git_rc,
+                "git_head": git_head,
+                "recommended_actions": actions,
+            })
+        elif url.path == "/api/ops_link":
+            # 運営トークンは初期HTMLに埋め込まず、押した時にローカルHUDから渡す
+            tok = self._ops_token()
+            self.send_json_response({
+                "status": "ok" if tok else "no_token",
+                "url": f"https://ai-living-lab.pages.dev/ops-login?ops_token={tok}" if tok else "",
+                "token_available": bool(tok),
+            })
+        else:
+            super().do_GET()
+
+    def do_POST(self):
+        url = urllib.parse.urlparse(self.path)
+        content_length = int(self.headers.get("Content-Length", 0))
+        post_data = self.rfile.read(content_length) if content_length > 0 else b"{}"
+        try:
+            body = json.loads(post_data.decode("utf-8"))
+        except Exception:
+            body = {}
+
+        if url.path == "/api/restart":
+            gate = self._ops_authorized()
+            if not gate.get("ok"):
+                self.send_json_response(
+                    {"status": "error", "message": "HUD の再起動には運営者トークンが必要です。" + gate.get("reason", "")},
+                    status=403,
+                )
+                return
+            audit("hud_restart", "HUDサーバー再起動を要求（docker / nohup のいずれかで実行）")
+            self.send_json_response({
+                "status": "restarting",
+                "message": "再起動を開始します。10〜60秒後に http://192.168.2.100:8899 が応答を再開します。",
+                "method": "docker compose restart → 不可なら HUD プロセスを起動し直し（コンテナ内稼働中は host 側手順を案内）",
+            })
+            threading.Thread(target=self._spawn_restart, daemon=True).start()
+            return
+        if url.path == "/api/run_ga4_strategy":
+            def run_strat_worker():
+                strat_script = BASE_DIR / "00_strategy_ops" / "run_weekly_strategy.sh"
+                if strat_script.exists():
+                    subprocess.run(["bash", str(strat_script)], capture_output=True, text=True)
+
+            threading.Thread(target=run_strat_worker, daemon=True).start()
+            self.send_json_response({"status": "started", "message": "事業戦略部（GA4週次戦略バッチ）の実行を開始しました。"})
+            return
+        elif url.path == "/api/run_pipeline_tick":
+            global IS_PIPELINE_TICKING
+            with PIPELINE_LOCK:
+                if IS_PIPELINE_TICKING:
+                    self.send_json_response({"status": "busy", "message": "パイプラインTickは既に実行中です。"}, status=409)
+                    return
+                IS_PIPELINE_TICKING = True
+            promote_limit = int(body.get("promote_limit", 2))
+
+            def run_tick_worker():
+                global IS_PIPELINE_TICKING
+                try:
+                    tick_script = BASE_DIR / "scripts" / "autonomous_pipeline_tick.py"
+                    if tick_script.exists():
+                        subprocess.run(
+                            [sys.executable, str(tick_script), "--promote-limit", str(promote_limit)],
+                            capture_output=True,
+                            text=True,
+                            timeout=600,
+                        )
+                finally:
+                    with PIPELINE_LOCK:
+                        IS_PIPELINE_TICKING = False
+
+            threading.Thread(target=run_tick_worker, daemon=True).start()
+            audit("pipeline_tick_manual", f"2Dオフィスからパイプライン一斉稼働を実行 (promote_limit={promote_limit})")
+            self.send_json_response({"status": "started", "message": "全ラボのパイプラインTick（滞留解消＆自動執筆・公開）を開始しました。"})
+            return
+        elif url.path == "/api/run_evolver":
+            global IS_EVOLVER_RUNNING
+            with PIPELINE_LOCK:
+                if IS_EVOLVER_RUNNING:
+                    self.send_json_response({"status": "busy", "message": "Harness Evolverは既に実行中です。"}, status=409)
+                    return
+                IS_EVOLVER_RUNNING = True
+            division = str(body.get("division", "smartailife"))
+
+            def run_evolver_worker():
+                global IS_EVOLVER_RUNNING
+                try:
+                    ev_script = BASE_DIR / "harness_evolver" / "evolver.py"
+                    if ev_script.exists():
+                        subprocess.run(
+                            [sys.executable, str(ev_script), "run", "--division", division, "--baseline-only"],
+                            capture_output=True,
+                            text=True,
+                            timeout=300,
+                        )
+                finally:
+                    with PIPELINE_LOCK:
+                        IS_EVOLVER_RUNNING = False
+
+            threading.Thread(target=run_evolver_worker, daemon=True).start()
+            audit("evolver_manual", f"2DオフィスからHarness Evolverを実行 ({division})")
+            self.send_json_response({"status": "started", "message": f"🧬 Harness Evolver ({division}) の評価・進化チェックを開始しました。"})
+            return
+        elif url.path == "/api/publish_emdash":
+            site_id = body.get("site_id", "aichi-high")
+            title = body.get("title", "AIカンパニー特集記事")
+            slug = body.get("slug", "auto-post")
+            topic = body.get("topic", title)
+            prefer = body.get("prefer", "auto")
+            style_preset = str(body.get("style_preset") or "default").strip()
+            style_url = str(body.get("style_url") or "").strip()
+            cmd = [
+                sys.executable, str(PROD_SCRIPT),
+                "--topic", topic, "--title", title,
+                "--site-id", site_id, "--slug", slug, "--prefer", prefer,
+                "--style", style_preset,
+            ]
+            if style_url:
+                cmd.extend(["--style-url", style_url])
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            pkg_out = ""
+            if res.returncode == 0:
+                pkg_script = BASE_DIR / "scripts" / "article_package_builder.py"
+                if pkg_script.exists():
+                    pkg_res = subprocess.run(
+                        [sys.executable, str(pkg_script), "--title", title, "--slug", slug, "--division", site_id],
+                        capture_output=True,
+                        text=True,
+                        timeout=360,
+                    )
+                    pkg_out = pkg_res.stdout or pkg_res.stderr
+            self.send_json_response({"status": "success" if res.returncode == 0 else "error", "output": res.stdout, "stderr": res.stderr, "package_output": pkg_out})
+            return
+        elif url.path == "/api/analyze_style_url":
+            import article_style_helper  # noqa: E402
+            target_url = str(body.get("url") or "").strip()
+            res = article_style_helper.analyze_style_url(target_url, timeout=8.0)
+            self.send_json_response(res, status=200 if res.get("ok") else 400)
+            return
+        elif url.path == "/api/auto_publish_all":
+            # 全8ラボの自律記事執筆＆公開をバックグラウンドスレッドで起動（統合ハブ article_generator 経由）
+            global IS_PUBLISHING
+            with PUBLISHER_LOCK:
+                if IS_PUBLISHING:
+                    self.send_json_response({"status": "busy", "message": "全ラボの記事生成バッチが既に実行中です。"}, status=409)
+                    return
+                IS_PUBLISHING = True
+
+            prefer = body.get("prefer", "auto")
+            division = body.get("division", "all")
+
+            def run_worker():
+                global IS_PUBLISHING
+                try:
+                    cmd = [sys.executable, str(PROD_SCRIPT), "--batch-divisions", division, "--prefer", prefer]
+                    subprocess.run(cmd, capture_output=True, text=True)
+                finally:
+                    with PUBLISHER_LOCK:
+                        IS_PUBLISHING = False
+
+            worker_thread = threading.Thread(target=run_worker, daemon=True)
+            worker_thread.start()
+
+            self.send_json_response({
+                "status": "started",
+                "message": f"全8ラボの自律記事執筆＆公開を開始しました（優先モデル: {prefer}）。バックグラウンドで各ラボ1記事ずつ生成・公開されます。"
+            })
+            return
+        elif url.path == "/api/scout":
+            # 新規コンテンツ発掘の実行（全8ラボまたは指定ラボ）
+            division = body.get("division", "all")
+            count = body.get("count", 1)
+            cmd = [sys.executable, str(SCOUT_SCRIPT), "--division", str(division), "--count", str(count)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success",
+                "message": "全8ラボコンテンツ発掘完了",
+                "output": res.stdout,
+                "ideas": self.get_all_ideas()
+            })
+        elif url.path == "/api/refresh_division_tools":
+            # LAB AI TOOLS の動的探索・入れ替え更新
+            trigger = body.get("trigger", "manual_refresh")
+            scout_script = BASE_DIR / "scripts" / "scout_division_tools.py"
+            res = subprocess.run([sys.executable, str(scout_script), "--trigger", trigger], capture_output=True, text=True)
+            tools_file = BASE_DIR / "dashboard" / "division_ai_tools.json"
+            data = json.loads(tools_file.read_text("utf-8")) if tools_file.exists() else {"status": "ok", "items": []}
+            self.send_json_response({
+                "status": "success",
+                "message": "LAB AI TOOLS を最新のツールプールから入れ替え更新しました",
+                "data": data,
+                "output": res.stdout
+            })
+            return
+        elif url.path == "/api/dismiss_division_tool":
+            # 特定のLAB AI TOOLを非表示（削除）にして次回以降除外
+            tool_id = body.get("tool_id", "").strip()
+            if not tool_id:
+                self.send_json_response({"status": "error", "message": "tool_id required"}, status=400)
+                return
+            dismissed_file = BASE_DIR / "dashboard" / "dismissed_tools.json"
+            dismissed_set = set()
+            if dismissed_file.exists():
+                try:
+                    d_data = json.loads(dismissed_file.read_text("utf-8"))
+                    if isinstance(d_data, list):
+                        dismissed_set = set(d_data)
+                    elif isinstance(d_data, dict):
+                        dismissed_set = set(d_data.get("dismissed_ids", []))
+                except Exception:
+                    pass
+            dismissed_set.add(tool_id)
+            dismissed_file.write_text(json.dumps({"dismissed_ids": sorted(list(dismissed_set))}, ensure_ascii=False, indent=2), "utf-8")
+
+            # 即座に再探索して最新リストを返す
+            scout_script = BASE_DIR / "scripts" / "scout_division_tools.py"
+            subprocess.run([sys.executable, str(scout_script), "--trigger", "dismiss_reload"], capture_output=True, text=True)
+            tools_file = BASE_DIR / "dashboard" / "division_ai_tools.json"
+            data = json.loads(tools_file.read_text("utf-8")) if tools_file.exists() else {"status": "ok", "items": []}
+            self.send_json_response({
+                "status": "success",
+                "message": f"ツール [{tool_id}] を非表示にし、新しいツールを自動補充しました",
+                "data": data
+            })
+            return
+        elif url.path == "/api/trash_item":
+            # 企画・成果物を「完全削除」せずゴミ箱へ。復元できるのが前提。
+            kind = body.get("kind", "idea")
+            idea_id = (body.get("idea_id") or "").strip()
+            filepath = (body.get("path") or "").strip()
+            reason = (body.get("reason") or "owner_trash").strip()
+            target = None
+            if filepath:
+                p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR,))
+                if not p or not p.exists():
+                    self.send_json_response({"status": "error", "message": "対象ファイルが見つからないかアクセス拒否されました"}, status=403 if p is None else 404)
+                    return
+                target = p
+            elif idea_id:
+                for d in (PIPELINE_PENDING, PIPELINE_WORKING, PIPELINE_IDEAS, PIPELINE_OUTBOX):
+                    cand = d / f"{idea_id}.json"
+                    if cand.exists():
+                        target = cand
+                        break
+                    cand_md = d / f"{idea_id}.md"
+                    if cand_md.exists():
+                        target = cand_md
+                        break
+            if target is None:
+                self.send_json_response({"status": "error", "message": "ゴミ箱へ移動する対象が見つかりません"}, status=404)
+                return
+            title = ""
+            try:
+                txt = target.read_text("utf-8", errors="replace")
+                if target.suffix == ".json":
+                    title = json.loads(txt).get("title", "")
+                    url_ = str(json.loads(txt).get("source_url", ""))
+                else:
+                    m = re.search(r'^title:\s*"?([^"\n]+)', txt, re.M)
+                    title = m.group(1) if m else ""
+                    url_ = ""
+                record_to_history(idea_id or target.stem, title, url_)
+            except Exception:  # noqa: BLE001
+                pass
+            name = move_to_trash(target, reason=reason, keep_name=target.name)
+            audit("trash", idea_id or target.name, f"{kind} -> {name} ({title[:60]})")
+            self.send_json_response({
+                "status": "success",
+                "message": f"[{title or idea_id or target.name}] をゴミ箱へ移動しました（復元可能）",
+                "trash_name": name,
+                "ideas": self.get_all_ideas(),
+                "outbox": self.get_outbox_files(),
+            })
+            return
+        elif url.path == "/api/restore":
+            trash_name = (body.get("trash_name") or "").strip()
+            meta = None
+            for mf in PIPELINE_TRASH.glob("*.reason.json"):
+                try:
+                    m = json.loads(mf.read_text("utf-8"))
+                except Exception:  # noqa: BLE001
+                    continue
+                if m.get("trash_name") == trash_name:
+                    meta, src = m, PIPELINE_TRASH / trash_name
+                    mf.unlink(missing_ok=True)
+                    break
+            if not meta:
+                self.send_json_response({"status": "error", "message": "ゴミ箱に見つかりません"}, status=404)
+                return
+            src = PIPELINE_TRASH / meta["trash_name"]
+            if not src.exists():
+                self.send_json_response({"status": "error", "message": "ゴミ箱の実体が見つかりません"}, status=404)
+                return
+            dst_raw = meta.get("original_dir") or str(PIPELINE_PENDING)
+            dst_dir = self._resolve_safe_path(dst_raw, allowed_roots=(BASE_DIR,))
+            if not dst_dir or not meta.get("original") or Path(meta["original"]).name != meta["original"]:
+                self.send_json_response({"status": "error", "message": "復元先パスが許可されていません"}, status=403)
+                return
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            dst = dst_dir / meta["original"]
+            import shutil
+            shutil.move(str(src), str(dst))
+            # 復元した物が次回起動時の自動整合で消えないよう許可リストへ登録（タイトル/URL）
+            r_title, r_url = "", ""
+            try:
+                txt = dst.read_text("utf-8", errors="replace")
+                if dst.suffix == ".json":
+                    rd = json.loads(txt)
+                    r_title = rd.get("title", "")
+                    r_url = str(rd.get("source_url", "")).strip().rstrip("/")
+                else:
+                    m = re.search(r'^title:\s*"?([^"\n]+)', txt, re.M)
+                    r_title = m.group(1) if m else dst.stem
+            except Exception:  # noqa: BLE001
+                pass
+            if r_title or r_url:
+                record_restore_allow(r_title, r_url)
+            # ゴミ箱に戻した物が「却下済み履歴」で消えないよう、対応する再起案防止レコードを除去する
+            stem = Path(meta.get("original") or "").stem
+            cleared = 0
+            for rf in list(PIPELINE_REJECTED.glob("*.json")):
+                try:
+                    rec = json.loads(rf.read_text("utf-8"))
+                except Exception:  # noqa: BLE001
+                    continue
+                if stem and (str(rec.get("id")) == stem or str(rec.get("slug")) == stem or rf.stem == stem):
+                    rf.unlink(missing_ok=True)
+                    cleared += 1
+            audit("restore", meta["original"],
+                  f"trash/{meta['trash_name']} -> {dst_dir.name}" + (f" (再起案防止レコード {cleared} 件解除)" if cleared else ""))
+            self.send_json_response({
+                "status": "success",
+                "message": f"{meta['original']} を {dst_dir.name}/ へ復元しました",
+                "restored_to": str(dst),
+                "ideas": self.get_all_ideas(),
+                "outbox": self.get_outbox_files(),
+            })
+            return
+        elif url.path == "/api/empty_trash":
+            removed = 0
+            for f in list(PIPELINE_TRASH.glob("*")):
+                if f.is_file():
+                    f.unlink(missing_ok=True)
+                    removed += 1
+            audit("empty_trash", "all", f"{removed} files")
+            self.send_json_response({"status": "success", "message": f"ゴミ箱を空にしました（{removed} 件）", "removed": removed})
+            return
+        elif url.path == "/api/reconcile":
+            dry = bool(body.get("dry_run"))
+            res = reconcile_pipeline(dry_run=dry)
+            audit("reconcile", "pipeline", f"purged={len(res['purged'])} dry={dry}")
+            self.send_json_response({
+                "status": "success",
+                "message": f"重複 {len(res['purged'])} 件{'（検出のみ）' if dry else 'をゴミ箱へ退避しました'}",
+                "result": res,
+                "ideas": self.get_all_ideas(),
+            })
+            return
+        elif url.path == "/api/approve":
+            # 企画の承認＆制作実行（オーナー指示コメントを反映・バックグラウンド非同期処理）
+            idea_id = body.get("idea_id", "")
+            user_comment = body.get("user_comment", "").strip()
+            prefer = body.get("prefer", "auto")
+            style_preset = str(body.get("style_preset") or "default").strip()
+            style_url = str(body.get("style_url") or "").strip()
+            if not idea_id:
+                self.send_json_response({"status": "error", "message": "idea_id required"}, status=400)
+                return
+
+            target_file = PIPELINE_PENDING / f"{idea_id}.json"
+            working_file = PIPELINE_WORKING / f"{idea_id}.json"
+            if not target_file.exists() and not working_file.exists():
+                self.send_json_response({"status": "error", "message": f"企画ファイルが見つかりません: {idea_id}"}, status=404)
+                return
+
+            # 承認ボタン押下直後に pending から working へ即座に物理移動して再出現を100%防止
+            PIPELINE_WORKING.mkdir(parents=True, exist_ok=True)
+            if target_file.exists():
+                try:
+                    with open(target_file, "r", encoding="utf-8") as f:
+                        idea_tmp = json.load(f)
+                    idea_tmp["status"] = "working"
+                    idea_tmp["writing_status"] = "running"
+                    idea_tmp["user_comment"] = user_comment
+                    with open(working_file, "w", encoding="utf-8") as f:
+                        json.dump(idea_tmp, f, ensure_ascii=False, indent=2)
+                    target_file.unlink(missing_ok=True)
+                except Exception as e:
+                    print(f"[Immediate move to working error] {e}", file=sys.stderr)
+
+            with APPROVALS_LOCK:
+                ACTIVE_APPROVALS[idea_id] = {
+                    "status": "running",
+                    "started_at": datetime.datetime.now().isoformat(),
+                    "user_comment": user_comment,
+                    "prefer": prefer
+                }
+
+            # Hermes カンバンのステータスを進行中(in_progress)に即時同期
+            kanban_mgr = Path.home() / ".hermes" / "kanban" / "kanban_manager.py"
+            if kanban_mgr.exists():
+                try:
+                    subprocess.run([sys.executable, str(kanban_mgr), "update", "--id", idea_id, "--status", "in_progress"], capture_output=True, check=False)
+                except Exception:
+                    pass
+
+            def run_approve_worker(iid, comment, pref, s_preset, s_url):
+                try:
+                    cmd = [sys.executable, str(PROD_SCRIPT), iid, "--comment", comment, "--prefer", pref, "--style", s_preset]
+                    if s_url:
+                        cmd.extend(["--style-url", s_url])
+                    res = subprocess.run(cmd, capture_output=True, text=True)
+                    with APPROVALS_LOCK:
+                        if res.returncode == 0:
+                            ACTIVE_APPROVALS[iid] = {
+                                "status": "completed",
+                                "finished_at": now_iso()
+                            }
+                        else:
+                            ACTIVE_APPROVALS[iid] = {
+                                "status": "error",
+                                "error": (res.stderr or res.stdout or "")[-1200:],
+                                "finished_at": now_iso()
+                            }
+                except Exception as ex:
+                    with APPROVALS_LOCK:
+                        ACTIVE_APPROVALS[iid] = {
+                            "status": "error",
+                            "error": str(ex),
+                            "finished_at": now_iso()
+                        }
+                persist_approvals()
+                audit("approve_worker", iid, ACTIVE_APPROVALS.get(iid, {}).get("status", "?"))
+
+            th = threading.Thread(target=run_approve_worker, args=(idea_id, user_comment, prefer, style_preset, style_url), daemon=True)
+            th.start()
+
+            self.send_json_response({
+                "status": "accepted",
+                "message": f"企画 [{idea_id}] を承認しました。指示コメントを反映し、バックグラウンドで記事生成＆EmDash入稿を開始しました。",
+                "idea_id": idea_id,
+                "ideas": self.get_all_ideas()
+            })
+        elif url.path == "/api/reject":
+            idea_id = body.get("idea_id", "")
+            target_file = PIPELINE_PENDING / f"{idea_id}.json"
+            PIPELINE_REJECTED.mkdir(parents=True, exist_ok=True)
+            if target_file.exists():
+                try:
+                    with open(target_file, "r", encoding="utf-8") as f:
+                        idea_data = json.load(f)
+                    idea_data["status"] = "rejected"
+                    idea_data["rejected_at"] = datetime.datetime.now().isoformat()
+                    # 却下フォルダへ移動（再発掘防止）
+                    rejected_file = PIPELINE_REJECTED / f"{idea_id}.json"
+                    with open(rejected_file, "w", encoding="utf-8") as f:
+                        json.dump(idea_data, f, ensure_ascii=False, indent=2)
+                    target_file.unlink()
+
+                    # 永続レジストリにも即時記録（再起案・再出現を恒久遮断）
+                    record_to_history(idea_id, idea_data.get("title", ""), idea_data.get("source_url", ""))
+                except Exception as e:
+                    print(f"[Reject Error] {e}", file=sys.stderr)
+                    target_file.unlink(missing_ok=True)
+                
+                # カンバンも更新
+                kanban_mgr = Path.home() / ".hermes" / "kanban" / "kanban_manager.py"
+                if kanban_mgr.exists():
+                    subprocess.run([sys.executable, str(kanban_mgr), "update", "--id", idea_id, "--status", "done"], capture_output=True, check=False)
+
+                self.send_json_response({"status": "success", "message": f"企画 [{idea_id}] を却下しアーカイブしました（二度と再出現しません）"})
+            else:
+                self.send_json_response({"status": "error", "message": "File not found"}, status=404)
+        elif url.path == "/api/unpublish":
+            slug = body.get("slug", "")
+            filepath = body.get("path", "")
+            res = self.unpublish_post(slug=slug, filepath=filepath)
+            self.send_json_response(res)
+        elif url.path == "/api/delete_post":
+            slug = body.get("slug", "")
+            filepath = body.get("path", "")
+            title = body.get("title", "")
+            res = self.delete_post_completely(slug=slug, filepath=filepath, title=title)
+            self.send_json_response(res)
+        elif url.path == "/api/save_file":
+            filepath = body.get("path", "")
+            content = body.get("content", "")
+            p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR,), allowed_exts=self.ALLOWED_EDIT_EXTS)
+            if not p:
+                self.send_json_response({"status": "error", "message": "アクセス権限がありません"}, status=403)
+                return
+            try:
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write(content)
+                self.send_json_response({"status": "success", "message": "ファイルを保存しました", "size": p.stat().st_size})
+            except Exception as e:
+                self.send_json_response({"status": "error", "message": str(e)}, status=500)
+        elif url.path == "/api/repurpose":
+            filepath = body.get("path", "")
+            p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".html", ".json"})
+            if not p:
+                self.send_json_response({"status": "error", "message": "対象パスが許可されていません"}, status=403)
+                return
+            repurpose_script = BASE_DIR / "02_production" / "repurpose_engine.py"
+            if not repurpose_script.exists():
+                self.send_json_response({"status": "error", "message": "repurpose_engine.py が見つかりません"}, status=500)
+                return
+            cmd = [sys.executable, str(repurpose_script), str(p)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success",
+                "message": "ショート台本・Xポストへの展開が完了しました",
+                "output": res.stdout,
+                "outbox": self.get_outbox_files()
+            })
+        elif url.path == "/api/publish_blog":
+            filepath = body.get("path", "")
+            p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".html", ".json"})
+            if not p:
+                self.send_json_response({"status": "error", "message": "対象パスが許可されていません"}, status=403)
+                return
+            cmd = [sys.executable, str(PROD_SCRIPT), "--publish-file", str(p)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success" if res.returncode == 0 else "error",
+                "message": "ブログの自動更新・配備（およびはてなブログ自動送信）を完了しました",
+                "output": res.stdout or res.stderr
+            })
+        elif url.path == "/api/generate_shorts":
+            filepath = body.get("path", "")
+            p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".html", ".json"})
+            if not p:
+                self.send_json_response({"status": "error", "message": "対象パスが許可されていません"}, status=403)
+                return
+            voice = body.get("voice", "pottle")
+            script = BASE_DIR / "02_production" / "youtube_shorts_generator.py"
+            cmd = [sys.executable, str(script), str(p), voice]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success",
+                "message": f"YouTubeショート動画の自動レンダリングが完了しました (ボイス: {voice})",
+                "output": res.stdout,
+                "outbox": self.get_outbox_files()
+            })
+        elif url.path == "/api/generate_infographic":
+            filepath = body.get("path", "")
+            p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".html", ".json"})
+            if not p:
+                self.send_json_response({"status": "error", "message": "対象パスが許可されていません"}, status=403)
+                return
+            script = BASE_DIR / "02_production" / "infographic_generator.py"
+            cmd = [sys.executable, str(script), str(p)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success",
+                "message": "インフォグラフィック図解（1枚まとめSVG）の生成が完了しました",
+                "output": res.stdout,
+                "outbox": self.get_outbox_files()
+            })
+        elif url.path == "/api/upload_youtube":
+            video_path = body.get("video_path", "")
+            script_path = body.get("script_path", "")
+            p_vid = self._resolve_safe_path(video_path, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".mp4", ".mov", ".webm"})
+            if not p_vid:
+                self.send_json_response({"status": "error", "message": "動画パスが許可されていません"}, status=403)
+                return
+            p_scr = None
+            if script_path:
+                p_scr = self._resolve_safe_path(script_path, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".txt", ".json"})
+                if not p_scr:
+                    self.send_json_response({"status": "error", "message": "台本パスが許可されていません"}, status=403)
+                    return
+            title = body.get("title", "")
+            privacy = body.get("privacy", "public")
+
+            bridge_script = BASE_DIR / "tools_bridge" / "bridge.py"
+            # tools/upload_to_youtube.py を直接呼び出し
+            cmd = [sys.executable, str(REPO_ROOT / "tools" / "upload_to_youtube.py"), str(p_vid), "--privacy", privacy]
+            if p_scr:
+                cmd.extend(["--script", str(p_scr)])
+            if title:
+                cmd.extend(["--title", title])
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success" if res.returncode == 0 else "error",
+                "message": "YouTubeアップロード完了" if res.returncode == 0 else "アップロード失敗または要認証",
+                "output": res.stdout or res.stderr
+            })
+        elif url.path == "/api/post_x_chrome":
+            text = body.get("text", "")
+            auto_submit = body.get("auto_submit", False)
+            cmd = [sys.executable, str(REPO_ROOT / "tools" / "post_to_x.py"), "--text", text]
+            if auto_submit:
+                cmd.append("--auto-submit")
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            self.send_json_response({
+                "status": "success" if res.returncode == 0 else "error",
+                "message": "X投稿を実行しました（Chrome操縦）",
+                "output": res.stdout or res.stderr
+            })
+        else:
+            self.send_json_response({"status": "not_found"}, status=404)
+
+    def get_system_status(self, dup: dict | None = None):
+        pending_files = [f for f in PIPELINE_PENDING.glob("*.json")]
+        # 03_working は 企画jsonだけでなく draft.md や swarm_latest_output.json も混在するため、
+        # 「企画として制作中」だけを数える（従来は glob("*") で水増ししていた）
+        working_ideas = [f for f in PIPELINE_WORKING.glob("*.json") if f.stem.startswith("idea_")]
+        working_other = [f for f in PIPELINE_WORKING.glob("*") if f not in working_ideas]
+        outbox_files = list(PIPELINE_OUTBOX.glob("*.md")) + list(PIPELINE_OUTBOX.glob("*.json"))
+        published = 0
+        draft = 0
+        for f in outbox_files:
+            try:
+                head = f.read_text("utf-8", errors="replace")[:800]
+            except Exception:  # noqa: BLE001
+                continue
+            if re.search(r"^status:\s*\"?(published|published_ready)", head, re.M):
+                published += 1
+            elif re.search(r"^status:\s*\"?draft", head, re.M):
+                draft += 1
+        stale = []
+        now_ts = time.time()
+        for f in working_ideas:
+            age = (now_ts - f.stat().st_mtime) / 86400
+            if age > 2:
+                stale.append({"id": f.stem, "age_days": round(age, 1)})
+        if dup is None:
+            dup = reconcile_pipeline(dry_run=True, fast_if_cold=True)
+        return {
+            "pending_approval": len(pending_files),
+            "working": len(working_ideas),
+            "working_non_idea_files": len(working_other),
+            "working_stale": stale,
+            "outbox_ready": len(outbox_files),
+            "outbox_published": published,
+            "outbox_draft": draft,
+            "rejected": len(list(PIPELINE_REJECTED.glob("*.json"))),
+            "archived": len(list(PIPELINE_ARCHIVE.glob("*"))),
+            "trash": len([f for f in PIPELINE_TRASH.glob("*") if not f.name.endswith(".reason.json")]) if PIPELINE_TRASH.exists() else 0,
+            "duplicate_reappearing": len(dup["purged"]),
+            "server_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "rev": HUD_REV,
+            "root_dir": str(BASE_DIR),
+        }
+
+    def get_all_ideas(self):
+        ideas = []
+        cutoff_ts = time.time() - 48 * 3600
+        with APPROVALS_LOCK:
+            active_ids = {k: v.get("status") for k, v in ACTIVE_APPROVALS.items()}
+        for f in sorted(PIPELINE_PENDING.glob("*.json"), key=os.path.getmtime, reverse=True):
+            try:
+                mtime = os.path.getmtime(f)
+                with open(f, "r", encoding="utf-8") as fp:
+                    data = json.load(fp)
+                    iid = data.get("id")
+                    if mtime < cutoff_ts and not (iid and iid in active_ids):
+                        move_to_trash(f, reason="auto_expire_48h")
+                        continue
+                    if iid and iid in active_ids:
+                        data["writing_status"] = active_ids[iid]
+                    ideas.append(data)
+            except Exception:
+                continue
+        return ideas
+
+    def get_outbox_files(self):
+        files = []
+        target_files = list(PIPELINE_OUTBOX.glob("*.json")) + list(PIPELINE_OUTBOX.glob("*.md"))
+        for f in sorted(target_files, key=os.path.getmtime, reverse=True):
+            meta = {
+                "name": f.name,
+                "path": str(f),
+                "size": f.stat().st_size,
+                "updated_at": os.path.getmtime(f),
+                "title": f.stem,
+                "slug": f.stem,
+                "site_id": "smartailife",
+                "status": "published",
+                "date": ""
+            }
+            try:
+                with open(f, "r", encoding="utf-8") as fp:
+                    content = fp.read()
+                    if content.startswith("---"):
+                        parts = content.split("---", 2)
+                        if len(parts) >= 3:
+                            fm = parts[1]
+                            for line in fm.splitlines():
+                                line = line.strip()
+                                if line.startswith("title:"):
+                                    meta["title"] = line.split("title:", 1)[1].strip().strip('"\'')
+                                elif line.startswith("slug:"):
+                                    meta["slug"] = line.split("slug:", 1)[1].strip().strip('"\'')
+                                elif line.startswith("site_id:"):
+                                    meta["site_id"] = line.split("site_id:", 1)[1].strip().strip('"\'')
+                                elif line.startswith("status:"):
+                                    meta["status"] = line.split("status:", 1)[1].strip().strip('"\'')
+                                elif line.startswith("date:"):
+                                    meta["date"] = line.split("date:", 1)[1].strip().strip('"\'')
+            except Exception:
+                pass
+            files.append(meta)
+        return files
+
+    def unpublish_post(self, slug: str, filepath: str) -> dict:
+        """記事を不許可・非公開（下書き化）にする"""
+        ctx = self._verified_ssl_ctx()
+        p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".html"}) if filepath else None
+        
+        # 1. ローカルMarkdownのステータス更新
+        if p and p.exists():
+            try:
+                content = p.read_text("utf-8")
+                if "status: \"published\"" in content:
+                    content = content.replace("status: \"published\"", "status: \"draft\"")
+                elif "status: published" in content:
+                    content = content.replace("status: published", "status: draft")
+                p.write_text(content, encoding="utf-8")
+            except Exception as e:
+                print(f"[Unpublish Local File Error] {e}", file=sys.stderr)
+
+        # 2. EmDash CMS API へのステータス変更リクエスト
+        if slug:
+            clean_slug = slug.replace("post_", "")
+            url = f"{EMDASH_API}/{clean_slug}"
+            payload = {"status": "draft"}
+            headers = {"Content-Type": "application/json", "User-Agent": "Antigravity-Dashboard/2.0"}
+            _tok = self._ops_token()
+            if _tok:
+                headers["Authorization"] = f"Bearer {_tok}"
+            req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, context=ctx, timeout=15) as r:
+                    res_body = json.loads(r.read().decode("utf-8"))
+                    return {
+                        "status": "success",
+                        "message": f"記事 [{slug}] を非公開（下書き）に変更しました",
+                        "emdash": res_body,
+                        "outbox": self.get_outbox_files()
+                    }
+            except Exception as e:
+                print(f"[EmDash Unpublish Warning] {e}", file=sys.stderr)
+        
+        return {
+            "status": "success",
+            "message": f"記事 [{slug}] をローカルで下書きに戻しました",
+            "outbox": self.get_outbox_files()
+        }
+
+    def delete_post_completely(self, slug: str, filepath: str, title: str = "") -> dict:
+        """記事を削除する。実体はゴミ箱へ移動（復元可能）し、再起案防止レジストリへ記録する。"""
+        ctx = self._verified_ssl_ctx()
+        p = self._resolve_safe_path(filepath, allowed_roots=(BASE_DIR, REPO_ROOT), allowed_exts={".md", ".html"}) if filepath else None
+        PIPELINE_REJECTED.mkdir(parents=True, exist_ok=True)
+
+        extracted_title = title
+        trash_name = ""
+        if p and p.exists():
+            try:
+                content = p.read_text("utf-8")
+                for line in content.splitlines():
+                    if line.startswith("title:"):
+                        extracted_title = line.split("title:", 1)[1].strip().strip('"\'')
+                        break
+            except Exception as e:
+                print(f"[Delete Read Error] {e}", file=sys.stderr)
+            trash_name = move_to_trash(p, reason="delete_post", keep_name=p.name)
+
+        # 永久再起案防止アーカイブへ保存
+        record_id = slug or f"deleted_{int(datetime.datetime.now().timestamp())}"
+        reject_record = {
+            "id": record_id,
+            "slug": slug,
+            "title": extracted_title or slug,
+            "status": "deleted_by_owner",
+            "deleted_at": now_iso(),
+            "trash_name": trash_name,
+        }
+        rej_file = PIPELINE_REJECTED / f"{record_id}.json"
+        try:
+            with open(rej_file, "w", encoding="utf-8") as rf:
+                json.dump(reject_record, rf, ensure_ascii=False, indent=2)
+            # 永続レジストリにも即時記録
+            record_to_history(record_id, extracted_title or slug, "")
+        except Exception:
+            pass
+        audit("delete_post", slug or record_id, f"{extracted_title[:60]} -> trash/{trash_name}")
+
+        # EmDash CMS API への DELETE リクエスト
+        emdash_ok = False
+        emdash_error = ""
+        if slug:
+            clean_slug = slug.replace("post_", "")
+            url = f"{EMDASH_API}/{clean_slug}"
+            _del_headers = {"User-Agent": "Antigravity-Dashboard/2.0"}
+            _tok = self._ops_token()
+            if _tok:
+                _del_headers["Authorization"] = f"Bearer {_tok}"
+            req = urllib.request.Request(url, headers=_del_headers, method="DELETE")
+            try:
+                with urllib.request.urlopen(req, context=ctx, timeout=15) as r:
+                    res_body = json.loads(r.read().decode("utf-8"))
+                    emdash_ok = True
+                    return {
+                        "status": "success",
+                        "message": f"記事 [{slug}] を公開面から削除し、ローカル実体はゴミ箱へ移動・再起案防止アーカイブに記録しました",
+                        "emdash": res_body,
+                        "emdash_ok": True,
+                        "trash_name": trash_name,
+                        "outbox": self.get_outbox_files()
+                    }
+            except Exception as e:
+                emdash_error = str(e)
+                print(f"[EmDash Delete Warning] {e}", file=sys.stderr)
+
+        # 公開面側の削除が失敗した場合は「ローカルだけ消えた」状態になるので正直に返す
+        return {
+            "status": "success",
+            "message": (f"記事 [{slug}] のローカル実体をゴミ箱へ移動しました（公開面 EmDash の削除は失敗: {emdash_error[:90]}）"
+                        if slug and emdash_error else
+                        f"記事 [{slug or extracted_title}] をゴミ箱へ移動し、再起案防止アーカイブに記録しました"),
+            "emdash_ok": emdash_ok,
+            "emdash_error": emdash_error,
+            "trash_name": trash_name,
+            "outbox": self.get_outbox_files()
+        }
+
+    def get_trash_items(self) -> list:
+        items = []
+        if not PIPELINE_TRASH.exists():
+            return items
+        for mf in sorted(PIPELINE_TRASH.glob("*.reason.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            try:
+                meta = json.loads(mf.read_text("utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            real = PIPELINE_TRASH / meta.get("trash_name", "")
+            title, snippet = "", ""
+            if real.exists():
+                txt = real.read_text("utf-8", errors="replace")
+                if real.suffix == ".json":
+                    try:
+                        d = json.loads(txt)
+                        title = d.get("title", "")
+                        snippet = (d.get("summary") or "")[:220]
+                    except Exception:  # noqa: BLE001
+                        pass
+                else:
+                    m = re.search(r'^title:\s*"?([^"\n]+)', txt, re.M)
+                    title = m.group(1) if m else real.stem
+                    body_txt = txt.split("---", 2)[-1] if txt.startswith("---") else txt
+                    snippet = re.sub(r"[#*>\n]+", " ", body_txt).strip()[:220]
+            items.append({
+                "trash_name": meta.get("trash_name"),
+                "original": meta.get("original"),
+                "original_dir": Path(meta.get("original_dir", "")).name,
+                "reason": meta.get("reason"),
+                "trashed_at": meta.get("trashed_at"),
+                "title": title,
+                "snippet": snippet,
+                "kind": "記事" if real.suffix == ".md" else "企画",
+            })
+        return items
+
+    def get_hud_state(self) -> dict:
+        """HUD が 1 回の取得で描画できる状態のまとめ（往復回数を減らす）。"""
+        with APPROVALS_LOCK:
+            approvals = dict(ACTIVE_APPROVALS)
+        now_ts = time.time()
+        ideas = self.get_all_ideas()
+        for it in ideas:
+            iid = it.get("id")
+            mod = (PIPELINE_PENDING / f"{iid}.json") if iid else None
+            if mod and mod.exists():
+                it["age_days"] = round((now_ts - mod.stat().st_mtime) / 86400, 1)
+        dup = reconcile_pipeline(dry_run=True, fast_if_cold=True)
+        trash = self.get_trash_items()
+        working_items = []
+        now_ts2 = time.time()
+        for f in sorted(PIPELINE_WORKING.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            if not f.stem.startswith("idea_"):
+                continue
+            meta = _item_meta(f)
+            if not meta:
+                continue
+            meta["age_days"] = round((now_ts2 - f.stat().st_mtime) / 86400, 1)
+            meta["writing_status"] = approvals.get(meta["id"], {}).get("status", "unknown")
+            meta["error"] = approvals.get(meta["id"], {}).get("error", "")
+            meta["path"] = str(f)
+            working_items.append(meta)
+        boundary_ok = None
+        try:
+            boundary_ok = self._public_boundary_report(non_blocking=True).get("ok")
+        except Exception:  # noqa: BLE001
+            boundary_ok = None
+        return {
+            "status": "ok",
+            "rev": HUD_REV,
+            "server_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "counts": self.get_system_status(dup=dup),
+            "ideas": ideas,
+            "working": working_items,
+            "outbox": self.get_outbox_files(),
+            "approvals": approvals,
+            "trash_count": len(trash),
+            "duplicates": {"pending": len([p for p in dup["purged"] if p["stage"] == "pending"]),
+                            "working": len([p for p in dup["purged"] if p["stage"] == "working"]),
+                            "items": dup["purged"][:40]},
+            "boundary_ok": boundary_ok,
+        }
+
+    def get_office_live(self) -> dict:
+        """2Dドット絵オフィスダッシュボード向けのリアルタイム役職・タスク状態を集約する。"""
+        import sqlite3
+
+        def _recent_files(folder: Path, limit: int = 5) -> tuple:
+            if not folder.exists():
+                return 0, []
+            files = [p for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")]
+            files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            names = [p.stem[:42] for p in files[:limit]]
+            return len(files), names
+
+        n_ideas, idea_names = _recent_files(PIPELINE_IDEAS)
+        n_pending, pending_names = _recent_files(PIPELINE_PENDING)
+        n_working, working_names = _recent_files(PIPELINE_WORKING)
+        n_outbox, outbox_names = _recent_files(PIPELINE_OUTBOX)
+
+        harness_ver = "v1.0.0"
+        harness_file = BASE_DIR / "harness_evolver" / "harnesses" / "production_harness.json"
+        if harness_file.exists():
+            try:
+                harness_ver = json.loads(harness_file.read_text("utf-8")).get("version", harness_ver)
+            except Exception:  # noqa: BLE001
+                pass
+
+        pending_proposals = []
+        prop_file = BASE_DIR / "harness_evolver" / "pending_proposals.json"
+        if prop_file.exists():
+            try:
+                props = json.loads(prop_file.read_text("utf-8"))
+                pending_proposals = [p for p in props if p.get("status") == "pending_approval"]
+            except Exception:  # noqa: BLE001
+                pass
+
+        kanban_active = []
+        kanban_candidates = [
+            Path.home() / ".hermes" / "kanban" / "kanban.db",
+            BASE_DIR / "tools_bridge" / "kanban.db",
+        ]
+        kanban_db = next((p for p in kanban_candidates if p.exists()), None)
+        if kanban_db:
+            try:
+                conn = sqlite3.connect(str(kanban_db), timeout=2.0)
+                cur = conn.execute(
+                    "SELECT id, title, status, priority FROM tasks WHERE status IN ('in_progress', 'todo') "
+                    "ORDER BY CASE status WHEN 'in_progress' THEN 0 ELSE 1 END, updated_at DESC LIMIT 8"
+                )
+                kanban_active = [
+                    {"id": r[0], "title": r[1], "status": r[2], "priority": r[3]}
+                    for r in cur.fetchall()
+                ]
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+        strata_online = False
+        strata_model = "Strata"
+        tel_file = BASE_DIR / "dashboard" / "cluster_telemetry_live.json"
+        if tel_file.exists():
+            try:
+                tel = json.loads(tel_file.read_text("utf-8"))
+                nodes = tel.get("nodes") or tel.get("cluster") or {}
+                if isinstance(nodes, dict):
+                    s = nodes.get("strata") or nodes.get("z790-al") or {}
+                    strata_online = bool(s.get("online", True))
+                    strata_model = s.get("model", strata_model)
+            except Exception:  # noqa: BLE001
+                pass
+
+        with APPROVALS_LOCK:
+            approvals = dict(ACTIVE_APPROVALS)
+        active_writing = [
+            {"id": k, "status": v.get("status"), "title": v.get("title", k)}
+            for k, v in approvals.items()
+            if v.get("status") in ("running", "queued", "generating")
+        ]
+
+        recent_events = []
+        if AUDIT_LOG_FILE.exists():
+            try:
+                raw_audit = json.loads(AUDIT_LOG_FILE.read_text("utf-8"))
+                for ev in raw_audit[-8:][::-1]:
+                    recent_events.append({
+                        "time": str(ev.get("ts") or ev.get("time") or "")[-8:],
+                        "msg": f"{ev.get('action', 'event')}: {ev.get('target', ev.get('id', ''))}"[:60],
+                    })
+            except Exception:  # noqa: BLE001
+                pass
+
+        def _recent_activity(folder: Path, max_age_sec: int = 90) -> bool:
+            if not folder.exists():
+                return False
+            now_ts = time.time()
+            for p in folder.iterdir():
+                if p.is_file() and not p.name.startswith("."):
+                    try:
+                        if now_ts - p.stat().st_mtime <= max_age_sec:
+                            return True
+                    except OSError:
+                        pass
+            return False
+
+        cmdlines = []
+        proc_dir = Path("/proc")
+        if proc_dir.exists():
+            for entry in proc_dir.iterdir():
+                if entry.name.isdigit():
+                    try:
+                        raw = (entry / "cmdline").read_bytes()
+                        if raw:
+                            cmdlines.append(raw.replace(b"\x00", b" ").decode("utf-8", errors="ignore"))
+                    except OSError:
+                        pass
+        else:
+            try:
+                ps_out = subprocess.run(["ps", "-eo", "command"], capture_output=True, text=True, timeout=2)
+                cmdlines = ps_out.stdout.splitlines()
+            except Exception:  # noqa: BLE001
+                pass
+
+        all_cmds = "\n".join(cmdlines)
+        scout_running = IS_PIPELINE_TICKING or ("content_scout" in all_cmds) or _recent_activity(PIPELINE_IDEAS, 90)
+        producer_running = (
+            bool(active_writing)
+            or IS_PUBLISHING
+            or IS_PIPELINE_TICKING
+            or any(k in all_cmds for k in ("article_generator.py", "auto_approve_target_divisions.py", "auto_division_publisher.py", "strata_emdash_publisher.py"))
+            or _recent_activity(PIPELINE_WORKING, 90)
+        )
+        reviewer_running = (
+            any(k in all_cmds for k in ("article_package_builder.py", "youtube_shorts_generator.py", "shorts_generator/generator.py", "upload_to_youtube.py", "review_ops"))
+            or _recent_activity(PIPELINE_OUTBOX, 90)
+        )
+        evolver_running = IS_EVOLVER_RUNNING or ("harness_evolver" in all_cmds) or ("evolver.py" in all_cmds)
+        director_running = IS_PIPELINE_TICKING or IS_PUBLISHING or bool(active_writing) or ("autonomous_pipeline_tick.py" in all_cmds)
+
+        def _room_timing(is_running: bool, started_iso: str = "", folder: Path | None = None, est_minutes: int = 10):
+            if not is_running:
+                return "--:--", "--:--", None
+            now_dt = datetime.datetime.now()
+            start_dt = None
+            if started_iso:
+                try:
+                    start_dt = datetime.datetime.fromisoformat(str(started_iso).replace("Z", "+00:00"))
+                    if start_dt.tzinfo is not None:
+                        start_dt = start_dt.astimezone().replace(tzinfo=None)
+                except Exception:
+                    start_dt = None
+            if start_dt is None and folder is not None and folder.exists():
+                latest_ts = 0.0
+                for p in folder.iterdir():
+                    if p.is_file() and not p.name.startswith("."):
+                        try:
+                            latest_ts = max(latest_ts, p.stat().st_mtime)
+                        except OSError:
+                            pass
+                if latest_ts > 0:
+                    start_dt = datetime.datetime.fromtimestamp(latest_ts)
+            if start_dt is None:
+                start_dt = now_dt
+            eta_dt = start_dt + datetime.timedelta(minutes=est_minutes)
+            if eta_dt < now_dt:
+                eta_dt = now_dt + datetime.timedelta(minutes=2)
+            elapsed_s = max(0.0, (now_dt - start_dt).total_seconds())
+            pct = min(95, max(12, int((elapsed_s / max(60, est_minutes * 60)) * 88) + 10))
+            return start_dt.strftime("%H:%M"), eta_dt.strftime("%H:%M"), pct
+
+        scout_start, scout_eta, scout_pct = _room_timing(scout_running, folder=PIPELINE_IDEAS, est_minutes=3)
+        prod_start, prod_eta, prod_pct = _room_timing(
+            producer_running,
+            started_iso=active_writing[0].get("started_at", "") if active_writing else "",
+            folder=PIPELINE_WORKING,
+            est_minutes=25,
+        )
+        rev_start, rev_eta, rev_pct = _room_timing(reviewer_running, folder=PIPELINE_OUTBOX, est_minutes=5)
+        evo_start, evo_eta, evo_pct = _room_timing(evolver_running, est_minutes=10)
+        in_progress_kanban = [t for t in kanban_active if t.get("status") == "in_progress"]
+        strat_start, strat_eta, strat_pct = _room_timing(
+            bool(in_progress_kanban),
+            started_iso=in_progress_kanban[0].get("updated_at", "") if in_progress_kanban else "",
+            est_minutes=15,
+        )
+        dir_start, dir_eta, dir_pct = _room_timing(
+            director_running,
+            started_iso=active_writing[0].get("started_at", "") if active_writing else "",
+            folder=PIPELINE_PENDING,
+            est_minutes=25,
+        )
+
+        agents = [
+            {
+                "id": "scout",
+                "name": "ぽかあめスカウト",
+                "sprite": "ginger_candy",
+                "role": "01_content_scout",
+                "zone": "scout_room",
+                "target_zone": "approval_gate",
+                "status": "working" if scout_running else "idle",
+                "is_running": scout_running,
+                "current_task": idea_names[0] if idea_names else "トレンド待機中",
+                "held_tasks": idea_names,
+                "queue_count": n_ideas,
+                "workflow_steps": ["1. 8ラボ市場スキャン", "2. 企画Markdown起案", "3. 承認ゲートへ提出"],
+                "active_step": 2 if n_pending > 0 else (1 if (scout_running or n_ideas > 0) else 0),
+                "progress": scout_pct if scout_pct is not None else (100 if n_ideas > 0 else 0),
+                "started_at": scout_start,
+                "eta_at": scout_eta,
+            },
+            {
+                "id": "producer",
+                "name": "ソラヤライター",
+                "sprite": "solar_house",
+                "role": "02_production",
+                "zone": "prod_studio",
+                "target_zone": "review_ops",
+                "status": "working" if producer_running else "idle",
+                "is_running": producer_running,
+                "current_task": (
+                    active_writing[0]["title"]
+                    if active_writing
+                    else (f"執筆・自動生成稼働中（仕掛 {n_working}件）" if producer_running else (f"待機中（仕掛ストック {n_working}件）" if n_working > 0 else "承認済み案件を待機中"))
+                ),
+                "held_tasks": working_names,
+                "queue_count": n_working,
+                "workflow_steps": ["1. Strataゼロ課金執筆", "2. SSOT数値・図解組込", "3. yomiyasu推敲提出"],
+                "active_step": 1 if producer_running else 0,
+                "progress": prod_pct if prod_pct is not None else 0,
+                "started_at": prod_start,
+                "eta_at": prod_eta,
+            },
+            {
+                "id": "reviewer",
+                "name": "シャチフク先輩",
+                "sprite": "shachifuku",
+                "role": "03_review_ops / まなびラボ",
+                "zone": "review_ops",
+                "target_zone": "approval_gate",
+                "status": "working" if reviewer_running else "idle",
+                "is_running": reviewer_running,
+                "current_task": outbox_names[0] if outbox_names else "品質監査スタンバイ",
+                "held_tasks": outbox_names,
+                "queue_count": n_outbox,
+                "workflow_steps": ["1. yomiyasuLint検査", "2. SEO・SSOT整合確認", "3. Outbox公開準備"],
+                "active_step": 1 if reviewer_running else (2 if n_outbox > 0 else 0),
+                "progress": rev_pct if rev_pct is not None else (100 if n_outbox > 0 else 0),
+                "started_at": rev_start,
+                "eta_at": rev_eta,
+            },
+            {
+                "id": "evolver",
+                "name": "ようかん進化技師",
+                "sprite": "yokan",
+                "role": "harness_evolver",
+                "zone": "evolver_lab",
+                "target_zone": "approval_gate",
+                "status": "working" if evolver_running else ("waiting_approval" if pending_proposals else "idle"),
+                "is_running": evolver_running,
+                "current_task": (
+                    f"ベンチマーク評価実行中 ({harness_ver})"
+                    if evolver_running
+                    else (f"承認待ち変異: {pending_proposals[0]['version_id']}" if pending_proposals else f"待機中（現行 {harness_ver}）")
+                ),
+                "held_tasks": [p["version_id"] for p in pending_proposals] or [f"Dev 12件 / Holdout 8件 ({harness_ver})"],
+                "queue_count": len(pending_proposals),
+                "workflow_steps": ["1. Strata失敗分析", "2. 8変異案生成＆評価", "3. Holdout検証＆承認申請"],
+                "active_step": 1 if evolver_running else (2 if pending_proposals else 0),
+                "progress": evo_pct if evo_pct is not None else (100 if pending_proposals else 0),
+                "started_at": evo_start,
+                "eta_at": evo_eta,
+            },
+            {
+                "id": "strategist",
+                "name": "カピバラ参謀",
+                "sprite": "capybara",
+                "role": "00_strategy_ops",
+                "zone": "strategy_room",
+                "target_zone": "scout_room",
+                "status": "working" if in_progress_kanban else "idle",
+                "is_running": bool(in_progress_kanban),
+                "current_task": in_progress_kanban[0]["title"] if in_progress_kanban else (kanban_active[0]["title"] if kanban_active else "GA4週次分析待機"),
+                "held_tasks": [f"[{t['status']}] {t['title']}" for t in kanban_active[:4]],
+                "queue_count": len(kanban_active),
+                "workflow_steps": ["1. GA4・PVデータ収集", "2. カンバン優先度調整", "3. スカウト方針指示"],
+                "active_step": 1 if in_progress_kanban else 0,
+                "progress": strat_pct if strat_pct is not None else 0,
+                "started_at": strat_start,
+                "eta_at": strat_eta,
+            },
+            {
+                "id": "director",
+                "name": "ぽトル社長",
+                "sprite": "pottle",
+                "role": "Antigravity / 統括司令",
+                "zone": "approval_gate",
+                "target_zone": "prod_studio",
+                "status": "working" if director_running else "idle",
+                "is_running": director_running,
+                "current_task": f"承認待ち {n_pending}件 / 実行中 {len(active_writing)}件",
+                "held_tasks": pending_names or ["全8ラボ 待機監視中"],
+                "queue_count": n_pending,
+                "workflow_steps": ["1. 全体ボトルネック検知", "2. Strata/Laya最適配分", "3. 自動＆オーナー承認連携"],
+                "active_step": 1 if director_running else (2 if n_pending > 0 else 0),
+                "progress": dir_pct if dir_pct is not None else 0,
+                "started_at": dir_start,
+                "eta_at": dir_eta,
+            },
+        ]
+
+        division_defs = [
+            ("smartailife", "くらしAIラボ", "🤖", "ぽトル", "pottle", False),
+            ("aichi-high", "まなびラボ", "🦉", "シャチフク先輩", "shachifuku", True),
+            ("toyotahome", "すまいラボ", "🏠", "ソラヤくん", "solar_house", False),
+            ("wakwak-money", "お金のラボ", "🍡", "ようかん先生", "yokan", False),
+            ("nanbyo", "難病とからだ", "🍬", "ぽかあめちゃん", "ginger_candy", False),
+            ("ai-hems", "でんきラボ", "🏠", "ソラヤくん", "solar_house", False),
+            ("motor-paper", "モータ研究", "🍡", "ようかん先生", "yokan", True),
+            ("hobby-labs", "ホビー検証", "🍬", "ぽかあめちゃん", "ginger_candy", True),
+        ]
+
+        def _div_stage_files(folder: Path, div_id: str) -> list:
+            if not folder.exists():
+                return []
+            matched = []
+            for p in folder.iterdir():
+                if not p.is_file() or p.name.startswith("."):
+                    continue
+                if div_id in p.name.lower():
+                    matched.append(p)
+            matched.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            return matched
+
+        divisions_live = []
+        div_harness_dir = BASE_DIR / "harness_evolver" / "harnesses" / "divisions"
+        for div_id, div_name, div_icon, mascot_name, sprite_id, auto_approve in division_defs:
+            d_ideas = _div_stage_files(PIPELINE_IDEAS, div_id)
+            d_pending = _div_stage_files(PIPELINE_PENDING, div_id)
+            d_working = _div_stage_files(PIPELINE_WORKING, div_id)
+            d_outbox = _div_stage_files(PIPELINE_OUTBOX, div_id)
+            d_ver = harness_ver
+            d_hfile = div_harness_dir / f"{div_id}.json"
+            if d_hfile.exists():
+                try:
+                    d_ver = json.loads(d_hfile.read_text("utf-8")).get("version", d_ver)
+                except Exception:  # noqa: BLE001
+                    pass
+            d_props = [p for p in pending_proposals if p.get("division") == div_id]
+            latest_item = (d_working or d_pending or d_ideas or d_outbox)
+            divisions_live.append({
+                "id": div_id,
+                "name": div_name,
+                "icon": div_icon,
+                "mascot": mascot_name,
+                "sprite": sprite_id,
+                "auto_approve": auto_approve,
+                "ideas": len(d_ideas),
+                "pending": len(d_pending),
+                "working": len(d_working),
+                "outbox": len(d_outbox),
+                "harness_version": d_ver,
+                "pending_proposals": len(d_props),
+                "latest_task": latest_item[0].stem[:42] if latest_item else "待機中",
+            })
+
+        # --- リアルタイム LLM 稼働モニター（10秒TTLキャッシュ）---
+        win_policy = workload_policy.get_z790_runtime_policy()
+        now_epoch = time.time()
+        if now_epoch - LLM_PROBE_CACHE["ts"] > 10.0:
+            def _probe_llama_node(urls: list[str], fallback_model: str, timeout: float = 1.0, api_key: str | None = None) -> tuple:
+                online, model_name, busy = False, fallback_model, False
+                headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+                for base_url in urls:
+                    try:
+                        req = urllib.request.Request(f"{base_url}/v1/models", method="GET", headers=headers)
+                        with urllib.request.urlopen(req, timeout=timeout) as r:
+                            if r.status == 200:
+                                online = True
+                                payload = json.loads(r.read().decode("utf-8", errors="replace"))
+                                data_list = payload.get("data") or payload.get("models") or []
+                                if data_list and isinstance(data_list[0], dict):
+                                    mid = str(data_list[0].get("id") or data_list[0].get("model") or fallback_model)
+                                    model_name = Path(mid).stem
+                        if online:
+                            try:
+                                sreq = urllib.request.Request(f"{base_url}/slots", method="GET")
+                                with urllib.request.urlopen(sreq, timeout=0.6) as sr:
+                                    if sr.status == 200:
+                                        slots = json.loads(sr.read().decode("utf-8", errors="replace"))
+                                        if isinstance(slots, list) and slots:
+                                            busy = any(bool(s.get("is_processing")) for s in slots)
+                            except Exception:  # noqa: BLE001
+                                pass
+                            break
+                    except Exception:  # noqa: BLE001
+                        continue
+                return online, model_name, busy
+
+            def _probe_ollama_node(urls: list[str], fallback_model: str, timeout: float = 1.0) -> tuple:
+                for base_url in urls:
+                    try:
+                        req = urllib.request.Request(f"{base_url}/api/tags", method="GET")
+                        with urllib.request.urlopen(req, timeout=timeout) as r:
+                            if r.status == 200:
+                                payload = json.loads(r.read().decode("utf-8", errors="replace"))
+                                models = [m.get("name") or m.get("model") for m in (payload.get("models") or [])]
+                                models = [m for m in models if m]
+                                model_name = fallback_model if fallback_model in models else (models[0] if models else fallback_model)
+                                return True, model_name, False
+                    except Exception:  # noqa: BLE001
+                        continue
+                return False, fallback_model, False
+
+            from concurrent.futures import ThreadPoolExecutor  # noqa: E402
+            import mlx_quiet_cluster  # noqa: E402
+
+            def _probe_mac_all() -> dict:
+                try:
+                    return mlx_quiet_cluster.get_cluster_status(include_comfyui=False, timeout=0.45)
+                except Exception:  # noqa: BLE001
+                    return {"mac_nodes": {}, "exo": {}, "distributed": {}, "local_mlx": {}}
+
+            def _probe_comfy_fast() -> dict:
+                now_c = time.time()
+                if COMFYUI_STATUS_CACHE["data"] is None or (now_c - COMFYUI_STATUS_CACHE["ts"]) > 30.0:
+                    try:
+                        COMFYUI_STATUS_CACHE["data"] = comfyui_client.get_status(auto_tunnel=False)
+                        COMFYUI_STATUS_CACHE["ts"] = now_c
+                    except Exception:  # noqa: BLE001
+                        COMFYUI_STATUS_CACHE["data"] = {"online": False}
+                return COMFYUI_STATUS_CACHE["data"] or {"online": False}
+
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                fy = ex.submit(_probe_llama_node, ["http://192.168.2.11:47832", "http://100.86.91.70:47832"], "qwen3.8-27b", 1.0, "sk-local-z790al")
+                fs = ex.submit(_probe_llama_node, ["http://192.168.2.11:18500", "http://100.86.91.70:18500"], "qwen3.8-flash-next-iq3_xxs", 1.0)
+                fz = ex.submit(_probe_ollama_node, ["http://192.168.2.12:11434", "http://100.91.225.61:11434"], "qwen3:8b", 1.0)
+                fb = ex.submit(_probe_llama_node, ["http://100.79.26.62:8080", "http://192.168.2.155:8080"], "Mistral-Nemo-Instruct-2407-Q4_K_M", 1.0)
+                fm = ex.submit(_probe_mac_all)
+                fc = ex.submit(_probe_comfy_fast)
+
+                y_ok, y_model, y_busy = fy.result()
+                s_ok, s_model, s_busy = fs.result()
+                z_ok, z_model, z_busy = fz.result()
+                b_ok, b_model, b_busy = fb.result()
+                mac_info = fm.result()
+                comfy_info = fc.result()
+
+            mac_nodes = mac_info.get("mac_nodes") or {}
+            m36 = mac_nodes.get("mlx_m3_36g") or {}
+            m16 = mac_nodes.get("mlx_m3_16g") or {}
+            m1 = mac_nodes.get("mac_m1_8g") or {}
+            LLM_PROBE_CACHE["mac_cluster"] = mac_info
+            LLM_PROBE_CACHE["comfyui"] = comfy_info
+            try:
+                import colab_omni_orchestrator  # noqa: E402
+                LLM_PROBE_CACHE["cloud_compute"] = colab_omni_orchestrator.get_monthly_plan(probe_colab_live=False)
+            except Exception:  # noqa: BLE001
+                LLM_PROBE_CACHE["cloud_compute"] = {}
+
+            gem_ok = False
+            or_ok = bool(os.getenv("OPENROUTER_API_KEY") or (Path.home() / ".config" / "openrouter" / "api_key").exists())
+            llm_cred_file = BASE_DIR / "config" / "credentials" / "llm.credentials.json"
+            if llm_cred_file.exists():
+                try:
+                    lcred = json.loads(llm_cred_file.read_text("utf-8"))
+                    gem_ok = bool(lcred.get("GEMINI_API_KEY") or lcred.get("GOOGLE_API_KEY"))
+                    or_ok = or_ok or bool(lcred.get("OPENROUTER_API_KEY"))
+                except Exception:  # noqa: BLE001
+                    pass
+            if not gem_ok:
+                try:
+                    sys.path.insert(0, str(BASE_DIR / "shared_scripts"))
+                    import model_router  # noqa: E402
+                    gem_ok = bool(model_router.get_gemini_key())
+                except Exception:  # noqa: BLE001
+                    pass
+            LLM_PROBE_CACHE["nodes"] = [
+                {"id": "yasakani", "name": "YASAKANI (4070TiS 16GB)", "model": y_model, "online": y_ok, "busy": y_busy,
+                 "cost": "夜間静音保護" if win_policy.get("quiet_hours") else "0円/高速主力"},
+                {"id": "strata", "name": "Strata (3060 12GB)", "model": s_model, "online": s_ok, "busy": s_busy,
+                 "cost": "夜間静音保護" if win_policy.get("quiet_hours") else "0円/125B MoE"},
+                {"id": "z790", "name": "Z790 (RTX 4060)", "model": z_model, "online": z_ok, "busy": z_busy,
+                 "cost": "0円/夜間主力" if win_policy.get("quiet_hours") else "0円/3ノード並列"},
+                {"id": "bc250", "name": "BC-250 (AMD 40CU)", "model": b_model, "online": b_ok, "busy": b_busy, "cost": "0円/並列・論理"},
+                {"id": "mlx_m3_36g", "name": "Mac M3 Pro/Max (36GB)", "model": str(m36.get("model") or "Qwen3.8-27B-4bit"),
+                 "online": bool(m36.get("online")), "busy": False,
+                 "cost": "0円/完全静音主力" if win_policy.get("quiet_hours") else "0円/TTS&動画"},
+                {"id": "mlx_m3_16g", "name": "MacBook M3 (16GB)", "model": str(m16.get("model") or "Qwen3.5-9B-4bit"),
+                 "online": bool(m16.get("online")), "busy": False,
+                 "cost": "0円/夜間並列+52GB分散"},
+                {"id": "mac_m1_8g", "name": "MacBook Air M1 (8GB)", "model": str(m1.get("model") or "Qwen3.5-4B-4bit"),
+                 "online": bool(m1.get("online")), "busy": False,
+                 "cost": "0円/24h軽量スカウト"},
+                {"id": "gemini", "name": "Gemini 4 Hydrogen", "model": "gemini-4-hydrogen", "online": gem_ok, "busy": False, "cost": "混雑時自動"},
+                {"id": "openrouter", "name": "OpenRouter Free", "model": ":free 1M ctx", "online": or_ok, "busy": False, "cost": "最終予備"},
+            ]
+            LLM_PROBE_CACHE["ts"] = now_epoch
+
+        any_llm_busy = producer_running or reviewer_running or evolver_running or scout_running
+        usage_stats_pre = llm_usage_tracker.get_llm_stats()
+        usage_engines_pre = usage_stats_pre.get("engines", {})
+        llms_live = []
+        quiet_now = bool(win_policy.get("quiet_hours"))
+        yasakani_node = next((n for n in LLM_PROBE_CACHE["nodes"] if n["id"] == "yasakani"), {})
+        strata_node = next((n for n in LLM_PROBE_CACHE["nodes"] if n["id"] == "strata"), {})
+        z790_node = next((n for n in LLM_PROBE_CACHE["nodes"] if n["id"] == "z790"), {})
+        bc250_node = next((n for n in LLM_PROBE_CACHE["nodes"] if n["id"] == "bc250"), {})
+        m36_node = next((n for n in LLM_PROBE_CACHE["nodes"] if n["id"] == "mlx_m3_36g"), {})
+        m16_node = next((n for n in LLM_PROBE_CACHE["nodes"] if n["id"] == "mlx_m3_16g"), {})
+        mac_cluster_cache = LLM_PROBE_CACHE.get("mac_cluster") or {}
+        comfy_cache = LLM_PROBE_CACHE.get("comfyui") or {}
+        cloud_cache = LLM_PROBE_CACHE.get("cloud_compute") or {}
+        for node in LLM_PROBE_CACHE["nodes"]:
+            nid = node["id"]
+            inferencing = bool(node.get("busy"))
+            # 直近20秒以内に llm_usage_ledger.json に呼び出し記録があれば稼働中として点灯
+            if not inferencing and node.get("online"):
+                last_at = str((usage_engines_pre.get(nid) or {}).get("last_used_at") or "")
+                if last_at:
+                    try:
+                        last_dt = datetime.datetime.fromisoformat(last_at)
+                        if (datetime.datetime.now() - last_dt).total_seconds() <= 20.0:
+                            inferencing = True
+                    except Exception:  # noqa: BLE001
+                        pass
+            if any_llm_busy and not inferencing:
+                if nid == "yasakani" and ("--prefer yasakani" in all_cmds or (not quiet_now and node["online"] and ("article_generator" in all_cmds or "article_package_builder" in all_cmds or "evolver.py" in all_cmds))):
+                    inferencing = True
+                elif nid == "strata" and ("--prefer strata" in all_cmds or (not quiet_now and node["online"] and ("article_generator" in all_cmds or "article_package_builder" in all_cmds or "evolver.py" in all_cmds))):
+                    inferencing = True
+                elif nid == "z790" and ("--prefer z790" in all_cmds or (quiet_now and node["online"] and ("article_generator" in all_cmds or "long_form_writer" in all_cmds))):
+                    inferencing = True
+                elif nid in ("mlx_m3_36g", "mlx_m3_16g", "mac_m1_8g") and (f"--prefer {nid}" in all_cmds or (quiet_now and node["online"] and ("article_generator" in all_cmds or "long_form_writer" in all_cmds))):
+                    inferencing = True
+                elif nid == "bc250" and ("--prefer bc250" in all_cmds or ((yasakani_node.get("busy") or strata_node.get("busy") or (quiet_now and not z790_node.get("online"))) and node["online"] and any_llm_busy)):
+                    inferencing = True
+                elif nid == "gemini" and ("--prefer gemini" in all_cmds or ((not yasakani_node.get("online") or yasakani_node.get("busy")) and (not strata_node.get("online") or strata_node.get("busy")) and not z790_node.get("online") and (bc250_node.get("busy") or not bc250_node.get("online")) and node["online"] and any_llm_busy)):
+                    inferencing = True
+            llms_live.append({
+                **node,
+                "state": "inferencing" if inferencing else ("online" if node["online"] else "offline"),
+            })
+        llm_usage_tracker.record_probe_ticks({n["id"]: n["state"] for n in llms_live})
+        usage_stats = llm_usage_tracker.get_llm_stats()
+        usage_engines = usage_stats.get("engines", {})
+        for node in llms_live:
+            st = usage_engines.get(node["id"], {})
+            node["work_share_pct"] = st.get("work_share_pct", 0.0)
+            node["call_share_pct"] = st.get("call_share_pct", 0.0)
+            node["time_share_pct"] = st.get("time_share_pct", 0.0)
+            node["duty_pct"] = st.get("duty_pct")
+            node["calls"] = st.get("calls", 0)
+            node["ok_calls"] = st.get("ok_calls", 0)
+            node["err_calls"] = st.get("err_calls", 0)
+            node["output_chars"] = st.get("output_chars", 0)
+            node["elapsed_sec"] = st.get("elapsed_sec", 0.0)
+            node["last_used_at"] = st.get("last_used_at", "")
+
+        # --- ガントチャート用タスク一覧 ---
+        def _extract_meta(folder: Path, stage_label: str, stage_idx: int, progress: int, status_tag: str, limit: int = 4) -> list:
+            if not folder.exists():
+                return []
+            items = [p for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")]
+            items.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            out = []
+            for p in items[:limit]:
+                title_txt = p.stem[:38]
+                div_txt = "ai-lab"
+                for d_id, *_ in division_defs:
+                    if d_id in p.name:
+                        div_txt = d_id
+                        break
+                if p.suffix == ".json":
+                    try:
+                        jd = json.loads(p.read_text("utf-8"))
+                        title_txt = str(jd.get("title") or title_txt)[:38]
+                        div_txt = str(jd.get("division") or div_txt)
+                    except Exception:  # noqa: BLE001
+                        pass
+                ts_str = datetime.datetime.fromtimestamp(p.stat().st_mtime).strftime("%H:%M")
+                out.append({
+                    "id": p.stem[:28],
+                    "title": title_txt,
+                    "division": div_txt,
+                    "stage": stage_label,
+                    "stage_idx": stage_idx,
+                    "progress": progress,
+                    "status": status_tag,
+                    "llm": "Strata" if LLM_PROBE_CACHE["nodes"][0]["online"] else ("Gemini4H" if LLM_PROBE_CACHE["nodes"][2]["online"] else "BC-250"),
+                    "updated_at": ts_str,
+                })
+            return out
+
+        gantt_tasks = []
+        for aw in active_writing[:3]:
+            gantt_tasks.append({
+                "id": aw["id"][:28],
+                "title": str(aw.get("title", aw["id"]))[:38],
+                "division": "production",
+                "stage": "⚡ 執筆稼働中",
+                "stage_idx": 2,
+                "progress": 65,
+                "status": "running",
+                "llm": next((n["name"].split(" ")[0] for n in llms_live if n["state"] == "inferencing"), "Strata"),
+                "updated_at": datetime.datetime.now().strftime("%H:%M"),
+            })
+        gantt_tasks.extend(_extract_meta(PIPELINE_WORKING, "✍️ 制作中", 2, 60, "working" if producer_running else "queued", 4))
+        gantt_tasks.extend(_extract_meta(PIPELINE_PENDING, "⏳ 承認待ち", 1, 40, "pending", 4))
+        gantt_tasks.extend(_extract_meta(PIPELINE_OUTBOX, "📦 納品/Shorts", 3, 90, "ready", 4))
+        for kt in kanban_active[:4]:
+            is_ip = kt.get("status") == "in_progress"
+            gantt_tasks.append({
+                "id": str(kt.get("id", ""))[:28],
+                "title": str(kt.get("title", ""))[:38],
+                "division": "strategy",
+                "stage": "🧭 戦略カンバン",
+                "stage_idx": 1 if is_ip else 0,
+                "progress": 55 if is_ip else 15,
+                "status": "running" if is_ip else "queued",
+                "llm": "Strata",
+                "updated_at": "LIVE",
+            })
+
+        # --- 完了タスク一覧（直近24時間: 公開台帳 + アーカイブ(直下/サブ) + カンバンdone を新しい順に統合）---
+        cutoff_ts = time.time() - 86400
+        completed_tasks = []
+        ledger_file = BASE_DIR / "pipeline" / "publish_ledger.jsonl"
+        if ledger_file.exists():
+            try:
+                lines = [ln.strip() for ln in ledger_file.read_text("utf-8").splitlines() if ln.strip()]
+                for ln in reversed(lines[-100:]):
+                    rec = json.loads(ln)
+                    ts_raw = str(rec.get("ts") or "")
+                    sort_ts = 0.0
+                    time_disp = "-"
+                    if ts_raw:
+                        try:
+                            dt = datetime.datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                            if dt.tzinfo is not None:
+                                dt = dt.astimezone()
+                            sort_ts = dt.timestamp()
+                            time_disp = dt.strftime("%m/%d %H:%M")
+                        except Exception:  # noqa: BLE001
+                            time_disp = ts_raw[11:16] or "-"
+                    if sort_ts < cutoff_ts:
+                        continue
+                    slug_val = str(rec.get("slug") or "").strip()
+                    art_url = str(rec.get("published_url") or rec.get("url") or "").strip()
+                    if not art_url and slug_val:
+                        art_url = f"https://eosinophilicgastroenteritis-ege.pages.dev/articles/{slug_val}"
+                    completed_tasks.append({
+                        "title": str(slug_val or rec.get("package_file") or "公開記事")[:40],
+                        "source": f"📦 {rec.get('division', 'pub')}",
+                        "time": time_disp,
+                        "url": art_url,
+                        "_sort_ts": sort_ts,
+                    })
+            except Exception:  # noqa: BLE001
+                pass
+
+        def _append_archive_files(arc_dir: Path, badge: str) -> None:
+            if not arc_dir.exists():
+                return
+            arc_files = [p for p in arc_dir.iterdir() if p.is_file() and not p.name.startswith(".")]
+            arc_files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            for p in arc_files:
+                mtime = p.stat().st_mtime
+                if mtime < cutoff_ts:
+                    break
+                t_str = p.stem[:38]
+                art_url = ""
+                item_badge = badge
+                if p.suffix == ".json":
+                    try:
+                        jdata = json.loads(p.read_text("utf-8"))
+                        t_str = str(jdata.get("title") or t_str)[:38]
+                        slug_val = str(jdata.get("slug") or "").strip()
+                        still_in_outbox = bool(slug_val and list(PIPELINE_OUTBOX.glob(f"*{slug_val}*")))
+                        if still_in_outbox:
+                            item_badge = "📝 執筆完了(未公開)"
+                        else:
+                            art_url = str(jdata.get("published_url") or jdata.get("article_url") or "").strip()
+                            if not art_url and slug_val:
+                                art_url = f"https://eosinophilicgastroenteritis-ege.pages.dev/articles/{slug_val}"
+                    except Exception:  # noqa: BLE001
+                        pass
+                elif p.suffix == ".md":
+                    try:
+                        head_lines = p.read_text("utf-8")[:1200].splitlines()
+                        slug_val = ""
+                        for hln in head_lines[:20]:
+                            if hln.startswith("title:"):
+                                t_str = hln.split(":", 1)[1].strip().strip('"').strip("'")[:38]
+                            elif hln.startswith("slug:"):
+                                slug_val = hln.split(":", 1)[1].strip().strip('"').strip("'")
+                        if slug_val:
+                            art_url = f"https://eosinophilicgastroenteritis-ege.pages.dev/articles/{slug_val}"
+                    except Exception:  # noqa: BLE001
+                        pass
+                completed_tasks.append({
+                    "title": t_str,
+                    "source": item_badge,
+                    "time": datetime.datetime.fromtimestamp(mtime).strftime("%m/%d %H:%M"),
+                    "url": art_url,
+                    "_sort_ts": mtime,
+                })
+
+        _append_archive_files(PIPELINE_ARCHIVE, "✅ 記事完了")
+        for sub_name, badge in (("outbox_archived", "📰 公開完了"), ("working_completed", "✅ 制作完了")):
+            _append_archive_files(PIPELINE_ARCHIVE / sub_name, badge)
+
+        if kanban_db:
+            try:
+                conn = sqlite3.connect(str(kanban_db), timeout=2.0)
+                cur = conn.execute(
+                    "SELECT title, updated_at FROM tasks WHERE status = 'done' ORDER BY updated_at DESC LIMIT 100"
+                )
+                for r in cur.fetchall():
+                    ts_raw = str(r[1] or "")
+                    sort_ts = 0.0
+                    time_disp = ts_raw[:16].replace("T", " ")
+                    if ts_raw:
+                        try:
+                            dt = datetime.datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                            if dt.tzinfo is None:
+                                dt = dt.replace(tzinfo=datetime.timezone.utc)
+                            dt_local = dt.astimezone()
+                            sort_ts = dt_local.timestamp()
+                            time_disp = dt_local.strftime("%m/%d %H:%M")
+                        except Exception:  # noqa: BLE001
+                            pass
+                    if sort_ts < cutoff_ts:
+                        continue
+                    completed_tasks.append({
+                        "title": str(r[0])[:38],
+                        "source": "🏁 カンバン完了",
+                        "time": time_disp,
+                        "url": "",
+                        "_sort_ts": sort_ts,
+                    })
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+        completed_tasks.sort(key=lambda x: x.get("_sort_ts", 0.0), reverse=True)
+        for item in completed_tasks:
+            item.pop("_sort_ts", None)
+
+        return {
+            "status": "ok",
+            "server_time": datetime.datetime.now().strftime("%H:%M:%S"),
+            "pipeline_ticking": IS_PIPELINE_TICKING,
+            "evolver_running": IS_EVOLVER_RUNNING,
+            "counts": {
+                "ideas": n_ideas,
+                "pending": n_pending,
+                "working": n_working,
+                "outbox": n_outbox,
+                "kanban_active": len(kanban_active),
+                "harness_proposals": len(pending_proposals),
+            },
+            "harness_version": harness_ver,
+            "window_policy": win_policy,
+            "yasakani": {"online": bool(yasakani_node.get("online", False)), "model": yasakani_node.get("model", "qwen3.8-27b")},
+            "strata": {"online": bool(strata_node.get("online", False)) or strata_online, "model": strata_node.get("model", strata_model)},
+            "z790": {"online": z790_node.get("online", False), "model": z790_node.get("model", "qwen3:8b")},
+            "mlx_m3_36g": {"online": bool(m36_node.get("online", False)), "model": m36_node.get("model", "Qwen3.8-27B-4bit")},
+            "mlx_m3_16g": {"online": bool(m16_node.get("online", False)), "model": m16_node.get("model", "Qwen3.5-9B-4bit")},
+            "mac_cluster": mac_cluster_cache,
+            "comfyui": comfy_cache,
+            "cloud_compute": cloud_cache,
+            "llms": llms_live,
+            "llm_usage_summary": usage_stats.get("summary", {}),
+            "gantt_tasks": gantt_tasks[:16],
+            "completed_tasks": completed_tasks[:200],
+            "agents": agents,
+            "divisions": divisions_live,
+            "recent_events": recent_events,
+        }
+
+    def _serve_html_with_tokens(self, html_path: Path) -> None:
+        try:
+            html = html_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            self.send_json_response({"error": f"{html_path.name} read failed: {exc}"}, status=500)
+            return
+        html = html.replace("{{OPS_TOKEN}}", self._ops_token())
+        html = html.replace("{{HUD_REV}}", HUD_REV)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(html.encode("utf-8"))
+
+    def _ops_token(self) -> str:
+        """公開エッジ（ai-living-lab.pages.dev）の運営ゲート用トークン。
+        ローカルHUDからのみ渡す。解像順: 環境変数 SLA_OPS_TOKEN →
+        ai_company/config/credentials/ops.credentials.json（gitignore 済み）。"""
+        try:
+            return emdash_auth.ops_token()
+        except Exception:
+            return os.environ.get("SLA_OPS_TOKEN", "").strip()
+
+    def _provided_ops_tokens(self) -> list:
+        """HUD を操作できる運営者トークンの候補（平文は保存しない・ここで使い捨てる）。"""
+        cands: list = []
+        auth = self.headers.get("Authorization", "")
+        if auth.lower().startswith("bearer "):
+            cands.append(auth[7:].strip())
+        for key in ("x-ops-token", "ops_token"):
+            val = (self.headers.get(key) or "").strip()
+            if val:
+                cands.append(val)
+        cookie = self.headers.get("Cookie", "") or ""
+        for part in cookie.split(";"):
+            name, _, value = part.strip().partition("=")
+            if name in ("sla_ops", "ops_token") and value.strip():
+                cands.append(value.strip())
+        return [c.strip() for c in cands if c and c.strip()]
+
+    def _ops_authorized(self) -> dict:
+        """平文トークンは比較専用。期待値は SHA-256 ハッシュのみを使って照合する。"""
+        expected = ""
+        env_keys = ("SLA_OPS_TOKEN_SHA256", "OPS_TOKEN_SHA256")
+        for key in env_keys:
+            val = (os.environ.get(key) or "").strip()
+            if val:
+                expected = val.lower()
+                break
+        try:
+            creds = json.loads(CREDENTIALS_FILE.read_text(encoding="utf-8"))
+            expected = (creds.get("ops_token_sha256") or expected).lower()
+        except Exception:
+            pass
+        if not expected:
+            own = self._ops_token()
+            if own:
+                expected = hashlib.sha256(own.encode("utf-8")).hexdigest()
+        if not expected:
+            return {"ok": False, "reason": "期待ハッシュが見つからない（ops.credentials.json / 環境変数のどちらかが必要）"}
+        for token in self._provided_ops_tokens():
+            if hmac.compare_digest(hashlib.sha256(token.encode("utf-8")).hexdigest(), expected):
+                return {"ok": True, "reason": ""}
+        return {"ok": False, "reason": "トークン不一致（ヘッダーに Authorization: Bearer <ops_token> を付けてください）"}
+
+    def _spawn_restart(self):
+        """HUD 自身を再起動させる補助スクリプトを detached で起動する（git の書込操作はしない）。"""
+        helper = Path("/tmp/hud_restart_helper.py")
+        helper.write_text(RESTART_HELPER, encoding="utf-8")
+        subprocess.Popen(
+            [sys.executable, str(helper), str(REPO_ROOT), str(os.getpid()),
+             sys.executable, str(Path(__file__).resolve())],
+            start_new_session=True,
+            stdout=open("/tmp/hud_restart_helper.log", "ab"),
+            stderr=subprocess.STDOUT,
+        )
+
+    def _public_boundary_report(self, non_blocking: bool = False) -> dict:
+        """公開ページに運営機能の導線が混入していないかを HUD 側から検査する。
+        検査ロジックは共有スクリプト ai_company/scripts/check_public_boundary.py に置く。
+
+        外部サイトへ最大20秒×3回のHTTPを行うため、結果を TTL キャッシュする。
+        non_blocking=True のとき初回コールドキャッシュでも即応し、裏スレッドで更新する（/api/state のタイムアウト防止）。
+        """
+        import importlib.util
+
+        g = globals()
+        cache = g.get("_BOUNDARY_CACHE") or {"ts": 0.0, "data": None, "refreshing": False}
+        g["_BOUNDARY_CACHE"] = cache
+        now = time.time()
+        ttl = float(os.environ.get("HUD_BOUNDARY_TTL", "600"))
+        if cache["data"] is not None and (now - cache["ts"]) < ttl:
+            return cache["data"]
+
+        def _refresh():
+            try:
+                result = self._run_boundary_check()
+                cache["data"] = result
+                cache["ts"] = time.time()
+            finally:
+                cache["refreshing"] = False
+
+        if cache["data"] is None and not non_blocking:
+            cache["refreshing"] = True
+            _refresh()
+        elif not cache.get("refreshing"):
+            cache["refreshing"] = True
+            threading.Thread(target=_refresh, daemon=True).start()
+        return cache["data"] or {"ok": None, "pending": True}
+
+    def _run_boundary_check(self) -> dict:
+        import importlib.util
+
+        script = BASE_DIR / "scripts" / "check_public_boundary.py"
+        if not script.exists():
+            return {"ok": False, "error": f"boundary checker not found: {script}"}
+        spec = importlib.util.spec_from_file_location("sla_boundary", script)
+        if spec is None or spec.loader is None:
+            return {"ok": False, "error": "boundary checker could not be loaded"}
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        try:
+            return module.run_boundary_check()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+    def _motor_workbench_url(self) -> str:
+        """Motor Workbench (Port 8520) の『今応答している』URLを返す。
+        一般公開しない内部専用コンテンツなので、ダッシュボードからは必ずローカル側へ飛ばす。
+        NAS 側コンテナを優先し、起動していなければこの Mac の LAN URL へ退避する。"""
+        import socket as _sock
+        import time as _time
+        g = globals()
+        cache = g.get("_MOTOR_URL_CACHE")
+        if cache and (_time.time() - cache[0]) < 60:
+            return cache[1]
+        candidates = [
+            "http://127.0.0.1:8520",       # 同一ホスト (z790-al) 上で起動している場合
+            "http://192.168.2.11:8520",    # z790-al LAN URL
+            "http://100.86.91.70:8520",    # z790-al Tailscale URL
+            "http://192.168.2.100:8520",   # 旧 NAS フォールバック
+            "http://192.168.2.10:8520",    # 開発用 Mac フォールバック
+        ]
+        live = candidates[0]
+        for base in candidates:
+            host = base.split("//", 1)[1].split(":")[0]
+            try:
+                with _sock.create_connection((host, 8520), timeout=0.5):
+                    live = base
+                    break
+            except OSError:
+                continue
+        g["_MOTOR_URL_CACHE"] = (_time.time(), live)
+        return live
+
+    def get_divisions_data(self) -> dict:
+        """全8ラボのミッション、進捗、機能、最新記事一覧"""
+        divisions = [
+            {
+                "id": "smartailife",
+                "name": "くらしAIラボ",
+                "shortName": "くらしAI",
+                "color": "#4338ca",
+                "icon": "🐼",
+                "mission": "生成AIとローカルLLMを生活・実務の道具として使い倒すための実践的自動化アーキテクチャの確立",
+                "url": "https://ai-living-lab.pages.dev",
+                "features": ["自律エージェント運用", "ローカルLLM(Strata)連携", "ハードウェアハック", "AI文字起こし"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "Astro 5.x ＆ Cloudflare D1 統合", "done": True, "desc": "D1ハイブリッドデータベースとSSR移行完了"},
+                    {"phase": "Phase 2", "title": "Strata Z790 ＆ Hermes ACP 統合", "done": True, "desc": "自宅RTX 3060推論とHermes Agentタスク共有確立"},
+                    {"phase": "Phase 3", "title": "全8ラボスカウト＆EmDash自動入稿センター", "done": True, "desc": "自律発掘からコメント注入・D1即時公開まで完備"},
+                    {"phase": "Phase 4", "title": "自律型SEO分析＆自動リライトエンジン", "done": False, "desc": "検索トレンド動的検知と既存記事の自律更新"},
+                    {"phase": "Phase 5", "title": "YouTube Shorts＆X自動ポストの自律ループ", "done": False, "desc": "ブログ公開と同時にショート動画とSNSポスト全自動化"},
+                    {"phase": "Phase 6", "title": "行動解析に基づく自律リコメンド", "done": False, "desc": "読者の回遊動線に合わせた他のラボ相互案内"}
+                ]
+            },
+            {
+                "id": "aichi-high",
+                "name": "まなびラボ",
+                "shortName": "まなび",
+                "color": "#0284c7",
+                "icon": "🎓",
+                "mission": "愛知県公立・私立高校入試のデータ解析、倍率速報、内申点ボーダーと合格戦略の完全可視化",
+                "url": "https://ai-living-lab.pages.dev/divisions/aichi-high",
+                "features": ["公立・私立倍率速報", "内申点・当日点シミュレータ", "W出願組み合わせ判定", "自動入稿(承認不要)"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "W出願シミュレータ公開 & AdSense承認", "done": True, "desc": "複合選抜判定機実装とAdSense本番収益化達成"},
+                    {"phase": "Phase 2", "title": "私立無償化・学費シミュレータ追加", "done": True, "desc": "世帯年収別補助金・実質負担額計算ツール拡充"},
+                    {"phase": "Phase 3", "title": "承認不要 自律即時パブリッシング稼働", "done": True, "desc": "高校受験ニュースの自律スカウト・即時公開ライン確立"},
+                    {"phase": "Phase 4", "title": "2026年度最新進学希望倍率＆定員減速報分析", "done": False, "desc": "進路希望状況からの各校倍率変動自律解説"},
+                    {"phase": "Phase 5", "title": "全県模試ボーダーデータ連携・合否可能性マップ", "done": False, "desc": "内申点と当日点クロス集計による安全校判定"},
+                    {"phase": "Phase 6", "title": "私立推薦基準・特待生奨学金データベース", "done": False, "desc": "尾張・名古屋市内主要私立の推薦条件完全網羅"}
+                ]
+            },
+            {
+                "id": "toyotahome",
+                "name": "すまいラボ",
+                "shortName": "すまい",
+                "color": "#b45309",
+                "icon": "🏡",
+                "mission": "鉄骨ユニット工法の耐久性、スマートエアーズの実測光熱費、52Mフルローン返済のリアルな施主知見の体系化",
+                "url": "https://ai-living-lab.pages.dev/divisions/toyotahome",
+                "features": ["スマートエアーズ電気代実測", "ユニット工法耐震解析", "10年維持費シミュレータ", "オプション採用採否レビュー"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "52Mフルローン実録アーカイブ公開", "done": True, "desc": "18本の10年実録記事をD1/Pages化完了"},
+                    {"phase": "Phase 2", "title": "設備交換・メンテナンス時期台帳の整備", "done": True, "desc": "水回り・空調機器の更新費用プール指針策定"},
+                    {"phase": "Phase 3", "title": "スマートエアーズ年間電気代データベース化", "done": True, "desc": "全館空調の暖房・冷房別消費電力完全可視化"},
+                    {"phase": "Phase 4", "title": "10年目点検・外壁目地・防蟻見積もり検証", "done": False, "desc": "保証延長にかかる実費見積もりと相場比較公開"},
+                    {"phase": "Phase 5", "title": "鉄骨ユニット vs 他社（積水・ヘーベル）比較", "done": False, "desc": "工場生産ユニット工法の耐震性能・間取り制約比較"},
+                    {"phase": "Phase 6", "title": "オプション採用満足度ランキング公開", "done": False, "desc": "10年使って本当に元が取れた神設備の格付け"}
+                ]
+            },
+            {
+                "id": "wakwak-money",
+                "name": "お金のラボ",
+                "shortName": "お金",
+                "color": "#15803d",
+                "icon": "📈",
+                "mission": "住宅ローン返済と教育費ダブルピーク（夫47〜53歳）を克服し、100歳まで純資産プラスを維持するキャッシュフロー設計",
+                "url": "https://ai-living-lab.pages.dev/divisions/wakwak-money",
+                "features": ["100歳キャッシュフロー予測", "口座分離自動仕分けルール", "金利上昇耐性ストレステスト", "新NISA vs 繰上返済", "ふるさと納税・税額控除最適化"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "100歳キャッシュフロー数理モデル構築", "done": True, "desc": "夫42歳〜100歳教育費ピークと公的年金反映CF完成"},
+                    {"phase": "Phase 2", "title": "残高監視デーモン & リバランサー稼働", "done": True, "desc": "引き落とし前の口座残高不足アラート自動化"},
+                    {"phase": "Phase 3", "title": "三菱UFJ×SMBC口座分離ルール確立", "done": True, "desc": "生活決済とオルカン積立口座の完全分離ルール体系化"},
+                    {"phase": "Phase 4", "title": "夫47〜53歳教育費ダブルピーク耐久テスト", "done": False, "desc": "高校・大学重なり期の年間400万円支出乗り切り試算"},
+                    {"phase": "Phase 5", "title": "住宅ローン変動金利上昇ストレステスト", "done": False, "desc": "利上げに伴う返済増と繰上返済判断マップ公開"},
+                    {"phase": "Phase 6", "title": "Web版100歳CFシミュレータの一般公開", "done": False, "desc": "老後資金・教育費ピークを試算できるSPAツール公開"}
+                ]
+            },
+            {
+                "id": "nanbyo",
+                "name": "難病とからだラボ",
+                "shortName": "医療",
+                "color": "#be123c",
+                "icon": "🩺",
+                "mission": "好酸球性胃腸炎・重症喘息などの希少・指定難病当事者へ、医療費助成申請・生活QOL知見・最新医学論文を迅速に届ける",
+                "url": "https://ai-living-lab.pages.dev/divisions/nanbyo",
+                "features": ["医療費助成手続きナビ", "好酸球性胃腸炎生活知見", "抗体薬助成シミュレータ", "バイタル・服薬ログ管理"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "Note 15記事の自動インポート & Pages公開", "done": True, "desc": "好酸球性胃腸炎闘病記をPagesへ移譲完了"},
+                    {"phase": "Phase 2", "title": "特定医療費受給者証 申請チェックリスト", "done": True, "desc": "臨床調査個人票手順と自己負担上限管理票の解説公開"},
+                    {"phase": "Phase 3", "title": "重症難病当事者の就労・テレワークガイド", "done": False, "desc": "体調不良時の業務調整やオープン就労の実践知見"},
+                    {"phase": "Phase 4", "title": "最新抗体薬（デュピクセント等）助成併用試算", "done": False, "desc": "高額療養費と難病助成を組み合わせた実質負担額算出"},
+                    {"phase": "Phase 5", "title": "群発頭痛・激痛期対処と在宅酸素手配マニュアル", "done": False, "desc": "群発期の予防薬スケジュールと酸素濃縮器導入ノウハウ"},
+                    {"phase": "Phase 6", "title": "医師面談スムーズ化シートの提供", "done": False, "desc": "診察時間で症状変化を的確に伝えるレポート生成"}
+                ]
+            },
+            {
+                "id": "ai-hems",
+                "name": "でんきラボ",
+                "shortName": "でんき",
+                "color": "#0f766e",
+                "icon": "⚡",
+                "mission": "ニチコン14.9kWh蓄電池とECHONET LiteによるJIT深夜充電OSで、年間電気代30万円削減と買電ゼロ化を実現する",
+                "url": "https://ai-living-lab.pages.dev/divisions/ai-hems",
+                "features": ["JIT深夜充電アルゴリズム", "ECHONET Lite直接制御", "Wi-SUN Bルート瞬時電力", "卒FIT自家消費最適化"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "ニチコンTCP 3610＆HEMSプロトコル解析", "done": True, "desc": "ECHONET Lite仕様に基づき直接制御コード構築完了"},
+                    {"phase": "Phase 2", "title": "IP自動追従＆復旧ボタン実装", "done": True, "desc": "ネットワーク変動時の自動復旧とUIボタン配備完了"},
+                    {"phase": "Phase 3", "title": "JIT深夜充電アルゴリズム本番稼働", "done": True, "desc": "深夜16.3円帯に翌朝太陽光余剰を見越した最適充電"},
+                    {"phase": "Phase 4", "title": "卒FIT売電終了後のエコキュート昼間沸き上げシフト", "done": False, "desc": "余剰電力をエコキュートに振り向け買電ゼロ化"},
+                    {"phase": "Phase 5", "title": "年間電気代30万円削減の実測インフォグラフィック", "done": False, "desc": "買電・売電・蓄電池稼働実績を毎月自動図解化"},
+                    {"phase": "Phase 6", "title": "停電時自立運転全負荷切り替えガイダンス", "done": False, "desc": "非常時のIH・エコキュート・空調の負荷管理ガイド"}
+                ]
+            },
+            {
+                "id": "motor-paper",
+                "name": "モータ研究ラボ",
+                "shortName": "モータ",
+                "color": "#334155",
+                "icon": "⚙️",
+                "mission": "EV駆動用IPMSM・SynRMおよびSiCインバータに関する国内外の最新学術論文を自律収集・精読・技術解説する",
+                "url": self._motor_workbench_url(),
+                "localOnly": True,
+                "features": ["ArXiv・IEEE論文自律探索", "高調波鉄損・サージ解析", "希土類フリーモータ動向", "自動入稿(承認不要)"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "1,664件メタデータDB化 & NAS連携", "done": True, "desc": "NAS内PDF全文インデックスとPort 8520配備完了"},
+                    {"phase": "Phase 2", "title": "モータ技術用語体系・損失低減タクソノミ構築", "done": True, "desc": "IPMSM, SynRM, WF-FSMの専門用語マッピング辞書完成"},
+                    {"phase": "Phase 3", "title": "承認不要 自律即時パブリッシング稼働", "done": True, "desc": "ArXiv・IEEE論文の自動探索・精読・自動公開確立"},
+                    {"phase": "Phase 4", "title": "巻線界磁同期機（WF-FSM）深層サーベイ公開", "done": False, "desc": "ステータ界磁・回転子界磁のトルク密度向上論文解説"},
+                    {"phase": "Phase 5", "title": "SiCインバータ高dv/dtサージ電圧抑制の数理解析", "done": False, "desc": "高スイッチング周波数化に伴うモータ巻線絶縁設計"},
+                    {"phase": "Phase 6", "title": "効率マップ・磁気回路比較ビューアのWeb統合", "done": False, "desc": "論文中の効率等高線・トルクリプル波形をインタラクティブ表示"}
+                ]
+            },
+            {
+                "id": "hobby-labs",
+                "name": "ウルトラマンラボ",
+                "shortName": "ウルトラマン",
+                "color": "#dc2626",
+                "icon": "👾",
+                "mission": "ウルトラマンソフビ（怪獣・ヒーローシリーズ）の精巧な造形美解析およびウルトラマンカードゲーム（UCG）の環境攻略",
+                "url": "https://ai-living-lab.pages.dev/divisions/hobby-labs",
+                "features": ["怪獣ソフビ造形・塗装解析", "UCGカードゲーム環境攻略", "コレクション保護・展示術", "昭和・平成・令和ソフビ変遷"],
+                "roadmap": [
+                    {"phase": "Phase 1", "title": "カード検索ツール & ソフビ造形アーカイブ公開", "done": True, "desc": "UCG高速検索エンジンと初期ソフビ造形レビュー配備完了"},
+                    {"phase": "Phase 2", "title": "特撮ホビーから「ウルトラマン」へ専門改称", "done": True, "desc": "ソフビ＆カードゲーム特化のラボのリブランディング完了"},
+                    {"phase": "Phase 3", "title": "UCG最新ブースター環境デッキ（ティガ軸）分析", "done": False, "desc": "大会上位入賞デッキのテンポアドバンテージとプレイング公開"},
+                    {"phase": "Phase 4", "title": "歴代怪獣ソフビ（旧800 vs 現500）金型進化比較", "done": False, "desc": "縮小化に伴う造形ディテール・塗装省略とプロップ再現度検証"},
+                    {"phase": "Phase 5", "title": "ソフビ紫外線退色防止＆アクリルケース展示ガイド", "done": False, "desc": "退色・可塑剤ブリードを防ぐ最適な保管環境設計"},
+                    {"phase": "Phase 6", "title": "スマホカメラによるUCGデッキ画像認識・一括リスト化", "done": False, "desc": "実物カード写真からデッキレシピを即座にデジタル化"}
+                ]
+            }
+        ]
+        return {"status": "ok", "divisions": divisions}
+
+    # /api/file で読んでよいルート（これ以外は 403）。運営認証情報や .git は絶対に読ませない。
+    READABLE_ROOTS = ("pipeline/", "dashboard/", "01_content_scout/", "02_production/", "content/", "tools/")
+    FORBIDDEN_PARTS = ("config/", "credentials", ".git/", ".dev.vars", ".env", "secret",
+                       "approvals_state", "hud_audit")
+    ALLOWED_EDIT_EXTS = {".md", ".json", ".txt", ".html", ".svg", ".csv"}
+
+    @staticmethod
+    def _verified_ssl_ctx() -> ssl.SSLContext:
+        try:
+            import certifi
+            return ssl.create_default_context(cafile=certifi.where())
+        except Exception:
+            return ssl.create_default_context()
+
+    @classmethod
+    def _resolve_safe_path(cls, filepath: str, allowed_roots=None, allowed_exts=None, forbid_parts: bool = True) -> Path | None:
+        if not filepath or not isinstance(filepath, str) or filepath.startswith("-"):
+            return None
+        try:
+            p = Path(filepath).resolve()
+        except Exception:
+            return None
+        roots = [r.resolve() for r in (allowed_roots or (BASE_DIR, REPO_ROOT))]
+        rel_matched = None
+        for r in roots:
+            try:
+                rel_matched = p.relative_to(r)
+                break
+            except ValueError:
+                continue
+        if rel_matched is None:
+            return None
+        if forbid_parts:
+            rel_str = str(rel_matched).replace("\\", "/").lower()
+            if any(part in rel_str for part in cls.FORBIDDEN_PARTS):
+                return None
+            if any(part.startswith(".") for part in rel_matched.parts):
+                return None
+        if allowed_exts is not None and p.suffix.lower() not in allowed_exts:
+            return None
+        return p
+
+    def serve_file_content(self, filepath):
+        p = Path(filepath)
+        if not p.exists():
+            self.send_json_response({"error": "File not found"}, status=404)
+            return
+        try:
+            rel = str(p.resolve().relative_to(BASE_DIR.resolve()))
+        except ValueError:
+            self.send_json_response({"error": "対象がルート外です"}, status=403)
+            return
+        low = rel.lower()
+        if any(part in low for part in self.FORBIDDEN_PARTS) or not rel.startswith(self.READABLE_ROOTS):
+            self.send_json_response({"error": "このパスは読み取り許可されていません"}, status=403)
+            return
+        if p.suffix not in (".md", ".json", ".txt", ".svg", ".csv"):
+            self.send_json_response({"error": "許可された拡張子ではありません"}, status=403)
+            return
+        with open(p, "r", encoding="utf-8") as f:
+            content = f.read()
+        self.send_json_response({"path": rel, "content": content})
+
+    def send_json_response(self, data, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        # ローカル専用HUD。野良ページ経由で読ませない（CORSを開かない）
+        origin = self.headers.get("Origin", "")
+        allowed_origins = {"http://100.86.91.70:8899", "http://192.168.2.11:8899", "http://127.0.0.1:8899", "http://localhost:8899", "http://192.168.2.100:8899"}
+        self.send_header("Access-Control-Allow-Origin", origin if origin in allowed_origins else "http://100.86.91.70:8899")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-HUD-Rev", HUD_REV)
+        self.end_headers()
+        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
+
+def start_weekly_strategy_scheduler():
+    """
+    NAS Docker コンテナ内自律スケジューラ
+    毎週月曜日 06:00 (JST) に事業戦略部（GA4週次バッチ）を自動実行する
+    """
+    def loop():
+        global IS_PIPELINE_TICKING
+        last_executed_day = None
+        last_tick_ts = time.time()
+        day_tick_sec = int(os.environ.get("HUD_DAY_TICK_SEC", "180"))
+        night_tick_sec = int(os.environ.get("HUD_NIGHT_TICK_SEC", "1800"))
+        while True:
+            try:
+                now = datetime.datetime.now()
+                now_ts = time.time()
+                quiet_now = workload_policy.is_quiet_hours()
+                has_backlog = bool(
+                    (PIPELINE_PENDING.exists() and any(PIPELINE_PENDING.glob("*.json")))
+                    or (PIPELINE_IDEAS.exists() and any(PIPELINE_IDEAS.glob("*.md")))
+                )
+                interval_sec = night_tick_sec if quiet_now else (day_tick_sec if has_backlog else 900)
+                # 昼間に滞留があれば高頻度(既定3分)で次タスクを供給し、GPUアイドル時間を最小化する
+                if now_ts - last_tick_ts >= interval_sec:
+                    last_tick_ts = now_ts
+                    tick_script = BASE_DIR / "scripts" / "autonomous_pipeline_tick.py"
+                    if tick_script.exists():
+                        with PIPELINE_LOCK:
+                            already_running = IS_PIPELINE_TICKING or IS_PUBLISHING
+                            if not already_running:
+                                IS_PIPELINE_TICKING = True
+                        if not already_running:
+                            try:
+                                lim = "2" if quiet_now else "4"
+                                subprocess.run([sys.executable, str(tick_script), "--promote-limit", lim, "--approve-limit", lim], check=False)
+                            finally:
+                                with PIPELINE_LOCK:
+                                    IS_PIPELINE_TICKING = False
+                # 毎週月曜日 (weekday() == 0) の朝 06:00
+                today_str = now.strftime("%Y-%m-%d")
+                if now.weekday() == 0 and now.hour == 6 and now.minute == 0:
+                    if last_executed_day != today_str:
+                        last_executed_day = today_str
+                        print(f"[{now.strftime('%Y-%m-%d %H:%M:%S')}] 自律スケジューラ発火: 事業戦略部 GA4週次バッチを実行します")
+                        strat_engine = BASE_DIR / "00_strategy_ops" / "ga4_strategy_engine.py"
+                        if strat_engine.exists():
+                            subprocess.run([sys.executable, str(strat_engine)], check=False)
+            except Exception as e:
+                print(f"[!] スケジューラ例外: {e}")
+            time.sleep(30)
+
+    t = threading.Thread(target=loop, daemon=True, name="WeeklyStrategyScheduler")
+    t.start()
+    print("[+] 自律スケジューラ起動: 毎週月曜 06:00 JST 自動分析待機中")
+
+def run():
+    load_approvals()
+    PIPELINE_TRASH.mkdir(parents=True, exist_ok=True)
+    # 「消したのに再出現」したものを起動時にゴミ箱へ退避（復元可能・ログあり）。
+    # 無効化する場合のみ HUD_NO_RECONCILE=1 を渡す。
+    if os.environ.get("HUD_NO_RECONCILE", "").strip() not in ("1", "true"):
+        try:
+            res = reconcile_pipeline(dry_run=False)
+            if res["purged"]:
+                print(f"[+] 起動時整合: 重複 {len(res['purged'])} 件をゴミ箱へ退避しました")
+                for p in res["purged"][:12]:
+                    print(f"      - [{p['stage']}] {p['title']} ({', '.join(p['why'])})")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[!] 起動時整合をスキップ: {exc}")
+    if os.environ.get("HUD_NO_SCHEDULER", "").strip() not in ("1", "true"):
+        start_weekly_strategy_scheduler()
+    os.chdir(str(BASE_DIR / "dashboard"))
+    server_address = ("", PORT)
+    httpd = ThreadingHTTPServer(server_address, AICompanyHandler)
+    print(f"=====================================================")
+    print(f" Antigravity AIカンパニー 管理ダッシュボード起動中")
+    print(f" URL: http://localhost:{PORT}")
+    print(f" 母艦ディレクトリ: {BASE_DIR}")
+    print(f"=====================================================")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[!] サーバー停止")
+        httpd.server_close()
+
+if __name__ == "__main__":
+    run()

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📋 24時間 社員実績報告 | AI Company</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #141b26;
+      --border: #253349;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --warn: #fbbf24;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .stats { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    main {
+      max-width: 1380px;
+      margin: 16px auto 40px;
+      padding: 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.active { border-color: #2d6a4f; }
+    .card.warn { border-color: #7c5816; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .emp-info { display: flex; align-items: center; gap: 8px; }
+    .emp-icon { font-size: 20px; }
+    .emp-name { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .emp-role { font-size: 11px; color: var(--muted); }
+    .status-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .status-badge.active { background: rgba(74, 222, 128, 0.14); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .status-badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .status-badge.idle { background: rgba(148, 163, 184, 0.12); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.25); }
+    .metrics { display: flex; flex-wrap: wrap; gap: 6px; }
+    .metric-chip {
+      background: #0f1622;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .summary { font-size: 12px; color: #cbd5e1; }
+    .item-list {
+      margin-top: 4px;
+      border-top: 1px solid rgba(37, 51, 73, 0.65);
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .item-row {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      align-items: baseline;
+    }
+    .item-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .item-label { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty-items { font-size: 11px; color: #64748b; }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="preload" href="/assets/fonts/MPLUS3-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/design-system.css" />
+  <style>
+    :root { --bg: #181818; --panel: #1F1F1F; --border: #333333; --text: #F4F4F5; --muted: #8E8E96; --accent: #38BDF8; --green: #34D399; --warn: #FBBF24; --pink: #FB7185; }
+    body { font-family: var(--ds-sans); background: #181818; color: #F4F4F5; }
+    .card { border-radius: 16px; border-color: #333333; background: #1F1F1F; transition: border-color 220ms cubic-bezier(0.22,1,0.36,1), transform 220ms cubic-bezier(0.22,1,0.36,1); }
+    .card:hover { transform: translateY(-1px); border-color: #454545; }
+    .pill { border-radius: 8px; background: #272727; border-color: #333333; padding: 3px 9px; }
+    .btn { border-radius: 8px; background: #272727; border-color: #454545; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
+  <header class="ds-topbar">
+    <div class="ds-topbar-inner">
+      <div class="ds-brand">
+        <span class="ds-brand-mark" aria-hidden="true">📋</span>
+        <div>
+          <h1 style="margin:0;font-size:16px;font-weight:800;" class="ds-title-grad">過去24時間 社員実績報告</h1>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <span class="pill">稼働社員 <strong id="cntActive">-</strong></span>
+            <span class="pill">配信実行 <strong id="cntPub">-</strong></span>
+            <span class="pill">MP4生成 <strong id="cntVid">-</strong></span>
+            <span class="pill">カンバン完了 <strong id="cntKb">-</strong></span>
+            <span class="pill">更新 <strong id="lblUpdated">-</strong></span>
+          </div>
+        </div>
+      </div>
+      <nav class="ds-nav-pills" aria-label="主要ページナビゲーション"><a class="ds-nav-link" href="/">🏢 オフィスHUD</a><a class="ds-nav-link" href="/archive">📚 アーカイブ</a><a class="ds-nav-link active" href="/reports" aria-current="page">📋 24h実績</a><a class="ds-nav-link" href="/pipeline">⚡ パイプライン</a><a class="ds-nav-link" href="/kanban">📊 カンバン</a><a class="ds-nav-link" href="/drive">📁 Drive台帳</a></nav>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="ds-btn" id="btnRefresh">🔄 更新</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="grid" id="reportGrid"></div>
+  </main>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    async function loadReports(manual = false) {
+      const btn = document.getElementById("btnRefresh");
+      if (manual && btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ 更新中...";
+      }
+      try {
+        const res = await fetch(`/api/daily_reports?_t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        const sm = data.summary || {};
+        document.getElementById("cntActive").textContent = `${sm.active_employees ?? "-"}/${sm.total_employees ?? "-"}名`;
+        document.getElementById("cntPub").textContent = `${sm.articles_published_24h ?? 0}件`;
+        document.getElementById("cntVid").textContent = `${sm.videos_rendered_24h ?? 0}本`;
+        document.getElementById("cntKb").textContent = `${sm.kanban_done_24h ?? 0}件`;
+        document.getElementById("lblUpdated").textContent = data.updated_at || "-";
+
+        const grid = document.getElementById("reportGrid");
+        const reports = data.reports || [];
+        grid.innerHTML = reports.map(r => {
+          const stLbl = r.status === "active" ? "実績あり" : (r.status === "warn" ? "要確認" : "待機/0件");
+          const metricsHtml = (r.metrics || []).map(m => `<span class="metric-chip">${esc(m)}</span>`).join("");
+          const itemsHtml = (r.items && r.items.length)
+            ? r.items.map(it => `<div class="item-row"><span class="item-time">${esc(it.time)}</span><span class="item-label" title="${esc(it.label)}">${esc(it.label)}</span></div>`).join("")
+            : `<div class="empty-items">直近24時間の実績ログなし</div>`;
+          return `
+            <section class="card ${esc(r.status || "idle")}">
+              <div class="card-head">
+                <div class="emp-info">
+                  <span class="emp-icon">${esc(r.icon || "🤖")}</span>
+                  <div>
+                    <div class="emp-name">${esc(r.name)}</div>
+                    <div class="emp-role">${esc(r.role)}</div>
+                  </div>
+                </div>
+                <span class="status-badge ${esc(r.status || "idle")}">${stLbl}</span>
+              </div>
+              <div class="metrics">${metricsHtml}</div>
+              <div class="summary">${esc(r.summary)}</div>
+              <div class="item-list">${itemsHtml}</div>
+            </section>
+          `;
+        }).join("");
+
+        if (manual && btn) {
+          btn.textContent = "✅ 更新済";
+          setTimeout(() => { btn.textContent = "🔄 更新"; btn.disabled = false; }, 1200);
+        }
+      } catch (e) {
+        console.error(e);
+        if (manual && btn) {
+          btn.textContent = "⚠️ 失敗";
+          setTimeout(() => { btn.textContent = "🔄 更新"; btn.disabled = false; }, 1500);
+        }
+      }
+    }
+
+    document.getElementById("btnRefresh").addEventListener("click", () => loadReports(true));
+    loadReports(false);
+    setInterval(() => loadReports(false), 60000);
+  </script>
+</body>
+</html>

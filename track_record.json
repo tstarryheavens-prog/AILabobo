@@ -1,0 +1,176 @@
+{
+  "generated_at": "2026-11-15 11:39:03",
+  "days": [
+    {
+      "date": "2026-11-02",
+      "published": 31
+    },
+    {
+      "date": "2026-11-03",
+      "published": 0
+    },
+    {
+      "date": "2026-11-04",
+      "published": 6
+    },
+    {
+      "date": "2026-11-05",
+      "published": 0
+    },
+    {
+      "date": "2026-11-06",
+      "published": 0
+    },
+    {
+      "date": "2026-11-07",
+      "published": 5
+    },
+    {
+      "date": "2026-11-08",
+      "published": 3
+    },
+    {
+      "date": "2026-11-09",
+      "published": 0
+    },
+    {
+      "date": "2026-11-10",
+      "published": 13
+    },
+    {
+      "date": "2026-11-11",
+      "published": 0
+    },
+    {
+      "date": "2026-11-12",
+      "published": 0
+    },
+    {
+      "date": "2026-11-13",
+      "published": 0
+    },
+    {
+      "date": "2026-11-14",
+      "published": 0
+    },
+    {
+      "date": "2026-11-15",
+      "published": 3
+    }
+  ],
+  "totals": {
+    "articles_published": 232,
+    "last7": 16,
+    "prev7": 45,
+    "sites": {
+      "unknown": 35,
+      "aichi-high": 23,
+      "ai-hems": 21,
+      "hobby-labs": 19,
+      "nanbyo": 27,
+      "motor-paper": 51,
+      "wakwak-money": 18,
+      "toyotahome": 14,
+      "smartailife": 24
+    }
+  },
+  "kanban": {
+    "open": 542,
+    "done_total": 357,
+    "daily_done": {
+      "2026-11-14": 4,
+      "2026-11-13": 11,
+      "2026-11-12": 11,
+      "2026-11-11": 6,
+      "2026-11-10": 11,
+      "2026-11-09": 21,
+      "2026-11-08": 23,
+      "2026-11-07": 1,
+      "2026-11-05": 6,
+      "2026-11-04": 1,
+      "2026-11-03": 7,
+      "2026-11-02": 1,
+      "2026-11-01": 41,
+      "2026-10-31": 16
+    }
+  },
+  "deadline": {
+    "ok": true,
+    "done": 15,
+    "overdue": 10,
+    "upcoming": 10,
+    "on_time_rate": 43,
+    "overdue_items": [
+      {
+        "division": "モータ研究ラボ",
+        "title": "Deep Dive 1: WFFSM/WFSM高速界磁制御 論文精読",
+        "deadline": "2026-11-04",
+        "overdue_days": 11,
+        "progress": 80
+      },
+      {
+        "division": "くらしAIラボ",
+        "title": "Strata デュアルGPU (4070S + 3060) 自律経済性ルーター",
+        "deadline": "2026-11-05",
+        "overdue_days": 10,
+        "progress": 85
+      },
+      {
+        "division": "ウルトラマンラボ",
+        "title": "ウルトラマン カードゲーム（UCG）第9弾環境デッキ攻略",
+        "deadline": "2026-11-06",
+        "overdue_days": 9,
+        "progress": 70
+      },
+      {
+        "division": "でんきラボ",
+        "title": "卒FIT売電終了（31円→8.5円）個別エアコン・生活家電昼間自家消費シフト",
+        "deadline": "2026-11-07",
+        "overdue_days": 8,
+        "progress": 75
+      },
+      {
+        "division": "すまいラボ",
+        "title": "個別エアコン＆パッシブ換気季節別電気代実測インフォグラフィック",
+        "deadline": "2026-11-08",
+        "overdue_days": 7,
+        "progress": 70
+      },
+      {
+        "division": "難病とからだラボ",
+        "title": "生物学的製剤（デュピクセント・ヌーカラ）最新適応動向",
+        "deadline": "2026-11-09",
+        "overdue_days": 6,
+        "progress": 65
+      },
+      {
+        "division": "まなびラボ",
+        "title": "全県模試ボーダーデータ連携・合否可能性マップ",
+        "deadline": "2026-11-10",
+        "overdue_days": 5,
+        "progress": 60
+      },
+      {
+        "division": "モータ研究ラボ",
+        "title": "Deep Dive 2: 重希土類フリー磁石 ＆ フェライトSynRM",
+        "deadline": "2026-11-10",
+        "overdue_days": 5,
+        "progress": 60
+      },
+      {
+        "division": "Core Blockchain (XCB) 研究部",
+        "title": "CorePass DID 企業コンプライアンス ＆ KYB連携解析",
+        "deadline": "2026-11-11",
+        "overdue_days": 4,
+        "progress": 65
+      },
+      {
+        "division": "お金のラボ",
+        "title": "住宅ローン繰上返済 vs NISA複利運用 損益分岐点計算機",
+        "deadline": "2026-11-12",
+        "overdue_days": 3,
+        "progress": 50
+      }
+    ]
+  }
+}

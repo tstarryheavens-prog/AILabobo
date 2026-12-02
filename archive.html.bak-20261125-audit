@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📚 公開記事・動画・X一覧 | AI Company</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #141b26;
+      --border: #253349;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --pink: #f472b6;
+      --gold: #fbbf24;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      font-size: 13px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .stats { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: #1e293b; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .toolbar {
+      max-width: 1380px;
+      margin: 10px auto 6px;
+      padding: 0 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    input[type="search"], select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="search"]:focus, select:focus { border-color: var(--accent); }
+    input[type="search"] { min-width: 220px; }
+    main {
+      max-width: 1380px;
+      margin: 0 auto 36px;
+      padding: 0 14px;
+    }
+    .list-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 112px 104px 1fr 64px 74px 58px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(37, 51, 73, 0.55);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: rgba(56, 189, 248, 0.08); }
+    .date {
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .badge-lab {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      text-align: center;
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .col-link {
+      text-align: center;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .col-link.art { color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
+    .col-link.vid { color: var(--pink); border: 1px solid rgba(244, 114, 182, 0.35); background: rgba(244, 114, 182, 0.08); }
+    .col-link.xpost { color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); }
+    .col-link:hover { filter: brightness(1.2); }
+    .col-empty { text-align: center; color: #475569; font-size: 11px; }
+    @media (max-width: 780px) {
+      .row { grid-template-columns: 84px 1fr 56px 64px 48px; gap: 5px; padding: 6px 8px; }
+      .badge-lab { display: none; }
+    }
+
+    /* Modal Viewer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1040px, 96vw);
+      max-height: 92vh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-title { font-size: 14px; font-weight: 700; }
+    .modal-body {
+      padding: 0;
+      overflow: auto;
+      background: #070a10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-body iframe { width: 100%; height: 74vh; border: 0; background: #fff; }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+  </style>
+  <link rel="preload" href="/assets/fonts/MPLUS3-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/design-system.css" />
+  <style>
+    :root { --bg: #181818; --panel: #1F1F1F; --border: #333333; --text: #F4F4F5; --muted: #8E8E96; --accent: #38BDF8; --pink: #FB7185; --gold: #FBBF24; --green: #34D399; }
+    body { font-family: var(--ds-sans); background: #181818; color: #F4F4F5; }
+    .list-wrap { border-radius: 16px; border-color: #333333; background: #1F1F1F; }
+    .pill { border-radius: 8px; background: #272727; border-color: #333333; padding: 3px 9px; }
+    .btn { border-radius: 8px; background: #272727; border-color: #454545; padding: 6px 11px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">メインコンテンツへスキップ</a>
+  <header class="ds-topbar">
+    <div class="ds-topbar-inner">
+      <div class="ds-brand">
+        <span class="ds-brand-mark" aria-hidden="true">📚</span>
+        <div>
+          <h1 style="margin:0;font-size:16px;font-weight:800;" class="ds-title-grad">公開記事・YouTube・X 一覧</h1>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <span class="pill">計 <strong id="cntTotal">-</strong></span>
+            <span class="pill">📰 記事 <strong id="cntArticles">-</strong></span>
+            <span class="pill">🎬 動画 <strong id="cntVideos">-</strong></span>
+            <span class="pill">𝕏 X <strong id="cntX">-</strong></span>
+            <span class="pill">✨ Gemini <strong id="cntGemini">-</strong></span>
+            <span class="pill">更新 <strong id="lblUpdated">-</strong></span>
+          </div>
+        </div>
+      </div>
+      <nav class="ds-nav-pills" aria-label="主要ページナビゲーション"><a class="ds-nav-link" href="/">🏢 オフィスHUD</a><a class="ds-nav-link active" href="/archive" aria-current="page">📚 アーカイブ</a><a class="ds-nav-link" href="/reports">📋 24h実績</a><a class="ds-nav-link" href="/pipeline">⚡ パイプライン</a><a class="ds-nav-link" href="/kanban">📊 カンバン</a><a class="ds-nav-link" href="/drive">📁 Drive台帳</a></nav>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="ds-btn" id="btnRefresh">🔄 更新</button>
+        <a class="ds-btn" href="https://eosinophilicgastroenteritis-ege.pages.dev/ai-living-lab" target="_blank" rel="noopener">🌐 ポータル ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="filter-group" id="typeFilters">
+      <button class="btn active" data-type="all">すべて</button>
+      <button class="btn" data-type="article">📰 記事あり</button>
+      <button class="btn" data-type="video">🎬 動画/Shortsあり</button>
+      <button class="btn" data-type="x">𝕏 X投稿あり</button>
+      <button class="btn" data-type="gemini">✨ Gemini投稿</button>
+    </div>
+    <div class="filter-group">
+      <select id="labFilter"><option value="all">全ラボ</option></select>
+      <input type="search" id="searchBox" placeholder="タイトル・slug検索..." />
+    </div>
+  </section>
+
+  <main id="main-content">
+    <div class="list-wrap" id="archiveList"></div>
+    <div class="empty" id="emptyMsg" style="display:none;">該当する公開記事・動画がありません。</div>
+  </main>
+
+  <div class="modal-backdrop" id="viewerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">プレビュー</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a class="btn" id="modalExtLink" href="#" target="_blank" rel="noopener">🔗 新規タブ</a>
+          <button class="btn" id="modalClose">✕ 閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let allItems = [];
+    let typeFilter = "all";
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    async function loadArchive(forceRefresh = false) {
+      const btn = document.getElementById("btnRefresh");
+      if (forceRefresh && btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ 更新中...";
+      }
+      try {
+        const qs = forceRefresh ? `?refresh=1&_t=${Date.now()}` : `?_t=${Date.now()}`;
+        const res = await fetch(`/api/published_archive${qs}`, { cache: "no-store" });
+        const data = await res.json();
+        allItems = data.items || [];
+        document.getElementById("cntTotal").textContent = data.total ?? allItems.length;
+        document.getElementById("cntArticles").textContent = data.articles_count ?? "-";
+        document.getElementById("cntVideos").textContent = data.videos_count ?? "-";
+        document.getElementById("cntX").textContent = data.x_count ?? "-";
+        document.getElementById("cntGemini").textContent = data.gemini_count ?? "-";
+        document.getElementById("lblUpdated").textContent = data.updated_at || "-";
+
+        const labSel = document.getElementById("labFilter");
+        const prevLab = labSel.value;
+        const labMap = new Map();
+        allItems.forEach(i => { if (i.lab) labMap.set(i.lab, i.lab_name || i.lab); });
+        const labs = [...labMap.entries()].sort((a, b) => a[1].localeCompare(b[1], "ja"));
+        labSel.innerHTML = `<option value="all">全ラボ</option>` + labs.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
+        if (labMap.has(prevLab)) labSel.value = prevLab;
+
+        renderList();
+        if (forceRefresh && btn) {
+          btn.textContent = "✅ 更新済";
+          setTimeout(() => { btn.textContent = "🔄 更新"; btn.disabled = false; }, 1200);
+        }
+      } catch (e) {
+        console.error(e);
+        if (forceRefresh && btn) {
+          btn.textContent = "⚠️ 失敗";
+          setTimeout(() => { btn.textContent = "🔄 更新"; btn.disabled = false; }, 1500);
+        }
+      }
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const lab = document.getElementById("labFilter").value;
+      const filtered = allItems.filter(it => {
+        if (typeFilter === "article" && !it.article_url) return false;
+        if (typeFilter === "video" && !it.video_url) return false;
+        if (typeFilter === "x" && !it.x_url) return false;
+        if (typeFilter === "gemini" && !it.is_gemini) return false;
+        if (lab !== "all" && it.lab !== lab) return false;
+        if (q && !(it.title || "").toLowerCase().includes(q) && !(it.slug || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const list = document.getElementById("archiveList");
+      const empty = document.getElementById("emptyMsg");
+      if (!filtered.length) {
+        list.innerHTML = "";
+        list.style.display = "none";
+        empty.style.display = "block";
+        return;
+      }
+      list.style.display = "block";
+      empty.style.display = "none";
+      list.innerHTML = filtered.map((it, idx) => `
+        <div class="row" data-idx="${idx}" title="${esc(it.title)}">
+          <span class="date">${esc(it.date_display || "-")}</span>
+          <span class="badge-lab">${esc(it.lab_name || it.lab || "-")}</span>
+          <span class="row-title">${it.is_gemini ? `<span style="display:inline-block;padding:0 5px;margin-right:5px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(168,85,247,0.18);color:#d8b4fe;border:1px solid rgba(168,85,247,0.45);vertical-align:middle;">✨ Gemini</span>` : ""}${esc(it.title)}</span>
+          ${it.article_url ? `<a class="col-link art" href="${esc(it.article_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📰 記事</a>` : `<span class="col-empty">-</span>`}
+          ${it.video_url ? `<a class="col-link vid" href="${esc(it.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎬 動画</a>` : `<span class="col-empty">-</span>`}
+          ${it.x_url ? `<a class="col-link xpost" href="${esc(it.x_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">𝕏 X</a>` : `<span class="col-empty">-</span>`}
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".row").forEach((el, i) => {
+        el.addEventListener("click", () => openViewer(filtered[i]));
+      });
+    }
+
+    function openViewer(item) {
+      const modal = document.getElementById("viewerModal");
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+      const ext = document.getElementById("modalExtLink");
+      title.textContent = item.title || item.slug;
+      const targetUrl = item.article_url || item.video_url || item.url || "#";
+      ext.href = targetUrl;
+
+      if (!item.article_url && item.video_id) {
+        body.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(item.video_id)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="background:#000;"></iframe>`;
+      } else {
+        const useProxy = targetUrl.startsWith("https://ikomainagoyaaichihighschool.pages.dev/") || targetUrl.startsWith("https://mytoyotahomebottle.pages.dev/") || targetUrl.startsWith("https://ai-living-lab.pages.dev/");
+        const frameSrc = useProxy ? `/api/proxy_preview?url=${encodeURIComponent(targetUrl)}` : targetUrl;
+        body.innerHTML = `<iframe src="${esc(frameSrc)}"></iframe>`;
+      }
+      modal.classList.add("open");
+    }
+
+    function closeViewer() {
+      const modal = document.getElementById("viewerModal");
+      modal.classList.remove("open");
+      document.getElementById("modalBody").innerHTML = "";
+    }
+
+    document.querySelectorAll("#typeFilters button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        typeFilter = btn.dataset.type;
+        document.querySelectorAll("#typeFilters button").forEach(b => b.classList.toggle("active", b === btn));
+        renderList();
+      });
+    });
+    document.getElementById("labFilter").addEventListener("change", renderList);
+    document.getElementById("searchBox").addEventListener("input", renderList);
+    document.getElementById("btnRefresh").addEventListener("click", () => loadArchive(true));
+    document.getElementById("modalClose").addEventListener("click", closeViewer);
+    document.getElementById("viewerModal").addEventListener("click", (e) => {
+      if (e.target.id === "viewerModal") closeViewer();
+    });
+
+    loadArchive();
+    setInterval(() => loadArchive(false), 30000);
+  </script>
+</body>
+</html>

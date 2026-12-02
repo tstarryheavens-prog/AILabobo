@@ -1,0 +1,53 @@
+{
+  "synced_at": "2026-11-23T14:18:14.724045+00:00",
+  "sites": {
+    "aichi-high": {
+      "total": 49,
+      "latest": [
+        "aichi-high_20261123_191908",
+        "aichi-high_20261121_140041",
+        "aichi-high_20261121_072535"
+      ]
+    },
+    "smartailife": {
+      "total": 78,
+      "latest": [
+        "yasakani-history-and-architecture-2026",
+        "yasakani-rtx4070tis-home-gpu-cluster-benchmark-2026",
+        "smartailife_20261122_070116"
+      ]
+    },
+    "toyotahome": {
+      "total": 40,
+      "latest": [
+        "toyotahome_20261121_190440",
+        "toyotahome_20261121_070556",
+        "toyotahome_20261120_190501"
+      ]
+    },
+    "wakwak-money": {
+      "total": 34,
+      "latest": [
+        "wakwak-money_20261123_190134",
+        "wakwak-money_20261123_181756",
+        "wakwak-money_20261123_070159"
+      ]
+    },
+    "nanbyo": {
+      "total": 70,
+      "latest": [
+        "nanbyo_20261123_213822",
+        "nanbyo_20261123_183925",
+        "nanbyo_20261122_122459"
+      ]
+    },
+    "ai-hems": {
+      "total": 30,
+      "latest": [
+        "ai-hems_20261122_190124",
+        "ai-hems_20261120_190117",
+        "ai-hems_20261119_214628"
+      ]
+    }
+  }
+}

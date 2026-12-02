@@ -1,0 +1,459 @@
+[
+  {
+    "division_id": "smartailife",
+    "division_name": "くらしAIラボ",
+    "icon": "🐼",
+    "color": "#4338ca",
+    "tasks": [
+      {
+        "id": "sai-01",
+        "title": "Astro 5.x ＆ Cloudflare D1 統合基盤",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-01",
+        "end": "2026-10-20",
+        "deadline": "2026-10-20 (完了)",
+        "agent": "Antigravity Main",
+        "deliverable": "Cloudflare Pages + D1 ハイブリッドCMS稼働"
+      },
+      {
+        "id": "sai-02",
+        "title": "NAS Docker 自律稼働 ＆ Portainer復旧",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-25",
+        "end": "2026-10-29",
+        "deadline": "2026-10-29 (完了)",
+        "agent": "Antigravity Main",
+        "deliverable": "ポート8899常駐 & 24時間自律ループ確立"
+      },
+      {
+        "id": "sai-03",
+        "title": "Strata デュアルGPU (4070S + 3060) 自律経済性ルーター",
+        "status": "in_progress",
+        "progress": 85,
+        "start": "2026-10-26",
+        "end": "2026-11-05",
+        "deadline": "2026-11-05 (Q4第1週)",
+        "agent": "Strata Router Agent",
+        "deliverable": "0円推論比率90%超え・トークン節約テレメトリ"
+      },
+      {
+        "id": "sai-04",
+        "title": "自律型SEO分析 ＆ 検索トレンド動的リライト",
+        "status": "todo",
+        "progress": 20,
+        "start": "2026-11-06",
+        "end": "2026-11-20",
+        "deadline": "2026-11-20",
+        "agent": "SEO Autonomous Scout",
+        "deliverable": "Google Search Console API連携による順位改善"
+      }
+    ]
+  },
+  {
+    "division_id": "aichi-high",
+    "division_name": "まなびラボ",
+    "icon": "🎓",
+    "color": "#0284c7",
+    "tasks": [
+      {
+        "id": "aih-01",
+        "title": "W出願シミュレータ公開 ＆ AdSense本番収益化",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-05",
+        "end": "2026-10-22",
+        "deadline": "2026-10-22 (完了)",
+        "agent": "Exam Data Agent",
+        "deliverable": "複合選抜判定ツール & 広告枠配備"
+      },
+      {
+        "id": "aih-02",
+        "title": "2027年度募集人員減・定員改定の影響自律解説",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-25",
+        "end": "2026-10-28",
+        "deadline": "2026-10-28 (完了)",
+        "agent": "Scout Engine",
+        "deliverable": "840人定員減と旭丘・明和・瑞陵の倍率動向記事"
+      },
+      {
+        "id": "aih-03",
+        "title": "全県模試ボーダーデータ連携・合否可能性マップ",
+        "status": "in_progress",
+        "progress": 60,
+        "start": "2026-10-27",
+        "end": "2026-11-10",
+        "deadline": "2026-11-10 (模試公開期)",
+        "agent": "Simulation Worker",
+        "deliverable": "内申点×当日点クロス集計による判定ロジック"
+      },
+      {
+        "id": "aih-04",
+        "title": "私立推薦基準・特待生奨学金データベース整備",
+        "status": "todo",
+        "progress": 10,
+        "start": "2026-11-11",
+        "end": "2026-11-30",
+        "deadline": "2026-11-30 (三者懇談直前)",
+        "agent": "Data Pipeline",
+        "deliverable": "尾張・名東主要私立高校の特待生条件リスト"
+      }
+    ]
+  },
+  {
+    "division_id": "toyotahome",
+    "division_name": "すまいラボ",
+    "icon": "🏡",
+    "color": "#b45309",
+    "tasks": [
+      {
+        "id": "tyt-01",
+        "title": "52Mフルローン10年実録全18本完全アーカイブ化",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-10",
+        "end": "2026-10-25",
+        "deadline": "2026-10-25 (完了)",
+        "agent": "Editorial Agent",
+        "deliverable": "値引き527万・地盤補強・1日建方の施主本音記録"
+      },
+      {
+        "id": "tyt-02",
+        "title": "設備交換10年目台帳（個別エアコン・エコジョーズ寿命）",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-26",
+        "end": "2026-10-28",
+        "deadline": "2026-10-28 (完了)",
+        "agent": "Maintenance Engine",
+        "deliverable": "出湯回数上限アラート・2027年冷媒規制問題の解説"
+      },
+      {
+        "id": "tyt-03",
+        "title": "個別エアコン＆パッシブ換気季節別電気代実測インフォグラフィック",
+        "status": "in_progress",
+        "progress": 70,
+        "start": "2026-10-28",
+        "end": "2026-11-08",
+        "deadline": "2026-11-08 (初冬暖房期)",
+        "agent": "Infographic Generator",
+        "deliverable": "月別実測消費電力と快適性ヒートマップ"
+      },
+      {
+        "id": "tyt-04",
+        "title": "鉄骨ユニット工法の耐震等級3・リフォーム境界ガイド",
+        "status": "todo",
+        "progress": 15,
+        "start": "2026-11-10",
+        "end": "2026-11-25",
+        "deadline": "2026-11-25",
+        "agent": "Technical Writer",
+        "deliverable": "柱・梁の位置制限とDIY可能な内装範囲の図解"
+      }
+    ]
+  },
+  {
+    "division_id": "wakwak-money",
+    "division_name": "お金のラボ",
+    "icon": "💰",
+    "color": "#15803d",
+    "tasks": [
+      {
+        "id": "wkw-01",
+        "title": "100歳キャッシュフロー表 ＆ 二重教育費ピーク可視化",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-01",
+        "end": "2026-10-20",
+        "deadline": "2026-10-20 (完了)",
+        "agent": "Finance Engine",
+        "deliverable": "夫47-53歳教育費集中期の資産推移シミュレータ"
+      },
+      {
+        "id": "wkw-02",
+        "title": "NISA移管（Wealthnavi→Monex）＆ゼロカン徹底検証",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-28",
+        "end": "2026-10-29",
+        "deadline": "2026-10-29 (完了)",
+        "agent": "Financial Analyst",
+        "deliverable": "口座獲得競争と手数料ゼロ投資信託の裏側比較記事"
+      },
+      {
+        "id": "wkw-03",
+        "title": "住宅ローン繰上返済 vs NISA複利運用 損益分岐点計算機",
+        "status": "in_progress",
+        "progress": 50,
+        "start": "2026-10-29",
+        "end": "2026-11-12",
+        "deadline": "2026-11-12 (年末調整前)",
+        "agent": "Simulation Worker",
+        "deliverable": "金利上昇局面での最適返済比率チャート"
+      },
+      {
+        "id": "wkw-04",
+        "title": "子どもNISA（ジュニアNISA後継）18歳時点出口シミュレーション",
+        "status": "todo",
+        "progress": 0,
+        "start": "2026-11-15",
+        "end": "2026-12-05",
+        "deadline": "2026-12-05",
+        "agent": "Tax Analyst",
+        "deliverable": "非課税枠を最大化する教育資金贈与戦略"
+      }
+    ]
+  },
+  {
+    "division_id": "nanbyo",
+    "division_name": "難病とからだラボ",
+    "icon": "🩺",
+    "color": "#e11d48",
+    "tasks": [
+      {
+        "id": "nb-01",
+        "title": "EG好酸球性胃腸炎 闘病・服薬ポータル全64記事配備",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-01",
+        "end": "2026-10-28",
+        "deadline": "2026-10-28 (完了)",
+        "agent": "Medical Agent",
+        "deliverable": "Cloudflare Pages 独自ドメイン医療ポータル公開"
+      },
+      {
+        "id": "nb-02",
+        "title": "10年分生体データ3GB AI解析 第1話〜第5話 相互連動",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-28",
+        "end": "2026-10-29",
+        "deadline": "2026-10-29 (完了)",
+        "agent": "Data Pipeline",
+        "deliverable": "好酸球・CRP・服薬ログ相関分析の物語化"
+      },
+      {
+        "id": "nb-03",
+        "title": "生物学的製剤（デュピクセント・ヌーカラ）最新適応動向",
+        "status": "in_progress",
+        "progress": 65,
+        "start": "2026-10-28",
+        "end": "2026-11-09",
+        "deadline": "2026-11-09",
+        "agent": "Literature Scout",
+        "deliverable": "最新臨床試験データに基づく適応拡大レビュー"
+      },
+      {
+        "id": "nb-04",
+        "title": "指定難病受給者証 令和8年度更新・上限額特例マニュアル",
+        "status": "todo",
+        "progress": 20,
+        "start": "2026-11-10",
+        "end": "2026-11-28",
+        "deadline": "2026-11-28",
+        "agent": "Support Desk",
+        "deliverable": "高額難病治療継続者（軽症高額該当）の申請手順"
+      }
+    ]
+  },
+  {
+    "division_id": "ai-hems",
+    "division_name": "でんきラボ",
+    "icon": "⚡",
+    "color": "#ea580c",
+    "tasks": [
+      {
+        "id": "hms-01",
+        "title": "ECHONET Lite TCP/UDP通信 ＆ ニチコン14.9kWh連動",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-01",
+        "end": "2026-10-25",
+        "deadline": "2026-10-25 (完了)",
+        "agent": "HEMS Controller",
+        "deliverable": "Python自作コントローラ・リアルタイムテレメトリ"
+      },
+      {
+        "id": "hms-02",
+        "title": "JIT蓄電アルゴリズム本番稼働（深夜16.3円・買電36円）",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-20",
+        "end": "2026-10-28",
+        "deadline": "2026-10-28 (完了)",
+        "agent": "Energy OS Engine",
+        "deliverable": "翌日天候予測に基づく最適充電スケジューラ"
+      },
+      {
+        "id": "hms-03",
+        "title": "卒FIT売電終了（31円→8.5円）個別エアコン・生活家電昼間自家消費シフト",
+        "status": "in_progress",
+        "progress": 75,
+        "start": "2026-10-26",
+        "end": "2026-11-07",
+        "deadline": "2026-11-07 (暖房需要期)",
+        "agent": "IoT Agent",
+        "deliverable": "余剰PV発電による蓄電池フル活用＆個別空調自家消費制御"
+      },
+      {
+        "id": "hms-04",
+        "title": "年間電気代実質ゼロ化（買電収支）自動月次レポート",
+        "status": "todo",
+        "progress": 30,
+        "start": "2026-11-08",
+        "end": "2026-11-30",
+        "deadline": "2026-11-30",
+        "agent": "Reporting Engine",
+        "deliverable": "CSVログから自動生成される月次電気代レポート"
+      }
+    ]
+  },
+  {
+    "division_id": "motor-paper",
+    "division_name": "モータ研究ラボ",
+    "icon": "⚙️",
+    "color": "#334155",
+    "tasks": [
+      {
+        "id": "mtr-01",
+        "title": "1,664件学術論文メタデータDB化 ＆ 全自動承認公開",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-15",
+        "end": "2026-10-29",
+        "deadline": "2026-10-29 (完了)",
+        "agent": "Paper Harvester",
+        "deliverable": "IEEE/ArXiv論文の自動翻訳・EmDash即時公開"
+      },
+      {
+        "id": "mtr-02",
+        "title": "Deep Dive 1: WFFSM/WFSM高速界磁制御 論文精読",
+        "status": "in_progress",
+        "progress": 80,
+        "start": "2026-10-22",
+        "end": "2026-11-04",
+        "deadline": "2026-11-04",
+        "agent": "Hermes Agent Task",
+        "deliverable": "ステータ・ロータ界磁の損失分離と弱め界磁解析"
+      },
+      {
+        "id": "mtr-03",
+        "title": "Deep Dive 2: 重希土類フリー磁石 ＆ フェライトSynRM",
+        "status": "in_progress",
+        "progress": 60,
+        "start": "2026-10-24",
+        "end": "2026-11-10",
+        "deadline": "2026-11-10",
+        "agent": "Hermes Agent Task",
+        "deliverable": "脱ジスプロシウム磁石の耐熱減磁特性まとめ"
+      },
+      {
+        "id": "mtr-04",
+        "title": "Deep Dive 3: 800Vヘアピン巻線 ＆ SiCサージ絶縁設計",
+        "status": "in_progress",
+        "progress": 50,
+        "start": "2026-10-25",
+        "end": "2026-11-15",
+        "deadline": "2026-11-15",
+        "agent": "Hermes Agent Task",
+        "deliverable": "インバータ高dv/dtサージに対するPDIV絶縁評価"
+      }
+    ]
+  },
+  {
+    "division_id": "hobby-labs",
+    "division_name": "ウルトラマンラボ",
+    "icon": "👾",
+    "color": "#dc2626",
+    "tasks": [
+      {
+        "id": "hb-01",
+        "title": "オーナー関心フィルター（怪獣ソフビ・UCG）厳選公開",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-20",
+        "end": "2026-10-29",
+        "deadline": "2026-10-29 (完了)",
+        "agent": "Interest Filter Engine",
+        "deliverable": "ゾメラ、ティガ30thガタノゾーア、BP09第9弾の14本公開"
+      },
+      {
+        "id": "hb-02",
+        "title": "ウルトラマン カードゲーム（UCG）第9弾環境デッキ攻略",
+        "status": "in_progress",
+        "progress": 70,
+        "start": "2026-10-28",
+        "end": "2026-11-06",
+        "deadline": "2026-11-06 (発売直後速報)",
+        "agent": "Game Analyst",
+        "deliverable": "ブーストカードとカラーシステムのプレイング考察"
+      },
+      {
+        "id": "hb-03",
+        "title": "歴代怪獣ソフビ（旧800 vs 現500シリーズ）金型造形変遷史",
+        "status": "in_progress",
+        "progress": 40,
+        "start": "2026-10-29",
+        "end": "2026-11-18",
+        "deadline": "2026-11-18",
+        "agent": "Sculpt Reviewer",
+        "deliverable": "塗装省略・プロップ再現度と可塑剤ブリード防止策"
+      },
+      {
+        "id": "hb-04",
+        "title": "新作『ウルトラマンテオ』青き巨人のプロップ造形考察",
+        "status": "todo",
+        "progress": 25,
+        "start": "2026-11-05",
+        "end": "2026-11-25",
+        "deadline": "2026-11-25",
+        "agent": "Special Effects Desk",
+        "deliverable": "二宮崇監督・辻本貴則特技監督体制の映像美分析"
+      }
+    ]
+  },
+  {
+    "division_id": "core-xcb",
+    "division_name": "Core Blockchain (XCB) 研究部",
+    "icon": "💎",
+    "color": "#059669",
+    "tasks": [
+      {
+        "id": "xcb-01",
+        "title": "CoreGeeksEXp 記事アーカイブ ＆ 自動承認公開同期",
+        "status": "done",
+        "progress": 100,
+        "start": "2026-10-18",
+        "end": "2026-10-29",
+        "deadline": "2026-10-29 (完了)",
+        "agent": "Blockchain Sync",
+        "deliverable": "Ping Exchange法人取引・コミュニティ定点観測公開"
+      },
+      {
+        "id": "xcb-02",
+        "title": "CorePass DID 企業コンプライアンス ＆ KYB連携解析",
+        "status": "in_progress",
+        "progress": 65,
+        "start": "2026-10-27",
+        "end": "2026-11-11",
+        "deadline": "2026-11-11",
+        "agent": "Web3 Analyst",
+        "deliverable": "Web2/Web3ブリッジの分散IDセキュリティ評価"
+      },
+      {
+        "id": "xcb-03",
+        "title": "PoDE（分散型環境負荷低減マイニング）実測効率レポート",
+        "status": "todo",
+        "progress": 20,
+        "start": "2026-11-12",
+        "end": "2026-11-30",
+        "deadline": "2026-11-30",
+        "agent": "Mining Benchmark Worker",
+        "deliverable": "Ryzen Ecoモードでの消費電力対ハッシュレート検証"
+      }
+    ]
+  }
+]

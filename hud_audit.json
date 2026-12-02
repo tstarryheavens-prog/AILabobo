@@ -1,0 +1,2402 @@
+[
+  {
+    "at": "2026-11-27T13:31:56.219146",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_133150_aichi-high_9-3",
+    "detail": "pending -> trash/20261127133156__idea_20261127_133150_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T13:32:47.472952",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_133242_wakwak-money_topic",
+    "detail": "pending -> trash/20261127133247__idea_20261127_133242_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T13:33:38.719883",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_133336_ai-hems_jpea",
+    "detail": "pending -> trash/20261127133338__idea_20261127_133336_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T13:37:03.804836",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_133654_hobby-labs_60-m1-3-online",
+    "detail": "working -> trash/20261127133703__idea_20261127_133654_hobby-labs_60-m1-3-online.json"
+  },
+  {
+    "at": "2026-11-27T14:01:49.972542",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_140148_aichi-high_9-3",
+    "detail": "pending -> trash/20261127140149__idea_20261127_140148_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T14:02:51.481279",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_140242_toyotahome_topic",
+    "detail": "pending -> trash/20261127140251__idea_20261127_140242_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T14:03:42.729658",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_140335_wakwak-money_topic",
+    "detail": "pending -> trash/20261127140342__idea_20261127_140335_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T14:04:33.970418",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_140430_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127140433__idea_20261127_140430_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T14:05:35.481416",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_140531_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127140535__idea_20261127_140531_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T14:06:36.969697",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_140629_hobby-labs_60-m1-3-online",
+    "detail": "pending -> trash/20261127140636__idea_20261127_140629_hobby-labs_60-m1-3-online.json"
+  },
+  {
+    "at": "2026-11-27T14:31:54.302134",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_143147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127143154__idea_20261127_143147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T14:32:45.465856",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_143239_toyotahome_topic",
+    "detail": "pending -> trash/20261127143245__idea_20261127_143239_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T14:33:36.708141",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_143332_wakwak-money_topic",
+    "detail": "pending -> trash/20261127143336__idea_20261127_143332_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T14:35:39.728974",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_143533_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127143539__idea_20261127_143533_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T14:36:41.295699",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_143633_hobby-labs_60-m1-3-online",
+    "detail": "working -> trash/20261127143641__idea_20261127_143633_hobby-labs_60-m1-3-online.json"
+  },
+  {
+    "at": "2026-11-27T15:01:48.029759",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_150144_aichi-high_9-3",
+    "detail": "pending -> trash/20261127150148__idea_20261127_150144_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T15:02:39.227885",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_150236_toyotahome_7",
+    "detail": "pending -> trash/20261127150239__idea_20261127_150236_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T15:03:30.472014",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_150328_wakwak-money_topic",
+    "detail": "pending -> trash/20261127150330__idea_20261127_150328_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T15:04:31.968423",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_150429_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127150431__idea_20261127_150429_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T15:05:33.471172",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_150531_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127150533__idea_20261127_150531_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T15:06:35.054238",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_150630_hobby-labs_60-m1-3-online",
+    "detail": "working -> trash/20261127150635__idea_20261127_150630_hobby-labs_60-m1-3-online.json"
+  },
+  {
+    "at": "2026-11-27T15:31:51.980229",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_153148_aichi-high_9-3",
+    "detail": "pending -> trash/20261127153151__idea_20261127_153148_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T15:32:43.212599",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_153239_toyotahome_7",
+    "detail": "pending -> trash/20261127153243__idea_20261127_153239_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T15:35:37.469422",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_153533_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127153537__idea_20261127_153533_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T15:36:39.051088",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_153632_hobby-labs_60-m1-3-online",
+    "detail": "working -> trash/20261127153639__idea_20261127_153632_hobby-labs_60-m1-3-online.json"
+  },
+  {
+    "at": "2026-11-27T16:01:45.460747",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_160143_aichi-high_9-3",
+    "detail": "pending -> trash/20261127160145__idea_20261127_160143_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T16:02:36.728989",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_160235_toyotahome_7",
+    "detail": "pending -> trash/20261127160236__idea_20261127_160235_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T16:03:38.213907",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_160330_wakwak-money_4-300-75",
+    "detail": "pending -> trash/20261127160338__idea_20261127_160330_wakwak-money_4-300-75.json"
+  },
+  {
+    "at": "2026-11-27T16:04:39.717079",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_160432_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127160439__idea_20261127_160432_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T16:05:41.234949",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_160532_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127160541__idea_20261127_160532_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T16:06:32.477969",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_160631_hobby-labs_topic",
+    "detail": "pending -> trash/20261127160632__idea_20261127_160631_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T16:31:49.474421",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_163147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127163149__idea_20261127_163147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T16:32:40.728445",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_163239_wakwak-money_topic",
+    "detail": "pending -> trash/20261127163240__idea_20261127_163239_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T16:33:42.219597",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_163335_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127163342__idea_20261127_163335_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T16:34:43.733954",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_163436_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127163443__idea_20261127_163436_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T17:01:53.472014",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_170148_aichi-high_9-3",
+    "detail": "pending -> trash/20261127170153__idea_20261127_170148_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T17:02:44.732655",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_170240_toyotahome_topic",
+    "detail": "pending -> trash/20261127170244__idea_20261127_170240_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T17:03:46.215695",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_170336_wakwak-money_topic",
+    "detail": "pending -> trash/20261127170346__idea_20261127_170336_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T17:04:47.726718",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_170437_ai-hems_jpea",
+    "detail": "pending -> trash/20261127170447__idea_20261127_170437_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T17:05:49.223205",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_170539_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127170549__idea_20261127_170539_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T17:06:40.477643",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_170640_hobby-labs_topic",
+    "detail": "pending -> trash/20261127170640__idea_20261127_170640_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T17:31:57.459378",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_173147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127173157__idea_20261127_173147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T17:32:48.727220",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_173239_toyotahome_7",
+    "detail": "pending -> trash/20261127173248__idea_20261127_173239_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T17:33:39.969448",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_173335_wakwak-money_topic",
+    "detail": "pending -> trash/20261127173339__idea_20261127_173335_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T17:34:41.469529",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_173436_ai-hems_jpea",
+    "detail": "pending -> trash/20261127173441__idea_20261127_173436_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T17:35:42.967120",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_173537_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127173542__idea_20261127_173537_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T17:36:44.470958",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_173640_hobby-labs_topic",
+    "detail": "pending -> trash/20261127173644__idea_20261127_173640_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T18:02:01.472439",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_180151_aichi-high_9-3",
+    "detail": "pending -> trash/20261127180201__idea_20261127_180151_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T18:02:52.721859",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_180245_wakwak-money_topic",
+    "detail": "pending -> trash/20261127180252__idea_20261127_180245_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T18:03:43.975632",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_180342_ai-hems_jpea",
+    "detail": "pending -> trash/20261127180343__idea_20261127_180342_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T18:04:55.732181",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_180448_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127180455__idea_20261127_180448_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T18:05:57.223765",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_180548_hobby-labs_topic",
+    "detail": "pending -> trash/20261127180557__idea_20261127_180548_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T18:31:55.548714",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_183152_aichi-high_9-3",
+    "detail": "pending -> trash/20261127183155__idea_20261127_183152_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T18:32:46.804633",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_183245_toyotahome_7",
+    "detail": "pending -> trash/20261127183246__idea_20261127_183245_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T18:35:00.056062",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_183450_ai-hems_jpea",
+    "detail": "pending -> trash/20261127183500__idea_20261127_183450_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T18:36:01.554498",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_183555_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127183601__idea_20261127_183555_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T18:37:13.211142",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_183704_hobby-labs_topic",
+    "detail": "pending -> trash/20261127183713__idea_20261127_183704_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T19:01:49.300619",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_190147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127190149__idea_20261127_190147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T19:02:50.810769",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_190241_ai-hems_jpea",
+    "detail": "pending -> trash/20261127190250__idea_20261127_190241_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T19:03:41.993743",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_190335_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127190341__idea_20261127_190335_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T19:04:33.220713",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_190429_hobby-labs_topic",
+    "detail": "pending -> trash/20261127190433__idea_20261127_190429_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T19:31:53.253236",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_193148_aichi-high_9-3",
+    "detail": "pending -> trash/20261127193153__idea_20261127_193148_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T19:32:54.730070",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_193253_toyotahome_7",
+    "detail": "pending -> trash/20261127193254__idea_20261127_193253_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T19:34:57.723897",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_193453_ai-hems_jpea",
+    "detail": "pending -> trash/20261127193457__idea_20261127_193453_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T19:35:59.225772",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_193553_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127193559__idea_20261127_193553_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T19:36:50.475198",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_193650_hobby-labs_topic",
+    "detail": "pending -> trash/20261127193650__idea_20261127_193650_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T20:01:57.226351",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_200147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127200157__idea_20261127_200147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T20:02:48.461273",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_200238_toyotahome_7",
+    "detail": "pending -> trash/20261127200248__idea_20261127_200238_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T20:04:30.976613",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_200428_ai-hems_jpea",
+    "detail": "pending -> trash/20261127200430__idea_20261127_200428_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T20:05:32.459800",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_200529_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127200532__idea_20261127_200529_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T20:06:33.960374",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_200625_hobby-labs_topic",
+    "detail": "pending -> trash/20261127200633__idea_20261127_200625_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T20:31:50.970183",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_203147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127203150__idea_20261127_203147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T20:32:42.225378",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_203239_toyotahome_topic",
+    "detail": "pending -> trash/20261127203242__idea_20261127_203239_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T20:33:33.478926",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_203330_wakwak-money_topic",
+    "detail": "pending -> trash/20261127203333__idea_20261127_203330_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T20:34:34.965703",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_203425_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127203434__idea_20261127_203425_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T20:35:36.459978",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_203528_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127203536__idea_20261127_203528_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T20:36:27.723999",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_203623_hobby-labs_topic",
+    "detail": "pending -> trash/20261127203627__idea_20261127_203623_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T21:01:54.956657",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_210146_aichi-high_9-3",
+    "detail": "pending -> trash/20261127210154__idea_20261127_210146_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T21:02:46.216122",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_210237_toyotahome_7",
+    "detail": "pending -> trash/20261127210246__idea_20261127_210237_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T21:03:37.489601",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_210331_wakwak-money_topic",
+    "detail": "pending -> trash/20261127210337__idea_20261127_210331_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-27T21:04:28.727158",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_210427_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127210428__idea_20261127_210427_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T21:05:30.235688",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_210529_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127210530__idea_20261127_210529_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T21:06:31.728462",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_210626_hobby-labs_topic",
+    "detail": "pending -> trash/20261127210631__idea_20261127_210626_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T21:31:48.719525",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_213147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127213148__idea_20261127_213147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T21:32:50.233320",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_213240_toyotahome_topic",
+    "detail": "pending -> trash/20261127213250__idea_20261127_213240_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T21:34:32.733092",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_213427_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127213432__idea_20261127_213427_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T21:35:34.237694",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_213528_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127213534__idea_20261127_213528_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T21:36:25.470577",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_213624_hobby-labs_topic",
+    "detail": "pending -> trash/20261127213625__idea_20261127_213624_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T22:01:52.719230",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_220148_aichi-high_9-3",
+    "detail": "pending -> trash/20261127220152__idea_20261127_220148_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T22:03:45.476607",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_220336_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127220345__idea_20261127_220336_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T22:04:36.719972",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_220430_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127220436__idea_20261127_220430_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T22:05:27.990519",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_220527_hobby-labs_topic",
+    "detail": "pending -> trash/20261127220527__idea_20261127_220527_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T22:31:56.797100",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_223147_aichi-high_9-3",
+    "detail": "pending -> trash/20261127223156__idea_20261127_223147_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T22:32:47.973148",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_223238_toyotahome_topic",
+    "detail": "pending -> trash/20261127223247__idea_20261127_223238_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T22:34:30.487348",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_223426_ai-hems_jpea",
+    "detail": "pending -> trash/20261127223430__idea_20261127_223426_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-27T22:38:26.220973",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_223817_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127223826__idea_20261127_223817_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T23:07:18.483103",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_230717_aichi-high_9-3",
+    "detail": "pending -> trash/20261127230718__idea_20261127_230717_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T23:10:53.734913",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_231045_toyotahome_7",
+    "detail": "pending -> trash/20261127231053__idea_20261127_231045_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-27T23:14:28.985207",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_231425_wakwak-money_4-300-75",
+    "detail": "pending -> trash/20261127231428__idea_20261127_231425_wakwak-money_4-300-75.json"
+  },
+  {
+    "at": "2026-11-27T23:17:53.979608",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_231752_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127231753__idea_20261127_231752_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T23:21:29.238396",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_232129_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127232129__idea_20261127_232129_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T23:25:14.738451",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_232508_hobby-labs_topic",
+    "detail": "pending -> trash/20261127232514__idea_20261127_232508_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-27T23:37:22.500512",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_233719_aichi-high_9-3",
+    "detail": "pending -> trash/20261127233722__idea_20261127_233719_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-27T23:40:57.745554",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_234056_toyotahome_topic",
+    "detail": "pending -> trash/20261127234057__idea_20261127_234056_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-27T23:44:33.079290",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_234427_wakwak-money_4-300-75",
+    "detail": "pending -> trash/20261127234433__idea_20261127_234427_wakwak-money_4-300-75.json"
+  },
+  {
+    "at": "2026-11-27T23:48:18.494630",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_234810_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261127234818__idea_20261127_234810_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-27T23:51:53.736909",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_235146_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261127235153__idea_20261127_235146_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-27T23:55:28.986454",
+    "action": "reconcile_purge",
+    "target": "idea_20261127_235524_hobby-labs_topic",
+    "detail": "pending -> trash/20261127235528__idea_20261127_235524_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-28T00:07:05.992129",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_000700_aichi-high_9-3",
+    "detail": "pending -> trash/20261128000705__idea_20261128_000700_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-28T00:10:41.237862",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_001038_toyotahome_7",
+    "detail": "pending -> trash/20261128001041__idea_20261128_001038_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-28T00:17:31.756725",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_001728_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261128001731__idea_20261128_001728_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-28T00:21:17.251005",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_002108_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261128002117__idea_20261128_002108_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-28T00:24:52.483777",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_002452_hobby-labs_topic",
+    "detail": "pending -> trash/20261128002452__idea_20261128_002452_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-28T00:37:20.753438",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_003718_aichi-high_9-3",
+    "detail": "pending -> trash/20261128003720__idea_20261128_003718_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-28T00:40:55.987118",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_004051_toyotahome_7",
+    "detail": "pending -> trash/20261128004055__idea_20261128_004051_toyotahome_7.json"
+  },
+  {
+    "at": "2026-11-28T00:48:26.999722",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_004817_ai-hems_jpea",
+    "detail": "pending -> trash/20261128004826__idea_20261128_004817_ai-hems_jpea.json"
+  },
+  {
+    "at": "2026-11-28T00:52:12.505719",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_005203_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261128005212__idea_20261128_005203_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-28T00:55:47.740897",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_005545_hobby-labs_topic",
+    "detail": "pending -> trash/20261128005547__idea_20261128_005545_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-28T01:07:24.738253",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_010723_aichi-high_9-3",
+    "detail": "pending -> trash/20261128010724__idea_20261128_010723_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-28T01:14:45.495312",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_011441_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261128011445__idea_20261128_011441_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-28T01:18:31.012658",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_011822_hobby-labs_topic",
+    "detail": "pending -> trash/20261128011831__idea_20261128_011822_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-28T01:36:47.737463",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_013645_aichi-high_9-3",
+    "detail": "pending -> trash/20261128013647__idea_20261128_013645_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-28T01:40:33.228324",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_014025_toyotahome_topic",
+    "detail": "pending -> trash/20261128014033__idea_20261128_014025_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-28T01:44:18.749653",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_014409_wakwak-money_topic",
+    "detail": "pending -> trash/20261128014418__idea_20261128_014409_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-28T01:47:53.996358",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_014745_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261128014753__idea_20261128_014745_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-28T01:51:39.490711",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_015129_motor-paper_ev-edn-japan",
+    "detail": "pending -> trash/20261128015139__idea_20261128_015129_motor-paper_ev-edn-japan.json"
+  },
+  {
+    "at": "2026-11-28T01:55:04.491716",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_015502_hobby-labs_topic",
+    "detail": "pending -> trash/20261128015504__idea_20261128_015502_hobby-labs_topic.json"
+  },
+  {
+    "at": "2026-11-28T02:01:13.476359",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_020107_aichi-high_9-3",
+    "detail": "pending -> trash/20261128020113__idea_20261128_020107_aichi-high_9-3.json"
+  },
+  {
+    "at": "2026-11-28T02:01:44.217486",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_020137_toyotahome_topic",
+    "detail": "pending -> trash/20261128020144__idea_20261128_020137_toyotahome_topic.json"
+  },
+  {
+    "at": "2026-11-28T02:03:47.239091",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_020343_wakwak-money_topic",
+    "detail": "pending -> trash/20261128020347__idea_20261128_020343_wakwak-money_topic.json"
+  },
+  {
+    "at": "2026-11-28T02:07:32.720524",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_020728_ai-hems_nature-remo-e2-dr",
+    "detail": "pending -> trash/20261128020732__idea_20261128_020728_ai-hems_nature-remo-e2-dr.json"
+  },
+  {
+    "at": "2026-11-28T02:19:12.897351",
+    "action": "approve_worker",
+    "target": "idea_20261128_021112_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T02:54:07.797006",
+    "action": "approve_worker",
+    "target": "idea_20261128_024709_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T02:54:43.152674",
+    "action": "approve_worker",
+    "target": "idea_20261128_024727_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:12:04.076229",
+    "action": "approve_worker",
+    "target": "idea_20261128_030208_smartailife_understand-7-2-mcp-ai",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:14:27.060365",
+    "action": "approve_worker",
+    "target": "idea_20261128_030712_motor-paper_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:15:28.608560",
+    "action": "approve_worker",
+    "target": "idea_20261128_030655_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:16:55.088859",
+    "action": "approve_worker",
+    "target": "idea_20261128_030638_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:43:27.700601",
+    "action": "approve_worker",
+    "target": "idea_20261128_033146_smartailife_understand-7-2-mcp-ai-2026-1",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:43:53.524383",
+    "action": "approve_worker",
+    "target": "idea_20261128_033204_smartailife_mcp-cascadeur-2026-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:44:53.049670",
+    "action": "approve_worker",
+    "target": "idea_20261128_033757_motor-paper_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T03:45:17.392959",
+    "action": "approve_worker",
+    "target": "idea_20261128_033738_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:12:53.711586",
+    "action": "approve_worker",
+    "target": "idea_20261128_040203_smartailife_ai",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:14:20.422194",
+    "action": "approve_worker",
+    "target": "idea_20261128_040723_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:16:34.819596",
+    "action": "approve_worker",
+    "target": "idea_20261128_040146_smartailife_mcp-google-workspace",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:17:19.864398",
+    "action": "approve_worker",
+    "target": "idea_20261128_040457_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:18:38.500284",
+    "action": "approve_worker",
+    "target": "idea_20261128_040741_motor-paper_ev-2026-6in1-sic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:42:58.551999",
+    "action": "approve_worker",
+    "target": "idea_20261128_043356_wakwak-money_2026-0-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:43:47.695481",
+    "action": "approve_worker",
+    "target": "idea_20261128_043414_wakwak-money_nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:44:26.081482",
+    "action": "approve_worker",
+    "target": "idea_20261128_043217_aichi-high_9-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:44:52.693699",
+    "action": "approve_worker",
+    "target": "idea_20261128_043624_motor-paper_ev-sic-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T04:45:11.900923",
+    "action": "approve_worker",
+    "target": "idea_20261128_043641_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:16:29.615250",
+    "action": "approve_worker",
+    "target": "idea_20261128_051022_motor-paper_sic-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:16:50.979860",
+    "action": "approve_worker",
+    "target": "idea_20261128_aichi-high_bundle_c51505",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:19:12.448930",
+    "action": "approve_worker",
+    "target": "idea_20261128_wakwak-money_bundle_26e6ac",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:50:22.328784",
+    "action": "approve_worker",
+    "target": "idea_20261128_053913_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:50:40.522895",
+    "action": "approve_worker",
+    "target": "idea_20261128_053145_smartailife_mcp-google-workspace-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:50:52.342808",
+    "action": "approve_worker",
+    "target": "idea_20261128_053631_wakwak-money_nisa-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:51:04.331791",
+    "action": "approve_worker",
+    "target": "idea_20261128_053648_wakwak-money_0-nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:52:25.197781",
+    "action": "approve_worker",
+    "target": "idea_20261128_053337_aichi-high_2027",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:52:28.030452",
+    "action": "approve_worker",
+    "target": "idea_20261128_053948_motor-paper_sic-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T05:56:56.339264",
+    "action": "approve_worker",
+    "target": "idea_20261128_053930_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:15:55.123341",
+    "action": "approve_worker",
+    "target": "idea_20261128_060314_aichi-high_2027",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:16:59.429983",
+    "action": "approve_worker",
+    "target": "idea_20261128_060558_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:17:21.700035",
+    "action": "approve_worker",
+    "target": "idea_20261128_060907_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:17:58.053844",
+    "action": "approve_worker",
+    "target": "idea_20261128_060616_wakwak-money_0-nisa-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:18:24.205836",
+    "action": "approve_worker",
+    "target": "idea_20261128_060332_aichi-high_2027",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:45:56.623232",
+    "action": "approve_worker",
+    "target": "idea_20261128_063819_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:46:27.003766",
+    "action": "approve_worker",
+    "target": "idea_20261128_063307_aichi-high_2027",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:46:46.500731",
+    "action": "approve_worker",
+    "target": "idea_20261128_063558_wakwak-money_nisa-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:47:10.033930",
+    "action": "approve_worker",
+    "target": "idea_20261128_063203_smartailife_qwennote-a1-mcp",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:47:13.196081",
+    "action": "approve_worker",
+    "target": "idea_20261128_063319_aichi-high_720",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T06:48:18.398445",
+    "action": "approve_worker",
+    "target": "idea_20261128_063145_smartailife_mcp-workspace-cli-anthropic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T07:13:49.256352",
+    "action": "approve_worker",
+    "target": "idea_20261128_wakwak-money_bundle_5b8d13",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T07:14:42.574967",
+    "action": "approve_worker",
+    "target": "idea_20261128_motor-paper_bundle_31e930",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T07:43:28.217159",
+    "action": "approve_worker",
+    "target": "idea_20261128_motor-paper_bundle_34c7ae",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T07:44:53.480675",
+    "action": "approve_worker",
+    "target": "idea_20261128_074029_hobby-labs_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T08:14:13.637544",
+    "action": "approve_worker",
+    "target": "idea_20261128_wakwak-money_bundle_bd2384",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T08:14:44.477365",
+    "action": "approve_worker",
+    "target": "idea_20261128_080929_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T08:15:42.466578",
+    "action": "approve_worker",
+    "target": "idea_20261128_080947_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T08:17:14.455034",
+    "action": "approve_worker",
+    "target": "idea_20261128_080910_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T08:37:56.626684",
+    "action": "approve_worker",
+    "target": "idea_20261128_083437_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T09:08:26.275506",
+    "action": "approve_worker",
+    "target": "idea_20261128_090447_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T10:08:44.042607",
+    "action": "approve_worker",
+    "target": "idea_20261128_100515_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T11:09:45.822295",
+    "action": "approve_worker",
+    "target": "idea_20261128_110554_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T11:39:12.397100",
+    "action": "approve_worker",
+    "target": "idea_20261128_113409_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T11:41:08.566715",
+    "action": "approve_worker",
+    "target": "idea_20261128_113608_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T12:09:41.362311",
+    "action": "approve_worker",
+    "target": "idea_20261128_120610_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T13:08:33.463199",
+    "action": "approve_worker",
+    "target": "idea_20261128_130535_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T13:39:25.917475",
+    "action": "approve_worker",
+    "target": "idea_20261128_133600_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T14:09:16.822276",
+    "action": "approve_worker",
+    "target": "idea_20261128_140537_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T14:40:00.044290",
+    "action": "approve_worker",
+    "target": "idea_20261128_143342_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T15:39:31.855609",
+    "action": "approve_worker",
+    "target": "idea_20261128_153601_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T16:37:52.446999",
+    "action": "approve_worker",
+    "target": "idea_20261128_163457_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T18:39:08.543833",
+    "action": "approve_worker",
+    "target": "idea_20261128_183411_ai-hems_nature-hems-300",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T21:35:58.558344",
+    "action": "approve_worker",
+    "target": "idea_20261128_213236_ai-hems_nature-hems-300",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T22:15:27.595966",
+    "action": "reconcile_purge",
+    "target": "idea_20261128_smartailife_bundle_95303e",
+    "detail": "pending -> trash/20261128221527__idea_20261128_smartailife_bundle_95303e.json"
+  },
+  {
+    "at": "2026-11-28T22:43:11.443272",
+    "action": "approve_worker",
+    "target": "idea_20261128_223420_ai-hems_echonet-lite-aif-hems-iso-i",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T22:43:24.312968",
+    "action": "approve_worker",
+    "target": "idea_20261128_223514_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T22:43:44.142856",
+    "action": "approve_worker",
+    "target": "idea_20261128_223609_hobby-labs_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T23:09:30.509659",
+    "action": "approve_worker",
+    "target": "idea_20261128_230439_ai-hems_iso-iec14543-4-302-aif",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T23:11:40.199876",
+    "action": "approve_worker",
+    "target": "idea_20261128_230235_toyotahome_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T23:40:15.495210",
+    "action": "approve_worker",
+    "target": "idea_20261128_233052_smartailife_ai-understand-7-2-ai-mcp",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T23:40:21.807969",
+    "action": "approve_worker",
+    "target": "idea_20261128_233443_ai-hems_iso-hems",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T23:40:43.902173",
+    "action": "approve_worker",
+    "target": "idea_20261128_233328_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-28T23:41:10.266327",
+    "action": "approve_worker",
+    "target": "idea_20261128_233237_toyotahome_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:10:05.768141",
+    "action": "approve_worker",
+    "target": "idea_20261129_000447_ai-hems_hems-ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:10:47.800257",
+    "action": "approve_worker",
+    "target": "idea_20261129_000312_wakwak-money_2026-0-nisa-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:11:41.475986",
+    "action": "approve_worker",
+    "target": "idea_20261129_000103_smartailife_ai-google-workspace-mcp-goo",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:11:46.517701",
+    "action": "approve_worker",
+    "target": "idea_20261129_000456_ai-hems_hems-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:12:26.971465",
+    "action": "approve_worker",
+    "target": "idea_20261129_000110_smartailife_ai-understand-7-2-mcp",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:49:34.106658",
+    "action": "approve_worker",
+    "target": "idea_20261129_003420_wakwak-money_2026-nisa-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:51:36.181881",
+    "action": "approve_worker",
+    "target": "idea_20261129_003614_ai-hems_2026-jpea-hems-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:52:30.948681",
+    "action": "approve_worker",
+    "target": "idea_20261129_003112_smartailife_ai-mcp-google-workspace",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:52:51.579653",
+    "action": "approve_worker",
+    "target": "idea_20261129_003430_wakwak-money_nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:53:23.610310",
+    "action": "approve_worker",
+    "target": "idea_20261129_003606_ai-hems_nature-hems-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:53:44.105469",
+    "action": "approve_worker",
+    "target": "idea_20261129_003258_toyotahome_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T00:58:39.824360",
+    "action": "approve_worker",
+    "target": "idea_20261129_003715_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:15:58.193727",
+    "action": "approve_worker",
+    "target": "idea_20261129_010806_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:17:58.070976",
+    "action": "approve_worker",
+    "target": "idea_20261129_010127_smartailife_mcp-understand-2026-ai",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:18:55.617149",
+    "action": "approve_worker",
+    "target": "idea_20261129_010641_ai-hems_iso-iec14543-4-302-hems",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:19:08.101052",
+    "action": "approve_worker",
+    "target": "idea_20261129_010120_smartailife_google-workspace-mcp-qwenno",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:19:19.280555",
+    "action": "approve_worker",
+    "target": "idea_20261129_010509_wakwak-money_2026-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:19:35.820914",
+    "action": "approve_worker",
+    "target": "idea_20261129_010345_toyotahome_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:49:17.722624",
+    "action": "approve_worker",
+    "target": "idea_20261129_013701_ai-hems_nature-2026-hems-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:50:27.228062",
+    "action": "approve_worker",
+    "target": "idea_20261129_013711_ai-hems_iso-14543-4-302-hems-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:53:32.885280",
+    "action": "approve_worker",
+    "target": "idea_20261129_013842_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:54:03.572008",
+    "action": "approve_worker",
+    "target": "idea_20261129_013121_smartailife_ai-mcp-google-workspace-qwe",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:55:37.307683",
+    "action": "approve_worker",
+    "target": "idea_20261129_013113_smartailife_ai-google-workspace-mcp-goo",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:57:57.412698",
+    "action": "approve_worker",
+    "target": "idea_20261129_013510_wakwak-money_2026-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:58:09.040229",
+    "action": "approve_worker",
+    "target": "idea_20261129_013130_smartailife_ai-understand-7-2-anthropic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:58:59.391817",
+    "action": "approve_worker",
+    "target": "idea_20261129_013853_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T01:59:26.536975",
+    "action": "approve_worker",
+    "target": "idea_20261129_013335_toyotahome_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:02:15.165978",
+    "action": "approve_worker",
+    "target": "idea_20261129_013520_wakwak-money_0-2-0-2026-nisa-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:18:37.546567",
+    "action": "approve_worker",
+    "target": "idea_20261129_020446_wakwak-money_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:18:50.146128",
+    "action": "approve_worker",
+    "target": "idea_20261129_020823_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:20:44.085687",
+    "action": "approve_worker",
+    "target": "idea_20261129_020629_ai-hems_nature-ev-hems-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:21:01.851825",
+    "action": "approve_worker",
+    "target": "idea_20261129_020111_smartailife_google-workspace-mcp-qwenno",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:21:37.690764",
+    "action": "approve_worker",
+    "target": "idea_20261129_020815_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:21:56.685047",
+    "action": "approve_worker",
+    "target": "idea_20261129_020639_ai-hems_iso-iec14543-4-302-hems-202",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:44:22.560634",
+    "action": "approve_worker",
+    "target": "idea_20261129_023438_wakwak-money_2026-nisa-2-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:45:22.809914",
+    "action": "approve_worker",
+    "target": "idea_20261129_023112_smartailife_google-workspace-qwennote-a",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:45:40.887988",
+    "action": "approve_worker",
+    "target": "idea_20261129_023602_ai-hems_nature-ev-hems-300",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T02:47:29.629633",
+    "action": "approve_worker",
+    "target": "idea_20261129_023843_hobby-labs_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T03:17:09.062732",
+    "action": "approve_worker",
+    "target": "idea_20261129_030618_ai-hems_iso-remo-e2-2026-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T03:18:20.452687",
+    "action": "approve_worker",
+    "target": "idea_20261129_030609_ai-hems_2026-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T03:20:17.792956",
+    "action": "approve_worker",
+    "target": "idea_20261129_030601_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T03:20:46.957357",
+    "action": "approve_worker",
+    "target": "idea_20261129_030111_smartailife_ai-google-workspace-mcp-qwe",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T03:21:50.308433",
+    "action": "approve_worker",
+    "target": "idea_20261129_030431_wakwak-money_2026-nisa-2-0-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T03:25:29.019907",
+    "action": "approve_worker",
+    "target": "idea_20261129_030757_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:02:35.006735",
+    "action": "approve_worker",
+    "target": "idea_20261129_wakwak-money_bundle_f2625f",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:03:52.412538",
+    "action": "approve_worker",
+    "target": "idea_20261129_035514_motor-paper_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:30:37.293159",
+    "action": "approve_worker",
+    "target": "idea_20261129_040103_smartailife_2026-mcp-google-workspace-c",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:32:58.696000",
+    "action": "approve_worker",
+    "target": "idea_20261129_041448_ai-hems_nature-echonet-aif-2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:33:51.030489",
+    "action": "approve_worker",
+    "target": "idea_20261129_041106_wakwak-money_2026-nisa-2-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:34:46.541992",
+    "action": "approve_worker",
+    "target": "idea_20261129_040131_smartailife_understand-7-2-google-works",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:34:54.118727",
+    "action": "approve_worker",
+    "target": "idea_20261129_041802_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:36:02.675178",
+    "action": "approve_worker",
+    "target": "idea_20261129_041134_wakwak-money_0-nisa-3-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:36:39.506306",
+    "action": "approve_worker",
+    "target": "idea_20261129_040037_smartailife_ai-google-workspace-mcp-goo",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:50:34.482618",
+    "action": "approve_worker",
+    "target": "idea_20261129_043429_ai-hems_hems-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:55:29.273603",
+    "action": "approve_worker",
+    "target": "idea_20261129_043325_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:55:59.658192",
+    "action": "approve_worker",
+    "target": "idea_20261129_043232_toyotahome_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:57:31.447338",
+    "action": "approve_worker",
+    "target": "idea_20261129_043056_smartailife_google-workspace-mcp-cli-mcp",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T04:59:39.139673",
+    "action": "approve_worker",
+    "target": "idea_20261129_043226_toyotahome_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:00:15.084531",
+    "action": "approve_worker",
+    "target": "idea_20261129_043435_ai-hems_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:00:24.972934",
+    "action": "approve_worker",
+    "target": "idea_20261129_043102_smartailife_qwennote-a1-understand-7-2-m",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:01:05.352690",
+    "action": "approve_worker",
+    "target": "idea_20261129_043318_wakwak-money_nisa-2-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:01:25.323104",
+    "action": "approve_worker",
+    "target": "idea_20261129_043749_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:01:54.510303",
+    "action": "approve_worker",
+    "target": "idea_20261129_043724_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:33:19.293386",
+    "action": "approve_worker",
+    "target": "idea_20261129_052415_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:33:32.954743",
+    "action": "approve_worker",
+    "target": "idea_20261129_052441_motor-paper_ev-180kw",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:44:20.127087",
+    "action": "approve_worker",
+    "target": "idea_20261129_wakwak-money_bundle_dbfc55",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:46:48.548754",
+    "action": "approve_worker",
+    "target": "idea_20261129_053106_smartailife_qwennote-a1-understand-7-2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:47:16.190617",
+    "action": "approve_worker",
+    "target": "idea_20261129_053408_ai-hems_iso-iec14543-4-302-echonet-a",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:48:28.654925",
+    "action": "approve_worker",
+    "target": "idea_20261129_053504_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:49:06.119204",
+    "action": "approve_worker",
+    "target": "idea_20261129_053402_ai-hems_nature-dr-hems-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:49:52.922509",
+    "action": "approve_worker",
+    "target": "idea_20261129_053309_wakwak-money_nisa-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:49:58.469790",
+    "action": "approve_worker",
+    "target": "idea_20261129_053055_smartailife_google-workspace-mcp-underst",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:50:33.568741",
+    "action": "approve_worker",
+    "target": "idea_20261129_053457_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T05:51:38.085926",
+    "action": "approve_worker",
+    "target": "idea_20261129_053303_wakwak-money_2026-11-nisa-2-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T06:41:55.374197",
+    "action": "approve_worker",
+    "target": "idea_20261129_motor-paper_bundle_180249",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:36:23.155761",
+    "action": "approve_worker",
+    "target": "idea_20261129_071237_ai-hems_iso-2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:41:04.814145",
+    "action": "approve_worker",
+    "target": "idea_20261129_070917_wakwak-money_2026-nisa-2-0-3-0",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:41:20.899715",
+    "action": "approve_worker",
+    "target": "idea_20261129_070309_smartailife_ai-google-workspace-mcp-goo",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:42:23.607610",
+    "action": "approve_worker",
+    "target": "idea_20261129_070658_toyotahome_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:42:52.444429",
+    "action": "approve_worker",
+    "target": "idea_20261129_070335_smartailife_google-workspace-mcp-ai-202",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:43:06.346605",
+    "action": "approve_worker",
+    "target": "idea_20261129_070353_smartailife_qwennote-a1-understand-7-2-a",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:44:08.386993",
+    "action": "approve_worker",
+    "target": "idea_20261129_070706_toyotahome_2026-vs",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:46:22.357065",
+    "action": "approve_worker",
+    "target": "idea_20261129_071218_ai-hems_nature-echonet-aif-2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:46:52.600608",
+    "action": "approve_worker",
+    "target": "idea_20261129_070931_wakwak-money_nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T07:47:13.173736",
+    "action": "approve_worker",
+    "target": "idea_20261129_071528_motor-paper_10",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:13:36.116526",
+    "action": "approve_worker",
+    "target": "idea_20261129_080011_motor-paper_180kw-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:17:09.957136",
+    "action": "approve_worker",
+    "target": "idea_20261129_080020_motor-paper_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:19:40.408098",
+    "action": "approve_worker",
+    "target": "idea_20261129_toyotahome_bundle_70d214",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:22:40.020939",
+    "action": "approve_worker",
+    "target": "idea_20261129_080100_smartailife_understand-7-2-ai",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:24:34.609972",
+    "action": "approve_worker",
+    "target": "idea_20261129_080105_smartailife_mcp-workspace",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:28:29.899758",
+    "action": "approve_worker",
+    "target": "idea_20261129_wakwak-money_bundle_eaed0b",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T08:31:13.856408",
+    "action": "approve_worker",
+    "target": "idea_20261129_motor-paper_bundle_180249",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T09:19:47.389996",
+    "action": "approve_worker",
+    "target": "idea_20261129_091656_hobby-labs_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T11:57:26.872538",
+    "action": "approve_worker",
+    "target": "idea_20261129_ai-hems_bundle_3eaf70",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T11:57:59.274700",
+    "action": "approve_worker",
+    "target": "idea_20261129_toyotahome_bundle_5c1973",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T11:58:15.501952",
+    "action": "approve_worker",
+    "target": "idea_20261129_wakwak-money_bundle_5b8d13",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T12:23:32.769964",
+    "action": "approve_worker",
+    "target": "idea_20261129_121506_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T12:47:43.060308",
+    "action": "approve_worker",
+    "target": "idea_20261129_123926_motor-paper_2026-ev-180kw",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-29T22:40:34.777696",
+    "action": "approve_worker",
+    "target": "idea_20261129_223511_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T00:47:24.807773",
+    "action": "approve_worker",
+    "target": "idea_20261130_003328_wakwak-money_3-web",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T01:21:06.225611",
+    "action": "approve_worker",
+    "target": "idea_20261130_011011_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T01:50:55.844677",
+    "action": "approve_worker",
+    "target": "idea_20261130_014030_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T02:19:41.413277",
+    "action": "approve_worker",
+    "target": "idea_20261130_021214_motor-paper_vs-2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T02:49:54.531150",
+    "action": "approve_worker",
+    "target": "idea_20261130_024132_motor-paper_vs-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T03:16:15.960630",
+    "action": "approve_worker",
+    "target": "idea_20261130_030559_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T03:19:46.557380",
+    "action": "approve_worker",
+    "target": "idea_20261130_030951_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T03:52:53.448286",
+    "action": "approve_worker",
+    "target": "idea_20261130_033614_wakwak-money_2026-0-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T04:16:35.999121",
+    "action": "approve_worker",
+    "target": "idea_20261130_040438_wakwak-money_2026-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T04:56:05.920347",
+    "action": "approve_worker",
+    "target": "idea_20261130_044052_wakwak-money_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T05:14:21.618858",
+    "action": "approve_worker",
+    "target": "idea_20261130_050448_wakwak-money_2026-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T05:42:51.961317",
+    "action": "approve_worker",
+    "target": "idea_20261130_hobby-labs_8a42aa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T05:45:25.363024",
+    "action": "approve_worker",
+    "target": "idea_20261130_053209_smartailife_ai-mcp-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T05:45:57.008128",
+    "action": "approve_worker",
+    "target": "idea_20261130_053351_wakwak-money_nisa-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T05:46:43.452524",
+    "action": "approve_worker",
+    "target": "idea_20261130_053510_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T05:48:13.611515",
+    "action": "approve_worker",
+    "target": "idea_20261130_053357_wakwak-money_nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:20:35.048100",
+    "action": "approve_worker",
+    "target": "idea_20261130_060913_wakwak-money_2026-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:21:13.154803",
+    "action": "approve_worker",
+    "target": "idea_20261130_061440_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:21:33.417494",
+    "action": "approve_worker",
+    "target": "idea_20261130_060107_smartailife_mcp-unsloth-desktop-llm-adob",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:46:33.081377",
+    "action": "approve_worker",
+    "target": "idea_20261130_063541_wakwak-money_2026-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:49:15.661478",
+    "action": "approve_worker",
+    "target": "idea_20261130_063933_motor-paper_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:49:58.440667",
+    "action": "approve_worker",
+    "target": "idea_20261130_063919_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:51:42.788536",
+    "action": "approve_worker",
+    "target": "idea_20261130_063201_smartailife_mcp-ai-3-adobe-marketo-googl",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T06:54:06.369598",
+    "action": "approve_worker",
+    "target": "idea_20261130_wakwak-money_f45327",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T07:21:03.274001",
+    "action": "approve_worker",
+    "target": "idea_20261130_071353_motor-paper_2026-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T12:42:35.950516",
+    "action": "approve_worker",
+    "target": "idea_20261130_123354_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T13:40:02.908203",
+    "action": "approve_worker",
+    "target": "idea_20261130_133328_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T13:43:10.440907",
+    "action": "approve_worker",
+    "target": "idea_20261130_133637_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T15:47:35.743026",
+    "action": "approve_worker",
+    "target": "idea_20261130_153902_motor-paper_unmix-drift-vs",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T15:49:25.615711",
+    "action": "approve_worker",
+    "target": "idea_20261130_motor-paper_f903bc",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T17:11:03.175450",
+    "action": "approve_worker",
+    "target": "idea_20261130_170721_motor-paper_multiverse-ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T17:16:26.859749",
+    "action": "approve_worker",
+    "target": "idea_20261130_motor-paper_d66f16",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T18:42:22.579646",
+    "action": "approve_worker",
+    "target": "idea_20261130_smartailife_d5bc2a",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T23:11:16.571083",
+    "action": "approve_worker",
+    "target": "idea_20261130_230052_smartailife_ai-mcp-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-11-30T23:44:02.194680",
+    "action": "approve_worker",
+    "target": "idea_20261130_233413_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T01:16:00.605132",
+    "action": "approve_worker",
+    "target": "idea_20261201_010327_wakwak-money_3-web",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T01:48:47.228927",
+    "action": "approve_worker",
+    "target": "idea_20261201_013544_wakwak-money_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T01:49:29.106897",
+    "action": "approve_worker",
+    "target": "idea_20261201_014046_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:15:17.192737",
+    "action": "approve_worker",
+    "target": "idea_20261201_020426_wakwak-money_vs-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:15:18.328734",
+    "action": "approve_worker",
+    "target": "idea_20261201_020601_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:17:22.936119",
+    "action": "approve_worker",
+    "target": "idea_20261201_020802_motor-paper_2026-ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:57:17.675174",
+    "action": "approve_worker",
+    "target": "idea_20261201_024709_ai-hems_dr-remo-e2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:57:55.426924",
+    "action": "approve_worker",
+    "target": "idea_20261201_024742_ai-hems_hems-300",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:58:11.588074",
+    "action": "approve_worker",
+    "target": "idea_20261201_025109_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T02:58:24.819110",
+    "action": "approve_worker",
+    "target": "idea_20261201_024204_wakwak-money_2026-0-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:27:37.487055",
+    "action": "approve_worker",
+    "target": "idea_20261201_031309_ai-hems_2026-echonet-lite-aif-remo",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:27:47.203245",
+    "action": "approve_worker",
+    "target": "idea_20261201_031650_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:28:43.958884",
+    "action": "approve_worker",
+    "target": "idea_20261201_030914_wakwak-money_vs-0-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:28:54.105625",
+    "action": "approve_worker",
+    "target": "idea_20261201_030859_wakwak-money_2026-0-nisa",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:30:59.939849",
+    "action": "approve_worker",
+    "target": "idea_20261201_031338_ai-hems_2026-echonet-aif-hems",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:57:33.582757",
+    "action": "approve_worker",
+    "target": "idea_20261201_034435_wakwak-money_0-nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T03:59:08.629980",
+    "action": "approve_worker",
+    "target": "idea_20261201_034810_ai-hems_2026-remo-e2-aif-dr-2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T04:00:46.448510",
+    "action": "approve_worker",
+    "target": "idea_20261201_035131_motor-paper_2026-ev-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T04:01:07.892795",
+    "action": "approve_worker",
+    "target": "idea_20261201_034330_wakwak-money_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T04:18:13.031850",
+    "action": "approve_worker",
+    "target": "idea_20261201_040416_wakwak-money_vs-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T04:19:38.273801",
+    "action": "approve_worker",
+    "target": "idea_20261201_040717_ai-hems_remo-e2-2026-dr-3",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T04:19:51.699146",
+    "action": "approve_worker",
+    "target": "idea_20261201_040643_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T04:22:20.037784",
+    "action": "approve_worker",
+    "target": "idea_20261201_040700_ai-hems_2026-remo-e2-aif-dr-2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:03:50.801106",
+    "action": "approve_worker",
+    "target": "idea_20261201_044249_wakwak-money_2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:04:56.451180",
+    "action": "approve_worker",
+    "target": "idea_20261201_045020_ai-hems_2026-300-hems",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:06:18.532603",
+    "action": "approve_worker",
+    "target": "idea_20261201_045401_motor-paper_2026-ev-2026-11",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:06:59.282492",
+    "action": "approve_worker",
+    "target": "idea_20261201_044426_wakwak-money_0-nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:07:39.037164",
+    "action": "approve_worker",
+    "target": "idea_20261201_044946_ai-hems_dr-2026-jpea",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:47:17.526827",
+    "action": "approve_worker",
+    "target": "idea_20261201_053807_ai-hems_2026-iso-hems",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:52:34.980793",
+    "action": "approve_worker",
+    "target": "idea_20261201_053337_wakwak-money_vs-0-nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T05:56:19.317585",
+    "action": "approve_worker",
+    "target": "idea_20261201_053744_ai-hems_2026-dr-remo-e2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T06:17:00.583022",
+    "action": "approve_worker",
+    "target": "idea_20261201_060832_ai-hems_2026-iso-remo-e2-2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T06:17:23.948071",
+    "action": "approve_worker",
+    "target": "idea_20261201_060547_wakwak-money_vs-0-nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T06:59:35.217046",
+    "action": "approve_worker",
+    "target": "idea_20261201_064701_ai-hems_2026-11-dr-remo-e2",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T06:59:35.918300",
+    "action": "approve_worker",
+    "target": "idea_20261201_064627_ai-hems_2026-11-iso-iec-14543-4-302",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T07:03:00.156956",
+    "action": "approve_worker",
+    "target": "idea_20261201_064140_wakwak-money_4-3-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T07:06:52.971383",
+    "action": "approve_worker",
+    "target": "idea_20261201_064556_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T07:07:25.712843",
+    "action": "approve_worker",
+    "target": "idea_20261201_064032_wakwak-money_vs-4-nisa-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T09:31:29.061182",
+    "action": "approve_worker",
+    "target": "idea_20261129_123447_toyotahome_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T09:32:04.879230",
+    "action": "approve_worker",
+    "target": "idea_20261129_wakwak-money_ce8399",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T11:42:15.290268",
+    "action": "approve_worker",
+    "target": "idea_20261201_113054_smartailife_ai-llm-98",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T11:43:00.817543",
+    "action": "approve_worker",
+    "target": "idea_20261201_113834_motor-paper_charge-state-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T12:16:19.359134",
+    "action": "approve_worker",
+    "target": "idea_20261201_motor-paper_bundle_180249",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T13:44:35.373581",
+    "action": "approve_worker",
+    "target": "idea_20261201_133957_motor-paper_ev-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T15:11:24.483190",
+    "action": "approve_worker",
+    "target": "idea_20261201_150052_smartailife_ai-llm-98",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T15:11:38.897931",
+    "action": "approve_worker",
+    "target": "idea_20261201_150545_motor-paper_ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T17:10:36.362297",
+    "action": "approve_worker",
+    "target": "idea_20261201_170545_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T17:42:33.008420",
+    "action": "approve_worker",
+    "target": "idea_20261201_173654_ai-hems_nature-remo-e2-dr",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T18:14:37.931918",
+    "action": "approve_worker",
+    "target": "idea_20261201_180853_motor-paper_2026-ev",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T21:49:24.087986",
+    "action": "approve_worker",
+    "target": "idea_20261201_213824_motor-paper_ev-edn-japan",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-01T23:19:57.264527",
+    "action": "approve_worker",
+    "target": "idea_20261201_230056_smartailife_ai-llm-98",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T00:14:56.876638",
+    "action": "approve_worker",
+    "target": "idea_20261202_000237_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T02:00:54.621434",
+    "action": "reconcile_purge",
+    "target": "idea_20261202_020053_smartailife_ai-llm-98",
+    "detail": "pending -> trash/20261202020054__idea_20261202_020053_smartailife_ai-llm-98.json"
+  },
+  {
+    "at": "2026-12-02T04:42:08.250929",
+    "action": "approve_worker",
+    "target": "idea_20261202_043322_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T05:19:43.993383",
+    "action": "approve_worker",
+    "target": "idea_20261202_050432_wakwak-money_2026-vs-4-300-75",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T05:46:16.029781",
+    "action": "approve_worker",
+    "target": "idea_20261202_053410_wakwak-money_topic",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T05:47:54.053704",
+    "action": "approve_worker",
+    "target": "idea_20261202_053423_wakwak-money_2026-vs-4-300-75",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T06:24:47.544073",
+    "action": "approve_worker",
+    "target": "idea_20261202_061038_wakwak-money_2026-vs-4-300-75",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T06:58:14.900264",
+    "action": "approve_worker",
+    "target": "idea_20261202_064212_wakwak-money_2026-vs-4-300-75-2026",
+    "detail": "completed"
+  },
+  {
+    "at": "2026-12-02T09:16:15.914442",
+    "action": "approve_worker",
+    "target": "idea_20261202_090330_wakwak-money_4-300-75",
+    "detail": "completed"
+  }
+]

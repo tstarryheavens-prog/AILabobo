@@ -1,0 +1,563 @@
+{
+  "health_score": 100,
+  "status_label": "OPTIMAL",
+  "timestamp": "2026-11-23 01:03:06",
+  "window_policy": {
+    "mode": "quiet_night",
+    "quiet_hours": true,
+    "quiet_mac_cluster": true,
+    "allow_z790_heavy": false,
+    "preferred_engines": [
+      "mlx_m3_36g",
+      "mlx_m3_16g",
+      "z790",
+      "bc250",
+      "gemini",
+      "openrouter",
+      "yasakani",
+      "strata"
+    ],
+    "z790_concurrency": 1,
+    "z790_burst": 0,
+    "z790_cooldown_sec": 15.0,
+    "z790_max_tokens_cap": 1800,
+    "task_order": "light_first",
+    "allow_dual_node_parallel": true,
+    "allow_tri_node_parallel": false
+  },
+  "yasakani_gpu": {
+    "online": true,
+    "latency_ms": 13.6,
+    "status": "ONLINE",
+    "endpoint": "http://100.86.91.70:47832/v1/models"
+  },
+  "strata_gpu": {
+    "online": true,
+    "latency_ms": 9.6,
+    "status": "ONLINE",
+    "endpoint": "http://100.86.91.70:18500/v1/models"
+  },
+  "z790_gpu": {
+    "online": true,
+    "latency_ms": 116.5,
+    "status": "ONLINE",
+    "endpoint": "http://100.91.225.61:11434/api/tags"
+  },
+  "bc250_gpu": {
+    "online": true,
+    "latency_ms": 53.0,
+    "status": "ONLINE",
+    "endpoint": "http://100.79.26.62:8080/health"
+  },
+  "mac_cluster": {
+    "mlx_m3_36g": {
+      "id": "mlx_m3_36g",
+      "name": "MacBook Pro M3 Max/Pro (36GB)",
+      "online": false,
+      "available": false,
+      "endpoint": null,
+      "base_url": "http://127.0.0.1:18600",
+      "model": "mlx-community/Qwen2.5-14B-Instruct-4bit",
+      "memory_gb": 36,
+      "role": "night_quiet_primary_llm_and_qwen3_tts",
+      "latency_ms": null
+    },
+    "mlx_m3_16g": {
+      "id": "mlx_m3_16g",
+      "name": "MacBook M3 (16GB)",
+      "online": false,
+      "available": false,
+      "endpoint": null,
+      "base_url": "http://mac-m3-16g.local:18601",
+      "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "memory_gb": 16,
+      "role": "night_mlx_secondary_and_remotion_worker",
+      "latency_ms": null
+    },
+    "mac_m1_8g": {
+      "id": "mac_m1_8g",
+      "name": "Mac M1 (8GB)",
+      "online": false,
+      "available": false,
+      "endpoint": null,
+      "base_url": "http://mac-m1-8g.local:18602",
+      "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "memory_gb": 8,
+      "role": "24h_edge_scout_and_whisper",
+      "latency_ms": null
+    }
+  },
+  "z790_comfyui": {
+    "online": true,
+    "base_url": "http://127.0.0.1:18188",
+    "via_tunnel": true,
+    "comfyui_version": "0.46.0",
+    "pytorch_version": "2.10.0+cu130",
+    "gpu": "cuda:0 NVIDIA GeForce RTX 4060 : cudaMallocAsync",
+    "vram_total_gb": 8.0,
+    "vram_free_gb": 6.94,
+    "checkpoints": [],
+    "unets": [
+      "s3_w4a8.safetensors"
+    ],
+    "clips": [
+      "qwen3.5_4b_bf16.safetensors",
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+    ],
+    "vaes": [
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "pixel_space"
+    ],
+    "loras": [],
+    "model_note": "s3_w4a8.safetensors (MiniMax H3 / Sulphur-3, ~11.4GB video model) is installed on 8GB VRAM. Recommend adding a lightweight SDXL-Turbo or Flux.1-Schnell checkpoint for fast 5s article thumbnails."
+  },
+  "mlx_distributed": {
+    "pool_name": "Mac Night Quiet Distributed Pool (M3 36GB + M3 16GB)",
+    "total_unified_memory_gb": 52,
+    "backend": "ring",
+    "hostfile_exists": true,
+    "hostfile_path": "/home/miner/apps/SmartAILife/ai_company/config/mlx_distributed_hosts.json",
+    "recommended_models": [
+      "mlx-community/Qwen2.5-32B-Instruct-4bit",
+      "mlx-community/Qwen2.5-72B-Instruct-4bit"
+    ],
+    "exo": {
+      "online": false,
+      "endpoint": "http://127.0.0.1:52415",
+      "latency_ms": null
+    },
+    "local_mlx": {
+      "mlx_version": "0.32.4",
+      "mlx_lm_version": "0.32.2",
+      "metal_available": true,
+      "distributed_available": true,
+      "memory_gb": 36.0,
+      "python": "/Users/kazukitonogi/.cache/smartailife_tts_venv/bin/python",
+      "exo_cli_installed": false
+    }
+  },
+  "hermes_agent": {
+    "connected": true,
+    "counts": {
+      "in_progress": 15,
+      "todo": 203,
+      "done": 386,
+      "scheduled": 43,
+      "total": 647
+    },
+    "recent_tasks": [
+      {
+        "id": "SF-titles-20261120_2030",
+        "title": "Strata fleet タイトル網羅出し 11-20 20:30 (6呼)",
+        "status": "in_progress",
+        "updated_at": "2026-11-20T11:30:56.914727"
+      },
+      {
+        "id": "task-colibri-implementation",
+        "title": "Implement Colibri Engine & MCP Integration",
+        "status": "in_progress",
+        "updated_at": "2026-11-12T06:54:00.620594"
+      },
+      {
+        "id": "thumbgen-motor-paper_20261109_223334",
+        "title": "🖼 motor-paper / 【希土類フリーモータの進化】重希土類完全不使用の同期リラクタンスモータ（SynR",
+        "status": "in_progress",
+        "updated_at": "2026-11-10T22:15:21+09:00"
+      }
+    ],
+    "scheduled_jobs": [
+      {
+        "id": "508d2ee9753b",
+        "name": "drive-sorter-daily",
+        "source": "Hermes Agent",
+        "schedule": "0 2 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 02:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "dfbffa8733f3",
+        "name": "drive-dedup-crawler-weekly",
+        "source": "Hermes Agent",
+        "schedule": "0 3 * * 0",
+        "state": "scheduled",
+        "next_run_at": "2026-11-29 03:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "07cd4459467d",
+        "name": "motor-paper-harvest-weekly",
+        "source": "Hermes Agent",
+        "schedule": "0 6 * * 6",
+        "state": "scheduled",
+        "next_run_at": "2026-11-28 06:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "4498ee6ff899",
+        "name": "motor論文 拡充スイープ watch dog",
+        "source": "Hermes Agent",
+        "schedule": "0 8,11,14,17,20 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 08:00:00",
+        "last_status": "error"
+      },
+      {
+        "id": "3ec4319a76f5",
+        "name": "AI朝刊ダイジェスト 拡充パイプライン",
+        "source": "Hermes Agent",
+        "schedule": "5 7 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 07:05:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "8a3ca4ea57e5",
+        "name": "pdf-miner-daily",
+        "source": "Hermes Agent",
+        "schedule": "0 5 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 05:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "cb1a951b99bd",
+        "name": "pdf-miner-weekly-deep",
+        "source": "Hermes Agent",
+        "schedule": "20 7 * * 6",
+        "state": "scheduled",
+        "next_run_at": "2026-11-28 07:20:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "6c68f5de1d31",
+        "name": "pdf-miner-event-watcher",
+        "source": "Hermes Agent",
+        "schedule": "every 30m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:21:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "6d776eeb2457",
+        "name": "motor-paper-survey-daily",
+        "source": "Hermes Agent",
+        "schedule": "20 3,15 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 03:20:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "6b723b82e30b",
+        "name": "nanbyo-weekly-crawler",
+        "source": "Hermes Agent",
+        "schedule": "30 8 * * 1",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 08:30:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "fca806b7552d",
+        "name": "aichi-highschool-weekly",
+        "source": "Hermes Agent",
+        "schedule": "0 9 * * 2,5",
+        "state": "scheduled",
+        "next_run_at": "2026-11-24 09:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "e40195e98294",
+        "name": "hybrid-memory イベント監視 (pending/failed)",
+        "source": "Hermes Agent",
+        "schedule": "every 30m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:21:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "a737be79424f",
+        "name": "hybrid-memory 日次 harvest→ingest→brief",
+        "source": "Hermes Agent",
+        "schedule": "40 5 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 05:40:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "5681b1f6d99e",
+        "name": "hybrid-memory 我が家ブリーフ 朝刊",
+        "source": "Hermes Agent",
+        "schedule": "15 7 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 07:15:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "5d087ebc5073",
+        "name": "hybrid-memory 週次 consolidation",
+        "source": "Hermes Agent",
+        "schedule": "10 4 * * 1",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 04:10:00",
+        "last_status": "error"
+      },
+      {
+        "id": "ca7144fe3a15",
+        "name": "strata-fleet-nightly",
+        "source": "Hermes Agent",
+        "schedule": "10 10 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 10:10:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "946f5efa72a3",
+        "name": "strata-fleet-digest",
+        "source": "Hermes Agent",
+        "schedule": "10 12 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 12:10:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "676f78fe398f",
+        "name": "strata-fleet-warm",
+        "source": "Hermes Agent",
+        "schedule": "every 30m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:28:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "0f28d9fe88b8",
+        "name": "paper2agent-daily-discover",
+        "source": "Hermes Agent",
+        "schedule": "50 6 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 06:50:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "f53ef9a83aae",
+        "name": "paper2agent-weekly-deep",
+        "source": "Hermes Agent",
+        "schedule": "40 8 * * 6",
+        "state": "scheduled",
+        "next_run_at": "2026-11-28 08:40:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "eef2d1ba88df",
+        "name": "paper2agent-sweep-watchdog",
+        "source": "Hermes Agent",
+        "schedule": "every 180m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 03:49:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "067437a264c0",
+        "name": "strata-fleet-event-watcher",
+        "source": "Hermes Agent",
+        "schedule": "every 30m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:21:12",
+        "last_status": "ok"
+      },
+      {
+        "id": "520092574404",
+        "name": "paper2agent-event-watcher",
+        "source": "Hermes Agent",
+        "schedule": "every 30m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:21:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "52815000e4c0",
+        "name": "motor-workbench-8520-guard",
+        "source": "Hermes Agent",
+        "schedule": "every 30m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:21:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "0492a9f61be9",
+        "name": "corestation-live-collect",
+        "source": "Hermes Agent",
+        "schedule": "every 15m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:04:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "3afb6787b199",
+        "name": "corestation-content-catchup",
+        "source": "Hermes Agent",
+        "schedule": "0 7-21/3 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 07:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "69109a1c5446",
+        "name": "long-form-writer-batch",
+        "source": "Hermes Agent",
+        "schedule": "every 180m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 02:56:16",
+        "last_status": "ok"
+      },
+      {
+        "id": "1d362d68826c",
+        "name": "longify-published-articles (idle)",
+        "source": "Hermes Agent",
+        "schedule": "every 5m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:05:10",
+        "last_status": "ok"
+      },
+      {
+        "id": "eeff0f6930af",
+        "name": "publish-queue-drain",
+        "source": "Hermes Agent",
+        "schedule": "every 20m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:03:12",
+        "last_status": "ok"
+      },
+      {
+        "id": "34570bc1f07c",
+        "name": "Aichi Exam Simulator tick",
+        "source": "Hermes Agent",
+        "schedule": "every 15m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:11:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "c8f15211f164",
+        "name": "Aichi Exam Simulator daily",
+        "source": "Hermes Agent",
+        "schedule": "20 6 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 06:20:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "e974950b49bc",
+        "name": "sa3-audio-forge-daily",
+        "source": "Hermes Agent",
+        "schedule": "45 4 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 04:45:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "eb07db5d7493",
+        "name": "sa3-audio-forge-watch",
+        "source": "Hermes Agent",
+        "schedule": "every 20m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:03:09",
+        "last_status": "ok"
+      },
+      {
+        "id": "02af3ac567b4",
+        "name": "rare-disease-pharma-watch",
+        "source": "Hermes Agent",
+        "schedule": "0 6 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 06:00:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "80e05e30f974",
+        "name": "Manim Engine 日次レンダリング",
+        "source": "Hermes Agent",
+        "schedule": "every day at 5:10",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 05:10:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "fa18e20c05be",
+        "name": "bc250長文記事 10分進捗",
+        "source": "Hermes Agent",
+        "schedule": "every 10m",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:02:32",
+        "last_status": "ok"
+      },
+      {
+        "id": "071c28617b0f",
+        "name": "まなびラボ ショート日次投稿(5本/日)",
+        "source": "Hermes Agent",
+        "schedule": "every day at 18:10",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 18:10:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "45c9ff011c57",
+        "name": "校正部隊（夜間・決定論パス）",
+        "source": "Hermes Agent",
+        "schedule": "40 3 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 03:40:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "19409e047890",
+        "name": "HEMS fastbridge tick (SOC観測+JIT計画+監視)",
+        "source": "Hermes Agent",
+        "schedule": "*/30 * * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:30:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "bd9840bb37b8",
+        "name": "nisa-rebalance daily",
+        "source": "Hermes Agent",
+        "schedule": "30 6 * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 06:30:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "cf3caf520d68",
+        "name": "nisa-rebalance watch",
+        "source": "Hermes Agent",
+        "schedule": "*/30 * * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:30:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "62ed55bd976b",
+        "name": "nisa-rebalance weekly verify",
+        "source": "Hermes Agent",
+        "schedule": "10 7 * * 1",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 07:10:00",
+        "last_status": "ok"
+      },
+      {
+        "id": "31c45d4200d3",
+        "name": "thumbgen webui inbox drain",
+        "source": "Hermes Agent",
+        "schedule": "*/30 * * * *",
+        "state": "scheduled",
+        "next_run_at": "2026-11-23 01:30:00",
+        "last_status": "ok"
+      }
+    ]
+  },
+  "nas_engine": {
+    "status": "ONLINE",
+    "uptime_desc": "Continuous Loop Active"
+  }
+}

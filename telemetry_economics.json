@@ -1,0 +1,39 @@
+{
+  "status": "optimal",
+  "updated_at": "2026-11-01 18:24:21",
+  "metrics_description": {
+    "total_tokens": "全8ラボの自律リサーチ、記事生成、要約、ショート台本作成で処理した累積トークン数",
+    "strata_tokens": "自宅Dual GPU (RTX 4070TiS + 3060) で完全無料推論したトークン数 (コスト0円)",
+    "openrouter_tokens": "MiniMax M3.1 Flash等のプロモーション無料枠で処理したトークン数 (コスト0円)",
+    "gemini_tokens": "最終推敲・難関設計でクラウドGemini APIに投じたトークン数 (実費従量課金)",
+    "saved_yen": "クラウドPro代替比較での累積コスト削減額 (円換算)",
+    "actual_cloud_cost_yen": "Gemini API実費請求相当額 (円換算)",
+    "local_ratio_pct": "全推論のうちクラウドAPI課金をゼロに抑えたオフロード率 (%)"
+  },
+  "gpu_cluster": {
+    "main_gpu": {
+      "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "role": "MAIN (高速推論 / ディープリーズニング)",
+      "vram": "16GB GDDR6X",
+      "tflops": "44.1 TFLOPS",
+      "status": "ONLINE (Primary)"
+    },
+    "sub_gpu": {
+      "name": "NVIDIA GeForce RTX 3060",
+      "role": "SUB (バックグラウンドドラフト / ログ要約)",
+      "vram": "12GB GDDR6",
+      "tflops": "12.7 TFLOPS",
+      "status": "STANDBY / OFFLOAD"
+    }
+  },
+  "economics": {
+    "total_tokens": 20696110,
+    "strata_tokens": 19931110,
+    "openrouter_tokens": 620000,
+    "gemini_tokens": 145000,
+    "saved_yen": 9247,
+    "actual_cloud_cost_yen": 4.35,
+    "actual_cloud_cost_usd": 0.029,
+    "local_ratio_pct": 99.3
+  }
+}

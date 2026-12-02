@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/assets/ai_labobo_icon.png" />
+  <title>AI Labobo（あいらぼぼ）リアルタイムカンバン</title>
+  <link rel="preload" href="/assets/fonts/MPLUS3-VF.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/design-system.css" />
+  <style>
+    .kb-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+    .kb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .kb-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 540px;
+    }
+    .kb-input, .kb-select {
+      background: var(--ds-elevated);
+      color: var(--ds-text);
+      border: 1px solid var(--ds-border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--ds-sans);
+      font-size: 13px;
+    }
+    .kb-input {
+      min-width: 210px;
+      flex: 1 1 220px;
+      max-width: 340px;
+    }
+    .kb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .kb-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .kb-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .kb-board.with-backlog {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    @media (max-width: 1200px) {
+      .kb-board, .kb-board.with-backlog {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 680px) {
+      .kb-board, .kb-board.with-backlog {
+        grid-template-columns: 1fr;
+      }
+    }
+    .kb-col {
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 260px;
+    }
+    .kb-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 8px;
+      border-bottom: 1px solid var(--ds-border);
+    }
+    .kb-col-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .kb-col-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .kb-card {
+      background: var(--ds-elevated);
+      border: 1px solid var(--ds-border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 180ms var(--ds-ease), transform 180ms var(--ds-ease);
+    }
+    .kb-card:hover {
+      border-color: var(--ds-border-strong);
+    }
+    .kb-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kb-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .kb-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ds-text);
+      margin: 0;
+      word-break: break-word;
+    }
+    .kb-card-desc {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ds-text-2);
+      margin: 0;
+      word-break: break-word;
+    }
+    .kb-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--ds-border);
+    }
+    .kb-move-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .kb-mini-btn {
+      background: var(--ds-surface);
+      color: var(--ds-text-2);
+      border: 1px solid var(--ds-border-strong);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: var(--ds-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms var(--ds-ease), color 160ms var(--ds-ease), border-color 160ms var(--ds-ease);
+    }
+    .kb-mini-btn:hover:not(:disabled) {
+      background: var(--ds-hover);
+      color: #FFFFFF;
+      border-color: var(--ds-accent);
+    }
+    .kb-mini-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    .kb-empty {
+      text-align: center;
+      color: var(--ds-muted);
+      font-size: 12px;
+      padding: 20px 8px;
+    }
+    .kb-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--ds-elevated);
+      border: 1px solid var(--ds-border-strong);
+      color: var(--ds-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 200ms var(--ds-ease), transform 200ms var(--ds-ease);
+    }
+    .kb-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+
+  <header class="ds-topbar">
+    <div class="ds-topbar-inner">
+      <div class="ds-brand">
+        <img src="/assets/ai_labobo_icon.png" alt="AI Labobo" style="width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:6px;" />
+        <strong style="font-size:15px;">AI Labobo（あいらぼぼ）リアルタイムカンバン</strong>
+        <span class="ds-badge ok" id="kbLiveBadge">● LIVE SQLite</span>
+        <span class="ds-badge tabular" id="kbUpdatedAt">読込中...</span>
+      </div>
+      <nav class="ds-nav-pills" aria-label="主要ページナビゲーション">
+        <a class="ds-nav-link" href="/">🏢 オフィスHUD</a>
+        <a class="ds-nav-link" href="/archive">📚 アーカイブ</a>
+        <a class="ds-nav-link" href="/reports">📋 24h実績</a>
+        <a class="ds-nav-link" href="/pipeline">⚡ パイプライン</a>
+        <a class="ds-nav-link active" href="/kanban" aria-current="page">📊 カンバン</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="kb-wrap">
+    <section class="ds-card kb-toolbar" aria-label="フィルタと表示操作">
+      <div class="kb-filters">
+        <input id="kbSearch" class="kb-input" type="search" placeholder="タイトル・ID・詳細で絞り込み..." aria-label="タスク検索" />
+        <select id="kbBoardFilter" class="kb-select" aria-label="ボード絞り込み">
+          <option value="all">全ボード</option>
+        </select>
+        <select id="kbPriorityFilter" class="kb-select" aria-label="優先度絞り込み">
+          <option value="all">全優先度</option>
+          <option value="high">High のみ</option>
+          <option value="medium">Medium のみ</option>
+          <option value="low">Low のみ</option>
+        </select>
+      </div>
+      <div class="kb-actions">
+        <button type="button" class="ds-btn" id="btnToggleBacklog" aria-pressed="false">📥 Backlog を表示</button>
+        <button type="button" class="ds-btn" id="btnToggleAllDone" aria-pressed="false">📜 Done 全件表示</button>
+        <button type="button" class="ds-btn primary" id="btnRefreshKanban">🔄 再読込</button>
+      </div>
+    </section>
+
+    <section class="kb-kpis" id="kbKpis" aria-label="ステータス別件数"></section>
+
+    <section id="kbBoard" class="kb-board" aria-label="カンバンボード"></section>
+  </main>
+
+  <div id="kbToast" class="kb-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      data: null,
+      showBacklog: false,
+      includeAllDone: false,
+      query: "",
+      board: "all",
+      priority: "all",
+      busyIds: new Set(),
+    };
+
+    const STATUS_META = [
+      { key: "backlog", label: "📥 Backlog", badge: "" },
+      { key: "todo", label: "📌 To Do", badge: "info" },
+      { key: "in_progress", label: "🔥 In Progress", badge: "warn" },
+      { key: "review", label: "👁 Review", badge: "info" },
+      { key: "done", label: "✅ Done", badge: "ok" },
+    ];
+
+    const TRANSITIONS = {
+      backlog: [{ to: "todo", label: "→ To Do" }, { to: "in_progress", label: "▶ 着手" }],
+      todo: [{ to: "in_progress", label: "▶ 着手" }, { to: "done", label: "✅ 完了" }],
+      in_progress: [{ to: "todo", label: "← To Do" }, { to: "review", label: "👁 レビュー" }, { to: "done", label: "✅ 完了" }],
+      review: [{ to: "in_progress", label: "← 進行中" }, { to: "done", label: "✅ 完了" }],
+      done: [{ to: "todo", label: "↩ 再開" }],
+    };
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("kbToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = isErr ? "var(--ds-err)" : "var(--ds-accent)";
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function prioBadgeClass(p) {
+      if (p === "high") return "err";
+      if (p === "medium") return "warn";
+      return "";
+    }
+
+    function populateBoards(boards) {
+      const sel = document.getElementById("kbBoardFilter");
+      if (!sel) return;
+      const prev = state.board;
+      sel.innerHTML = `<option value="all">全ボード (${(boards || []).length})</option>` +
+        (boards || []).map(b => `<option value="${esc(b.id)}">${esc(b.name || b.id)}</option>`).join("");
+      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "all";
+      state.board = sel.value;
+    }
+
+    function render() {
+      const d = state.data;
+      if (!d) return;
+      const counts = d.counts || {};
+      const badgeEl = document.getElementById("kbUpdatedAt");
+      if (badgeEl) badgeEl.textContent = `更新: ${d.updated_at || "-"} / 総数: ${counts.total ?? 0}`;
+
+      const kpiEl = document.getElementById("kbKpis");
+      if (kpiEl) {
+        kpiEl.innerHTML = STATUS_META.map(m =>
+          `<span class="ds-badge ${m.badge} tabular">${esc(m.label)}: <strong>${Number(counts[m.key] || 0)}</strong></span>`
+        ).join("") + (d.done_truncated ? `<span class="ds-badge">※ Doneは最新100件表示中</span>` : "");
+      }
+
+      const q = state.query.trim().toLowerCase();
+      const filtered = (d.tasks || []).filter(t => {
+        if (state.board !== "all" && t.board_id !== state.board) return false;
+        if (state.priority !== "all" && t.priority !== state.priority) return false;
+        if (q) {
+          const hay = `${t.id || ""} ${t.title || ""} ${t.description || ""} ${t.board_id || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const cols = state.showBacklog ? STATUS_META : STATUS_META.filter(m => m.key !== "backlog");
+      const boardEl = document.getElementById("kbBoard");
+      if (!boardEl) return;
+      boardEl.classList.toggle("with-backlog", state.showBacklog);
+
+      boardEl.innerHTML = cols.map(col => {
+        const items = filtered.filter(t => t.status === col.key);
+        const cardsHtml = items.length ? items.map(t => {
+          const isBusy = state.busyIds.has(t.id);
+          const moves = (TRANSITIONS[t.status] || []).map(tr =>
+            `<button type="button" class="kb-mini-btn" data-id="${esc(t.id)}" data-to="${esc(tr.to)}" ${isBusy ? "disabled" : ""}>${esc(tr.label)}</button>`
+          ).join("");
+          const desc = (t.description || "").trim();
+          return `
+            <article class="kb-card">
+              <div class="kb-card-meta">
+                <div class="kb-card-badges">
+                  <span class="ds-badge ${prioBadgeClass(t.priority)}">${esc((t.priority || "medium").toUpperCase())}</span>
+                  <span class="ds-badge">${esc(t.board_id || "-")}</span>
+                </div>
+                <span style="font-size:10.5px;color:var(--ds-muted);" class="tabular">${esc((t.updated_at || "").slice(0, 16).replace("T", " "))}</span>
+              </div>
+              <h3 class="kb-card-title">${esc(t.title)}</h3>
+              ${desc ? `<p class="kb-card-desc">${esc(desc.slice(0, 140))}${desc.length > 140 ? "..." : ""}</p>` : ""}
+              <div class="kb-card-foot">
+                <span class="tabular" style="font-size:10px;color:var(--ds-muted);">${esc(t.id)}</span>
+                <div class="kb-move-row">${moves}</div>
+              </div>
+            </article>
+          `;
+        }).join("") : `<div class="kb-empty">該当タスクなし</div>`;
+
+        return `
+          <div class="kb-col" data-status="${esc(col.key)}">
+            <div class="kb-col-head">
+              <h2 class="kb-col-title">${esc(col.label)}</h2>
+              <span class="ds-badge ${col.badge} tabular">${items.length} / ${Number(counts[col.key] || 0)}</span>
+            </div>
+            <div class="kb-col-list">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchKanban(silent = false) {
+      try {
+        const url = state.includeAllDone ? "/api/kanban?include_all_done=1" : "/api/kanban";
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status !== "ok") throw new Error(json.message || "取得失敗");
+        state.data = json;
+        populateBoards(json.boards || []);
+        render();
+      } catch (err) {
+        if (!silent) showToast(`カンバン読込エラー: ${err.message}`, true);
+      }
+    }
+
+    async function moveTask(taskId, toStatus) {
+      if (!taskId || !toStatus || state.busyIds.has(taskId)) return;
+      state.busyIds.add(taskId);
+      render();
+      try {
+        const res = await fetch("/api/kanban/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: taskId, status: toStatus }),
+        });
+        const json = await res.json();
+        if (!res.ok || json.status !== "ok") {
+          throw new Error(json.message || `HTTP ${res.status}`);
+        }
+        showToast(`[${taskId}] を ${toStatus} へ更新しました`);
+        await fetchKanban(true);
+      } catch (err) {
+        showToast(`更新失敗: ${err.message}`, true);
+      } finally {
+        state.busyIds.delete(taskId);
+        render();
+      }
+    }
+
+    document.getElementById("kbBoard")?.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-id][data-to]");
+      if (!btn) return;
+      moveTask(btn.dataset.id, btn.dataset.to);
+    });
+    document.getElementById("kbSearch")?.addEventListener("input", (ev) => {
+      state.query = ev.target.value;
+      render();
+    });
+    document.getElementById("kbBoardFilter")?.addEventListener("change", (ev) => {
+      state.board = ev.target.value;
+      render();
+    });
+    document.getElementById("kbPriorityFilter")?.addEventListener("change", (ev) => {
+      state.priority = ev.target.value;
+      render();
+    });
+    document.getElementById("btnToggleBacklog")?.addEventListener("click", (ev) => {
+      state.showBacklog = !state.showBacklog;
+      ev.currentTarget.setAttribute("aria-pressed", String(state.showBacklog));
+      ev.currentTarget.textContent = state.showBacklog ? "📥 Backlog を隠す" : "📥 Backlog を表示";
+      render();
+    });
+    document.getElementById("btnToggleAllDone")?.addEventListener("click", (ev) => {
+      state.includeAllDone = !state.includeAllDone;
+      ev.currentTarget.setAttribute("aria-pressed", String(state.includeAllDone));
+      ev.currentTarget.textContent = state.includeAllDone ? "📜 Done 最新100件" : "📜 Done 全件表示";
+      fetchKanban();
+    });
+    document.getElementById("btnRefreshKanban")?.addEventListener("click", () => fetchKanban());
+
+    fetchKanban();
+    setInterval(() => fetchKanban(true), 15000);
+  </script>
+</body>
+</html>

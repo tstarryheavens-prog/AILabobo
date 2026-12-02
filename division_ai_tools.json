@@ -1,0 +1,397 @@
+{
+  "status": "ok",
+  "last_updated": "2026-12-02 10:23:47",
+  "total_tools": 21,
+  "new_discoveries_count": 9,
+  "dismissed_count": 4,
+  "trigger": "scout_engine_hook",
+  "items": [
+    {
+      "id": "tool_fastmcp_2",
+      "title": "FastMCP 2.0: ECHONET Lite・Cloudflare D1・SQLite・NASを自律エージェントに直接接続する標準化基盤",
+      "summary": "【全ラボツール統合】Pythonデコレータ数行でHEMS機器操作（UDP 3610）、EmDash CMS入稿、愛知高校模試DB、住宅ローン計算機をClaude/Hermes/Antigravity用のMCPツールへ即時昇格。外部API連携とローカルハードウェア制御を統一。",
+      "division": "全ラボ共通 / 基盤",
+      "division_id": "common",
+      "url": "https://modelcontextprotocol.io",
+      "source_name": "Anthropic / FastMCP Ecosystem",
+      "type_label": "エージェント基盤",
+      "status": "live",
+      "specs": [
+        "FastMCP 2.0",
+        "ECHONET Lite直結",
+        "D1/SQLite連携",
+        "自律ツール呼出"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_strata_local_gpu",
+      "title": "Strata (z790-al Dual GPU): 45〜80+ tok/s・最大32k文脈で動く完全ゼロクォータ・自宅GPU推論クラスタ",
+      "summary": "【クラウドUsage保護・大量ドラフト】Tailscaleメッシュ上のRTX 4070 Ti SUPER (16GB) メイン＋RTX 3060 (12GB) サブ協調で常時稼働。全8ラボの大量ブレスト、タイトル網羅出し、長文技術ログ・論文PDFの一次要約、日英中翻訳を完全無料・APIクォータ消費ゼロで超高速実行。",
+      "division": "全ラボ共通 / AI推論",
+      "division_id": "common",
+      "url": "http://100.86.91.70:47832/v1/models",
+      "source_name": "Tailscale / z790-al Strata Dual GPU Cluster",
+      "type_label": "ローカル推論基盤",
+      "status": "live",
+      "specs": [
+        "Dual GPU (4070TiS+3060)",
+        "80+ tok/s",
+        "ゼロクォータ0円",
+        "32k文脈"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_openrouter_free_router",
+      "title": "OpenRouter Dynamic Free: MiniMax M3.1 Flash (1M文脈) 等の最新無料モデルを自動検知して巨大データを0円処理",
+      "summary": "【クラウド0円クォータ保護】OpenRouterのプロモーション無料枠（MiniMax 1M, Nemotron 550B等）をAPI経由でリアルタイム検知。数百ページの行政指針PDF、年間HEMSログの一括分析、全ラボのアイデア創出を完全無料・無制限にオフロード。",
+      "division": "全ラボ共通 / コスト最適化",
+      "division_id": "common",
+      "url": "https://openrouter.ai/models?q=free",
+      "source_name": "OpenRouter / Dynamic Free Models",
+      "type_label": "コスト最適化",
+      "status": "active",
+      "specs": [
+        "OpenRouter Free",
+        "1Mコンテキスト",
+        "APIクォータ完全保護",
+        "自動フォールバック"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_chembl_opentargets_rag",
+      "title": "ChEMBL & Open Targets Platform: 指定難病・希少疾患の新薬治験・分子標的探索エージェント",
+      "summary": "【最新調査成果】欧州バイオインフォマティクス研究所（EMBL-EBI）のChEMBLデータベースおよびFDA治験レジストリと直結。希少疾患の標的タンパク質に対する最新臨床フェーズ（Phase 1〜3）化合物の動向を自動キュレーション。",
+      "division": "難病とからだラボ",
+      "division_id": "nanbyo",
+      "url": "https://www.ebi.ac.uk/chembl/",
+      "source_name": "EMBL-EBI / Open Targets Consortium",
+      "type_label": "創薬・臨床治験探索",
+      "status": "new",
+      "specs": [
+        "ChEMBL API",
+        "Open Targets",
+        "指定難病治験トラッカー",
+        "分子標的DB直結"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_claude_cowork_agents",
+      "title": "Claude Cowork & Multi-Agent Swarm: 複数自律エージェントの非同期タスク分担オーケストレータ",
+      "summary": "【最新調査成果】調査・要約・執筆・コード生成の各サブタスクを専門サブエージェント（Research / Writer / Reviewer / Coder）へ自動分解・並列実行。メインLLMのコンテキスト枯渇を防ぎながら複数タスクを自律完遂。",
+      "division": "全ラボ共通 / 協調制御",
+      "division_id": "common",
+      "url": "https://docs.anthropic.com",
+      "source_name": "Anthropic Cowork Architecture",
+      "type_label": "マルチエージェント基盤",
+      "status": "new",
+      "specs": [
+        "Swarm Orchestration",
+        "コンテキスト保護",
+        "並列自律実行",
+        "ロール分割"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_wisun_broute_driver",
+      "title": "Wi-SUN B-route Serial Engine: スマートメーター瞬間電力を10秒周期で完全パースする低遅延エンジン",
+      "summary": "【最新調査成果】東京電力・中部電力のBルートPANA認証を常時維持し、家の瞬間買電・売電W数をリアルタイム取得。深夜電力16.3円/昼間36.0円の境界タイミングで蓄電池の充放電モードをミリ秒協調制御。",
+      "division": "でんきラボ",
+      "division_id": "ai-home-hems",
+      "url": "https://echonet.jp/b_route/",
+      "source_name": "Wi-SUN Alliance / B-route Driver",
+      "type_label": "電力測定ドライバ",
+      "status": "new",
+      "specs": [
+        "Wi-SUN Bルート",
+        "10秒周期測定",
+        "PANA認証",
+        "深夜/昼間電力境界判定"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_elmer_fem_motor",
+      "title": "Elmer FEM & Magnetics: オープンソース電磁界解析によるモータ鉄損・トルクリプル予測",
+      "summary": "【最新調査成果】商用FEMソフト（JMAG・Maxwell等）に依存せず、オープンソース有限要素法Elmer FEMでEV用埋込磁石同期機（IPMSM）のコギングトルクおよび渦電流損を高精度数値計算。",
+      "division": "モータ研究ラボ",
+      "division_id": "motor-paper",
+      "url": "https://github.com/ElmerCSC/elmerfem",
+      "source_name": "Elmer CSC Open Source FEM",
+      "type_label": "学術電磁界解析",
+      "status": "new",
+      "specs": [
+        "Elmer FEM",
+        "モータ電磁界解析",
+        "鉄損・トルクリプル",
+        "オープンソース数値計算"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_aichi_high_exam_sim",
+      "title": "Aichi High Exam Simulator: 内申点（9教科×5=45点）と学力検査の複合合否判定＆マークシート解析アルゴリズム",
+      "summary": "【最新調査成果】愛知県公立高校一般入試の「校内順位決定方式（I〜V型）」ごとの傾斜配点（内申点重視・当日点重視）を完全再現。中学生・保護者が内申点を入力するだけで、旭丘・明和・一宮・菊里・向陽等の合格ボーダーラインを即座にシミュレーション。",
+      "division": "まなびラボ",
+      "division_id": "aichi-high",
+      "url": "https://www.pref.aichi.jp/soshiki/kotogakko/",
+      "source_name": "Aichi Board of Education Open Data Engine",
+      "type_label": "入試判定アルゴリズム",
+      "status": "new",
+      "specs": [
+        "愛知県公立I〜V型計算",
+        "内申45点換算",
+        "当日点110点換算",
+        "ボーダーライン判定"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_quantconnect_pybroker",
+      "title": "PyBroker & FinRL: 新NISA成長投資枠・全世界株式オルカンの分散積立リバランス最適化",
+      "summary": "【最新調査成果】オルカン・S&P500・日本高配当株のポートフォリオに対して、金利上昇局面や円高ドル安シナリオでのドローダウンをバックテスト。感情に惑わされない科学的な機械的リバランスルールを提供。",
+      "division": "お金のラボ",
+      "division_id": "wakwak-money",
+      "url": "https://github.com/edubart/pybroker",
+      "source_name": "Open Source PyBroker / Python Quant",
+      "type_label": "資産運用バックテスト",
+      "status": "new",
+      "specs": [
+        "PyBroker",
+        "オルカン積立シミュレーション",
+        "為替感応度テスト",
+        "最大下落率防御"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_openfoam_air_comfort",
+      "title": "OpenFOAM CFD: パッシブ給気＆階段上換気扇の気流循環・自然熱対流シミュレータ",
+      "summary": "【最新調査成果】パッシブ自然吸気口と2階階段上の換気扇＋局所排気（キッチン・風呂・トイレ）による家全体の気流循環をオープンソースCFD（OpenFOAM）でシミュレーション。個別エアコン運用時の熱対流と温度ムラを科学的に解析・最適化。",
+      "division": "すまいラボ",
+      "division_id": "toyotahome-myhome",
+      "url": "https://www.openfoam.com/",
+      "source_name": "OpenFOAM Foundation / Building Physics",
+      "type_label": "熱流体CFD解析",
+      "status": "new",
+      "specs": [
+        "OpenFOAM CFD",
+        "パッシブ第3種換気解析",
+        "階段室熱対流シミュレーション",
+        "個別空調負荷最適化"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_crawl4ai_markdown",
+      "title": "Crawl4AI: LLM向けセマンティックMarkdown変換＆ブラウザ自動巡回スクレイパー",
+      "summary": "【最新調査成果】広告・不要なナビゲーション・Cookieバナーを完全除去し、記事本文や技術ドキュメントの芯となるテキスト構造だけを純度100%のMarkdownへ瞬時に整形して抽出。情報収集速度を5倍化。",
+      "division": "くらしAIラボ",
+      "division_id": "smart-ai-life",
+      "url": "https://github.com/unclecode/crawl4ai",
+      "source_name": "Open Source Crawl4AI",
+      "type_label": "スクレイピング基盤",
+      "status": "new",
+      "specs": [
+        "Crawl4AI",
+        "不要広告全除去",
+        "純粋Markdown抽出",
+        "LLM最適化"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_manim_math_explainer",
+      "title": "Manim Engine: 愛知県公立入試の数学難問（三平方・相似立体図形）アニメーション自動生成ツール",
+      "summary": "【最新調査成果】3Blue1Brown開発の数式アニメーションエンジンManimをPython自動制御。愛知入試名物の難問立体図形や二次関数動点問題を、美しく滑らかな解説動画へ自律レンダリング。",
+      "division": "まなびラボ",
+      "division_id": "aichi-high",
+      "url": "https://www.manim.community/",
+      "source_name": "Manim Community / 3Blue1Brown",
+      "type_label": "数式アニメーション生成",
+      "status": "new",
+      "specs": [
+        "Manim Community",
+        "立体図形展開アニメ",
+        "関数動点レンダリング",
+        "YouTube Shorts自動化"
+      ],
+      "updated_at": "2026-12-02 10:23:47",
+      "is_new_discovery": true
+    },
+    {
+      "id": "tool_browser_use_stagehand",
+      "title": "Browser Use & Stagehand: 愛知高校入試倍率・公的医療助成・電力単価の変更を自律検知・巡回するブラウザエージェント",
+      "summary": "【自律Webクローリング】ヘッドレスブラウザをLLMがリアルタイムに操作。行政HPの出願変更PDFや電力会社の燃料調整費告示ページを巡回し、DOM構造の変化に左右されず目標情報を自動収集。",
+      "division": "全ラボ共通 / 巡回基盤",
+      "division_id": "common",
+      "url": "https://github.com/browser-use/browser-use",
+      "source_name": "Browser-Use / Playwright",
+      "type_label": "自律ブラウザ操作",
+      "status": "active",
+      "specs": [
+        "Browser Use",
+        "Playwright自動操作",
+        "DOM変更適応",
+        "自律巡回"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_echonet_fast_bridge",
+      "title": "ECHONET Lite FastBridge: UDP 3610バイナリフレームを直接JSON-RPC化する高速ドライバ",
+      "summary": "【HEMS自律制御】ニチコン14.9kWh蓄電池（T5システム）およびDENSO製HEMSとのUDP 3610低遅延双方向通信を担保。高効率ガス給湯器エコジョーズ併用下で、個別エアコンや生活家電の昼間ピーク買電をゼロ化するJIT（ジャストインタイム）深夜充電制御を実現。",
+      "division": "でんきラボ",
+      "division_id": "ai-home-hems",
+      "url": "https://echonet.jp/spec_lite/",
+      "source_name": "ECHONET Lite Consortium / Local Driver",
+      "type_label": "IoTプロトコル通信",
+      "status": "live",
+      "specs": [
+        "UDP 3610",
+        "ニチコン14.9kWh",
+        "DENSO HEMS連携",
+        "JIT深夜充電"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_dspy_compiler",
+      "title": "DSPy: プロンプト手動調整を卒業し、評価メトリクス（yomiyasuスコア・CTR）から自動最適化するコンパイラ",
+      "summary": "【プロンプト機械学習】手作業でのプロンプト試行錯誤を排し、望ましい出力例と検証関数（yomiyasu 7原則、AI臭さスコア、事実整合性）を与えるだけでLLMの指示文とfew-shotを自動最適化・数学的収束。記事執筆精度のブレを根絶。",
+      "division": "全ラボ共通 / プロンプト最適化",
+      "division_id": "common",
+      "url": "https://github.com/stanfordnlp/dspy",
+      "source_name": "Stanford NLP / DSPy",
+      "type_label": "プロンプト最適化",
+      "status": "active",
+      "specs": [
+        "DSPy",
+        "プロンプト自動最適化",
+        "yomiyasu検証",
+        "Few-shot自動選定"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_astro5_server_islands",
+      "title": "Astro 5.x: 静的爆速ホスティングと動的リアルタイムデータ（太陽光発電量・出願倍率速報）のハイブリッド統合",
+      "summary": "【超高速メディアアーキテクチャ】Cloudflare Pages上で全ラボサイトをTTFBミリ秒で静的配信しつつ、HEMSの現在の買電状況や高校入試の最新倍率情報だけをServer Islandsで遅延非同期ロード。SEOスコア100点と動的UXを両立。",
+      "division": "全ラボ共通 / Webフロントエンド",
+      "division_id": "common",
+      "url": "https://docs.astro.build",
+      "source_name": "Astro Core Team / Smart AI Life",
+      "type_label": "フロントエンド基盤",
+      "status": "live",
+      "specs": [
+        "Astro 5.x",
+        "Server Islands",
+        "Content Layer",
+        "Cloudflare Pages"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_toyotahome_smartstage_cad",
+      "title": "Unit Assembly BIM/CAD Parser: トヨタホームEST空間・鉄骨ユニット工法の構造計算・間取り適合チェッカー",
+      "summary": "【住宅設計・耐震診断】鉄骨ラーメン構造の標準モジュール（1P=250mm / 4P=1000mm）に適合した間取りプランと、3階建てや大開口サッシの構造安全性を自動計算。リフォームや太陽光パネル最大積載の耐荷重を事前検証。",
+      "division": "すまいラボ",
+      "division_id": "toyotahome-myhome",
+      "url": "https://www.toyotahome.co.jp/",
+      "source_name": "Toyota Home Steel Frame BIM Standard",
+      "type_label": "住宅CAD構造解析",
+      "status": "live",
+      "specs": [
+        "鉄骨ラーメン構造",
+        "EST空間モジュール",
+        "耐震等級3計算",
+        "PVパネル積載診断"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_loan_100y_cashflow",
+      "title": "100-Year Dynamic Cash Flow Engine: 5,200万円フルローン金利変動＆教育費Wピーク資産推移予測",
+      "summary": "【資産防衛・FPアルゴリズム】変動金利（0.3%〜2.5%上昇シナリオ）、夫47〜53歳の大学教育費ダブルピーク、年金受給額、新NISA複利運用を100歳まで1ヶ月単位でモンテカルロシミュレーション。家計破綻確率ゼロを証明。",
+      "division": "お金のラボ",
+      "division_id": "wakwak-money",
+      "url": "https://github.com/microsoft/FinRobot",
+      "source_name": "Financial Planning / Dynamic Actuarial Engine",
+      "type_label": "金融シミュレーション",
+      "status": "live",
+      "specs": [
+        "52Mフルローン分析",
+        "金利ストレステスト",
+        "教育費Wピーク",
+        "100歳CF予測"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_yomiyasu_lint_engine",
+      "title": "yomiyasu Lint: AI臭さ・非生物主語・語彙インフレを排除し自然な日本語に校正する品質管理エンジン",
+      "summary": "【メディア品質保証】「手触り」「解像度」「泥臭い」等のAI頻出語や不自然な比喩、主述のねじれを自動検知して減点評価。全自動記事生成パイプラインの最終ゲートとして人間ライター以上の自然な読みやすさを保証。",
+      "division": "くらしAIラボ",
+      "division_id": "smart-ai-life",
+      "url": "file:///Users/kazukitonogi/.gemini/antigravity/skills/yomiyasu/SKILL.md",
+      "source_name": "Antigravity Yomiyasu Core",
+      "type_label": "文章品質管理",
+      "status": "live",
+      "specs": [
+        "yomiyasu 7原則",
+        "AI臭さ排除",
+        "主述健全化",
+        "キャラクター維持"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_paper2agent_motor",
+      "title": "Paper2Agent: 最新モータ制御・インバータ弱め磁界制御のIEEE論文を即座に実行コード・MCP化するパイプライン",
+      "summary": "【論文実装の自動化】IEEE XploreやarXivに投稿されたEV駆動用IPMSMの最大トルク電流比制御（MTPA）やデッドタイム補償の数式・アルゴリズムを抽出し、FastMCPサーバーへ自動トランスパイル。学術知見を即座に実用化。",
+      "division": "モータ研究ラボ",
+      "division_id": "motor-paper",
+      "url": "https://github.com/TheAgentCompany/Paper2Agent",
+      "source_name": "Agentic Research / Paper2Agent",
+      "type_label": "論文実装エージェント",
+      "status": "active",
+      "specs": [
+        "Paper2Agent",
+        "論文からコード生成",
+        "FastMCP自動生成",
+        "学術実装"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    },
+    {
+      "id": "tool_stable_audio_3_local",
+      "title": "Stable Audio 3 Local: Apple Silicon (MLX) 上でBGM・効果音を完全ローカル生成する音声制作スタジオ",
+      "summary": "【メディア制作・完全無料】自然言語指示（「80s synthwave upbeat 128bpm」等）から高品質なYouTube/ポッドキャスト向けBGM、ジングル、効果音を完全ローカル生成。APIコスト0円で無制限の音源制作。",
+      "division": "くらしAIラボ",
+      "division_id": "smart-ai-life",
+      "url": "https://stability.ai/stable-audio",
+      "source_name": "Stability AI / Apple Silicon MLX",
+      "type_label": "ローカル音声生成",
+      "status": "live",
+      "specs": [
+        "Stable Audio 3",
+        "Apple Silicon MLX",
+        "BGM/効果音生成",
+        "APIコスト0円"
+      ],
+      "updated_at": "2026-12-02 10:23:47"
+    }
+  ]
+}
