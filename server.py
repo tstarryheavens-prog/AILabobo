@@ -838,6 +838,52 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
                 "url": f"https://ai-living-lab.pages.dev/ops-login?ops_token={tok}" if tok else "",
                 "token_available": bool(tok),
             })
+        elif url.path in ("/adk-bridge", "/bridge", "/adk_bridge.html"):
+            html_path = Path(__file__).resolve().parent / "adk_bridge.html"
+            if not html_path.exists():
+                self.send_error(404, "adk_bridge.html not found")
+                return
+            data = html_path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        elif url.path == "/api/bridge/files":
+            if not self._bridge_authorized(url.query):
+                self.send_json_response({"error": "認証エラー: 有効な BRIDGE_AUTH_TOKEN が必要です。"}, status=401)
+                return
+            q = urllib.parse.parse_qs(url.query)
+            output_dir = q.get("output_dir", ["./generated"])[0]
+            module_name = q.get("module_name", ["solution"])[0]
+            target_file = q.get("target_file", [""])[0].strip()
+            test_file = q.get("test_file", [""])[0].strip()
+            repo_dir = q.get("repo_dir", [""])[0].strip()
+            repo_base = Path(repo_dir) if repo_dir else None
+
+            if target_file:
+                t_path = Path(target_file)
+                code_file = (repo_base / t_path) if (repo_base and not t_path.is_absolute()) else t_path
+                if test_file:
+                    tst_p = Path(test_file)
+                    tst_file = (repo_base / tst_p) if (repo_base and not tst_p.is_absolute()) else tst_p
+                else:
+                    tst_file = code_file.parent / f"test_{code_file.name}"
+                diff_file = code_file.with_suffix(code_file.suffix + ".diff")
+            else:
+                o_path = Path(output_dir)
+                base = (repo_base / o_path) if (repo_base and not o_path.is_absolute()) else o_path
+                code_file = base / f"{module_name}.py"
+                tst_file = base / f"test_{module_name}.py"
+                diff_file = base / f"{module_name}.py.diff"
+
+            self.send_json_response({
+                "code": code_file.read_text(encoding="utf-8") if code_file.exists() else "",
+                "test": tst_file.read_text(encoding="utf-8") if tst_file.exists() else "",
+                "diff": diff_file.read_text(encoding="utf-8") if diff_file.exists() else "",
+            })
+            return
         else:
             super().do_GET()
 
@@ -850,6 +896,22 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
         except Exception:
             body = {}
 
+        if url.path == "/api/bridge/run":
+            if not self._bridge_authorized(url.query):
+                self.send_json_response({"error": "認証エラー: 有効な BRIDGE_AUTH_TOKEN が必要です。"}, status=401)
+                return
+            self._handle_bridge_run(body)
+            return
+        elif url.path.startswith("/api/bridge/cancel/"):
+            if not self._bridge_authorized(url.query):
+                self.send_json_response({"error": "認証エラー: 有効な BRIDGE_AUTH_TOKEN が必要です。"}, status=401)
+                return
+            task_id = url.path.split("/api/bridge/cancel/", 1)[1].strip()
+            self._handle_bridge_cancel(task_id)
+            return
+        elif url.path == "/api/webhook/github":
+            self._handle_github_webhook(post_data)
+            return
         if url.path == "/api/restart":
             gate = self._ops_authorized()
             if not gate.get("ok"):
@@ -4074,6 +4136,209 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             if name in ("sla_ops", "ops_token") and value.strip():
                 cands.append(value.strip())
         return [c.strip() for c in cands if c and c.strip()]
+
+    _bridge_processes = {}
+    _bridge_locks = {}
+
+    def _bridge_authorized(self, query_str: str = "") -> bool:
+        expected = os.environ.get("BRIDGE_AUTH_TOKEN", "").strip()
+        if not expected:
+            return True  # LAN内HUDでトークン未設定時は許可
+        auth_hdr = self.headers.get("Authorization", "")
+        provided = ""
+        if auth_hdr.lower().startswith("bearer "):
+            provided = auth_hdr[7:].strip()
+        elif query_str:
+            q = urllib.parse.parse_qs(query_str)
+            provided = (q.get("token") or [""])[0].strip()
+        return bool(provided and hmac.compare_digest(expected, provided))
+
+    def _handle_bridge_run(self, body: dict) -> None:
+        import uuid as _uuid
+        prompt = str(body.get("prompt") or "").strip()
+        if not prompt:
+            self.send_json_response({"error": "プロンプトが空です。"}, status=400)
+            return
+        mode = str(body.get("mode") or "gemini_cli")
+        hydrogen_model = str(body.get("hydrogen_model") or "gemini-hydrogen")
+        target_file = str(body.get("target_file") or "").strip()
+
+        if mode == "gemini_cli":
+            prompt_text = f"対象ファイル: {target_file}\n{prompt}" if target_file else prompt
+            cmd = ["gemini", "-m", hydrogen_model, "-p", prompt_text]
+            if body.get("yolo", True):
+                cmd.append("-y")
+        elif mode == "adk_pipeline":
+            pipeline_script = str(Path(__file__).resolve().parent / "run_pipeline.py")
+            cmd = [
+                sys.executable, pipeline_script,
+                prompt,
+                "--output-dir", str(body.get("output_dir") or "./generated"),
+                "--module-name", str(body.get("module_name") or "solution"),
+            ]
+            if target_file:
+                cmd.extend(["--target-file", target_file])
+            if str(body.get("test_file") or "").strip():
+                cmd.extend(["--test-file", str(body.get("test_file")).strip()])
+            if str(body.get("repo_dir") or "").strip():
+                cmd.extend(["--repo-dir", str(body.get("repo_dir")).strip()])
+            if str(body.get("repo_url") or "").strip():
+                cmd.extend(["--repo-url", str(body.get("repo_url")).strip()])
+            if str(body.get("branch") or "").strip():
+                cmd.extend(["--branch", str(body.get("branch")).strip()])
+            if body.get("create_pr"):
+                cmd.append("--create-pr")
+        else:
+            self.send_json_response({"error": "不正な実行モードです。"}, status=400)
+            return
+
+        task_id = str(_uuid.uuid4())
+        env = os.environ.copy()
+        env["ADK_ARCHITECT_MODEL"] = hydrogen_model
+        env["ADK_PRIMARY_LOCAL_MODEL"] = str(body.get("primary_local_model") or "openai/qwen2.5-coder:14b")
+        env["ADK_PRIMARY_LOCAL_BASE"] = str(body.get("primary_local_api_base") or "http://127.0.0.1:11434/v1")
+        env["ADK_SECONDARY_LOCAL_MODEL"] = str(body.get("secondary_local_model") or "openai/qwen2.5-coder:7b")
+        env["ADK_SECONDARY_LOCAL_BASE"] = str(body.get("secondary_local_api_base") or "http://127.0.0.1:11435/v1")
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "keep-alive")
+        self.end_headers()
+
+        def _send_sse(payload: dict):
+            msg = f"data: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
+            self.wfile.write(msg)
+            self.wfile.flush()
+
+        _send_sse({"type": "started", "task_id": task_id})
+        _send_sse({"type": "info", "text": f"実行コマンド: {' '.join(cmd)}"})
+
+        proc = None
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                env=env,
+                start_new_session=True,
+                cwd=str(Path(__file__).resolve().parent),
+            )
+            self._bridge_processes[task_id] = proc
+            if proc.stdout:
+                for raw_line in iter(proc.stdout.readline, b""):
+                    decoded = raw_line.decode("utf-8", errors="replace").rstrip("\r\n")
+                    _send_sse({"type": "log", "text": decoded})
+            rc = proc.wait()
+            _send_sse({"type": "done", "code": rc})
+        except FileNotFoundError:
+            _send_sse({"type": "error", "text": f"コマンドが見つかりません: {cmd[0]}"})
+        except Exception as exc:
+            _send_sse({"type": "error", "text": str(exc)})
+        finally:
+            self._bridge_processes.pop(task_id, None)
+
+    def _handle_bridge_cancel(self, task_id: str) -> None:
+        import signal as _signal
+        proc = self._bridge_processes.get(task_id)
+        if not proc or proc.poll() is not None:
+            self._bridge_processes.pop(task_id, None)
+            self.send_json_response({"status": "already_finished", "task_id": task_id})
+            return
+        try:
+            pgid = os.getpgid(proc.pid)
+            os.killpg(pgid, _signal.SIGTERM)
+            try:
+                proc.wait(timeout=2.0)
+                method = "SIGTERM"
+            except subprocess.TimeoutExpired:
+                os.killpg(pgid, _signal.SIGKILL)
+                proc.wait()
+                method = "SIGKILL"
+            self.send_json_response({"status": "cancelled", "method": method, "task_id": task_id})
+        except ProcessLookupError:
+            self.send_json_response({"status": "already_finished", "task_id": task_id})
+        finally:
+            self._bridge_processes.pop(task_id, None)
+
+    def _handle_github_webhook(self, raw_body: bytes) -> None:
+        secret = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
+        if not secret:
+            self.send_json_response({"error": "GITHUB_WEBHOOK_SECRET が未設定です。"}, status=500)
+            return
+        sig_hdr = self.headers.get("X-Hub-Signature-256", "")
+        if not sig_hdr.startswith("sha256="):
+            self.send_json_response({"error": "X-Hub-Signature-256 が不正です。"}, status=401)
+            return
+        expected_sig = "sha256=" + hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected_sig, sig_hdr):
+            self.send_json_response({"error": "Webhook 署名検証に失敗しました。"}, status=401)
+            return
+
+        gh_event = self.headers.get("X-GitHub-Event", "")
+        if gh_event == "ping":
+            self.send_json_response({"status": "pong"})
+            return
+        if gh_event != "issues":
+            self.send_json_response({"status": "ignored", "reason": f"unsupported event: {gh_event}"})
+            return
+
+        payload = json.loads(raw_body.decode("utf-8"))
+        action = payload.get("action", "")
+        label_name = (payload.get("label") or {}).get("name", "")
+        trigger_label = os.environ.get("GITHUB_TRIGGER_LABEL", "ai-autofix")
+        if action != "labeled" or label_name != trigger_label:
+            self.send_json_response({"status": "ignored", "action": action, "label": label_name})
+            return
+
+        issue = payload.get("issue") or {}
+        repo = payload.get("repository") or {}
+        issue_number = issue.get("number")
+        repo_clone_url = repo.get("clone_url", "")
+        if not issue_number or not repo_clone_url:
+            self.send_json_response({"error": "Issue 番号またはリポジトリURLが取得できません。"}, status=400)
+            return
+
+        repo_full_name = repo.get("full_name", "")
+        issue_title = issue.get("title", "")
+        issue_body = issue.get("body") or ""
+
+        def _worker():
+            lock = self._bridge_locks.setdefault(repo_full_name, threading.Lock())
+            with lock:
+                ws_root = Path(os.environ.get("WEBHOOK_WORKSPACE_ROOT", "./workspaces")).resolve()
+                repo_dir = ws_root / repo_full_name.replace("/", "__")
+                branch_name = f"ai/issue-{issue_number}"
+                t_match = re.search(r"(?:target|file)\s*:\s*`?([a-zA-Z0-9_./\-]+\.py)`?", issue_body, re.IGNORECASE)
+                tst_match = re.search(r"test\s*:\s*`?([a-zA-Z0-9_./\-]+\.py)`?", issue_body, re.IGNORECASE)
+                prompt = (
+                    f"GitHub Issue #{issue_number}: {issue_title}\n\n"
+                    f"【Issue 詳細】\n{issue_body}\n\n"
+                    f"※ 修正完了後、PR本文に `Closes #{issue_number}` を含めてください。"
+                )
+                cmd = [
+                    sys.executable, str(Path(__file__).resolve().parent / "run_pipeline.py"),
+                    prompt, "--repo-dir", str(repo_dir), "--repo-url", repo_clone_url,
+                    "--branch", branch_name, "--create-pr",
+                ]
+                if t_match:
+                    cmd.extend(["--target-file", t_match.group(1)])
+                if tst_match:
+                    cmd.extend(["--test-file", tst_match.group(1)])
+                env = os.environ.copy()
+                env.setdefault("ADK_ARCHITECT_MODEL", "gemini-hydrogen")
+                res = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=str(Path(__file__).resolve().parent))
+                out = (res.stdout or "") + (res.stderr or "")
+                pr_m = re.search(r"GitHub PR URL\s*:\s*(https://\S+)", out)
+                if res.returncode == 0 and pr_m:
+                    msg = f"🤖 **AI 自動修正パイプライン完了**\n\n- **Pull Request:** {pr_m.group(1)}\n- **作業ブランチ:** `{branch_name}`"
+                else:
+                    msg = f"⚠️ **AI 自動修正パイプラインエラー (code={res.returncode})**\n\n```\n{out[-1200:]}\n```"
+                if repo_dir.exists():
+                    subprocess.run(["gh", "issue", "comment", str(issue_number), "--body", msg], cwd=str(repo_dir), capture_output=True, text=True)
+
+        threading.Thread(target=_worker, daemon=True).start()
+        self.send_json_response({"status": "accepted", "issue": issue_number, "trigger_label": label_name})
 
     def _ops_authorized(self) -> dict:
         """平文トークンは比較専用。期待値は SHA-256 ハッシュのみを使って照合する。"""

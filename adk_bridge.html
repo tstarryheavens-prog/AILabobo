@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Gemini Hydrogen + 2-Tier Local LLM 統合開発環境 | AILabobo HUD</title>
+  <style>
+    :root {
+      --bg-page: #f7f5f0;
+      --bg-panel: #ffffff;
+      --bg-subtle: #efece6;
+      --text-main: #232220;
+      --text-muted: #66635d;
+      --border: #dcd7cd;
+      --accent: #2c5e4f;
+      --accent-hover: #21473c;
+      --danger: #b83a2d;
+      --danger-hover: #962c21;
+      --code-bg: #1e1f22;
+      --code-fg: #e6e4df;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      min-height: 52px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .hud-nav a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .hud-nav a:hover { color: var(--text-main); border-color: var(--border); }
+    .hud-nav a.active { background: var(--accent); color: #ffffff; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .status-badge {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-badge.running { background: #e3efe9; color: var(--accent); font-weight: 600; }
+
+    .mobile-pane-bar {
+      display: none;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mobile-pane-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mobile-pane-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 14px;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-body {
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: #fcfbf9;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); background: #ffffff; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .box-group {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      margin-right: 4px;
+    }
+
+    textarea { flex: 1; min-height: 90px; resize: none; line-height: 1.5; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
+
+    .action-btn {
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      width: 100%;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .run-btn { background: var(--accent); }
+    .run-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .stop-btn { background: var(--danger); }
+    .stop-btn:hover:not(:disabled) { background: var(--danger-hover); }
+    .action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 0 10px;
+      gap: 2px;
+      flex-shrink: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab {
+      padding: 11px 12px;
+      font-size: 13px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .tab.active { color: var(--text-main); font-weight: 600; border-bottom-color: var(--accent); }
+    .tab-actions { margin-left: auto; display: flex; align-items: center; padding-left: 8px; flex-shrink: 0; }
+
+    .copy-btn {
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--text-main);
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .output-area {
+      flex: 1;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .diff-add { color: #7ee787; background: rgba(46, 160, 67, 0.15); display: block; }
+    .diff-del { color: #ffa198; background: rgba(248, 81, 73, 0.15); display: block; }
+    .diff-hunk { color: #79c0ff; display: block; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 375px 1fr; gap: 10px; padding: 10px; }
+      .panel-body { padding: 12px; }
+    }
+
+    @media (max-width: 820px) {
+      header h1 { font-size: 14px; }
+      .mobile-pane-bar { display: flex; }
+      main { grid-template-columns: 1fr; padding: 10px; gap: 0; }
+      main[data-active-pane="control"] #outputPanel { display: none; }
+      main[data-active-pane="output"] #controlPanel { display: none; }
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (pointer: coarse) {
+      .mode-btn, .tab, .copy-btn, .mobile-pane-btn { min-height: 40px; }
+      .action-btn { min-height: 46px; font-size: 15px; }
+      select, input[type="text"], textarea { font-size: 16px; padding: 9px 11px; }
+      textarea { min-height: 110px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Gemini Hydrogen + 2-Tier Local LLM</h1>
+    <nav class="hud-nav" aria-label="HUDナビゲーション">
+      <a href="/">🏢 オフィスHUD</a>
+      <a href="/office">👾 2Dオフィス</a>
+      <a href="/archive">📚 アーカイブ</a>
+      <a href="/reports">📋 24h実績</a>
+      <a href="/kanban">📊 カンバン</a>
+      <a href="/adk-bridge" class="active">🤖 ADK開発</a>
+    </nav>
+  </div>
+  <div class="header-right">
+    <button type="button" class="copy-btn" onclick="promptToken()">トークン設定</button>
+    <span id="statusBadge" class="status-badge">待機中</span>
+  </div>
+</header>
+
+<div class="mobile-pane-bar">
+  <button type="button" id="paneBtnControl" class="mobile-pane-btn active" onclick="switchMobilePane('control')">
+    1. 指示・モデル設定
+  </button>
+  <button type="button" id="paneBtnOutput" class="mobile-pane-btn" onclick="switchMobilePane('output')">
+    2. ログ・Diff・コード結果
+  </button>
+</div>
+
+<main id="mainContainer" data-active-pane="control">
+  <section id="controlPanel" class="panel">
+    <div class="panel-body">
+      <div>
+        <label>実行エンジン切替（Antigravity トークン非消費）</label>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" data-mode="gemini_cli" onclick="setMode('gemini_cli')">
+            Gemini CLI（Hydrogen）
+          </button>
+          <button type="button" class="mode-btn" data-mode="adk_pipeline" onclick="setMode('adk_pipeline')">
+            ADK 2段階TDDチーム
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label for="hydrogenModel"><span class="tier-badge">Tier 2</span>司令塔・最終救済モデル</label>
+        <select id="hydrogenModel">
+          <option value="gemini-hydrogen" selected>gemini-hydrogen（Hydrogen）</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash（省トークン予備）</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro（上位設計予備）</option>
+        </select>
+      </div>
+
+      <div id="cliOptions">
+        <label class="checkbox-row">
+          <input type="checkbox" id="yoloCheck" checked />
+          確認プロンプトを自動承認（<code>-y / --yolo</code>）
+        </label>
+      </div>
+
+      <div id="adkOptions" class="box-group hidden">
+        <div class="row-2">
+          <div>
+            <label for="primaryLocalModel"><span class="tier-badge">Tier 0</span>主力ローカルLLM</label>
+            <input type="text" id="primaryLocalModel" value="openai/qwen2.5-coder:14b" />
+          </div>
+          <div>
+            <label for="primaryLocalBase">Tier 0 API URL</label>
+            <input type="text" id="primaryLocalBase" value="http://127.0.0.1:11434/v1" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="secondaryLocalModel"><span class="tier-badge">Tier 1</span>予備ローカルノード</label>
+            <input type="text" id="secondaryLocalModel" value="openai/qwen2.5-coder:7b" />
+          </div>
+          <div>
+            <label for="secondaryLocalBase">Tier 1 API URL</label>
+            <input type="text" id="secondaryLocalBase" value="http://127.0.0.1:11435/v1" />
+          </div>
+        </div>
+
+        <div>
+          <label>作業対象（新規作成 / 既存ファイル修正）</label>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" data-target="new" onclick="setTargetType('new')">
+              新規モジュール作成
+            </button>
+            <button type="button" class="mode-btn" data-target="existing" onclick="setTargetType('existing')">
+              既存ファイル修正
+            </button>
+          </div>
+        </div>
+
+        <div id="newFileFields" class="row-2">
+          <div>
+            <label for="outputDir">出力先ディレクトリ</label>
+            <input type="text" id="outputDir" value="./generated" />
+          </div>
+          <div>
+            <label for="moduleName">モジュール名</label>
+            <input type="text" id="moduleName" value="solution" />
+          </div>
+        </div>
+
+        <div id="existingFileFields" class="row-2 hidden">
+          <div>
+            <label for="targetFile">修正対象Pythonパス（必須）</label>
+            <input type="text" id="targetFile" placeholder="src/auth/jwt_validator.py" />
+          </div>
+          <div>
+            <label for="testFile">既存テストパス（任意）</label>
+            <input type="text" id="testFile" placeholder="tests/test_jwt_validator.py" />
+          </div>
+        </div>
+
+        <div style="border-top: 1px dashed var(--border); padding-top: 7px;">
+          <label><span class="tier-badge">GitHub</span>リポジトリ連携・自動PR作成（任意）</label>
+          <div class="row-2" style="margin-bottom: 6px;">
+            <div>
+              <input type="text" id="repoDir" placeholder="ローカルリポジトリパス (~/work/repo)" />
+            </div>
+            <div>
+              <input type="text" id="repoUrl" placeholder="未クローン時のGitHub URL" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <input type="text" id="branchName" placeholder="ブランチ名 (空なら自動生成)" />
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="createPrCheck" checked />
+              完了後にPush &amp; PR作成
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex: 1; display: flex; flex-direction: column;">
+        <label for="promptInput">指示プロンプト（新規要件 または バグ修正・リファクタリング内容）</label>
+        <textarea id="promptInput" placeholder="例：タイムゾーン未指定のdatetimeが渡された際にUTCとして扱うよう修正し、エッジケースのpytestを追加して"></textarea>
+      </div>
+
+      <button id="runBtn" class="action-btn run-btn" onclick="executeTask()">実行開始</button>
+      <button id="stopBtn" class="action-btn stop-btn hidden" onclick="cancelTask()">実行停止（強制終了）</button>
+    </div>
+  </section>
+
+  <section id="outputPanel" class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="log" onclick="switchTab('log')">実行ログ</button>
+      <button class="tab" data-tab="diff" onclick="switchTab('diff')">差分（Diff）</button>
+      <button class="tab" data-tab="code" onclick="switchTab('code')">確定コード</button>
+      <button class="tab" data-tab="test" onclick="switchTab('test')">テスト</button>
+      <div class="tab-actions">
+        <button id="copyBtn" class="copy-btn" onclick="copyCurrentOutput()">コピー</button>
+      </div>
+    </div>
+
+    <div id="view-log" class="output-area">準備完了。192.168.2.22:8899 で待機しています。</div>
+    <div id="view-diff" class="output-area hidden"></div>
+    <div id="view-code" class="output-area hidden"></div>
+    <div id="view-test" class="output-area hidden"></div>
+  </section>
+</main>
+
+<script>
+  let currentMode = "gemini_cli";
+  let currentTargetType = "new";
+  let currentTab = "log";
+  let currentTaskId = null;
+  let streamAbortController = null;
+  let rawDiffCache = "";
+
+  (function initSavedSettings() {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get("token");
+    if (urlToken) {
+      localStorage.setItem("bridge_auth_token", urlToken);
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    const savedFields = [
+      ["adk_primary_local_model", "primaryLocalModel"],
+      ["adk_primary_local_base", "primaryLocalBase"],
+      ["adk_secondary_local_model", "secondaryLocalModel"],
+      ["adk_secondary_local_base", "secondaryLocalBase"],
+      ["adk_repo_dir", "repoDir"],
+      ["adk_repo_url", "repoUrl"]
+    ];
+    savedFields.forEach(([storageKey, elemId]) => {
+      const val = localStorage.getItem(storageKey);
+      if (val) document.getElementById(elemId).value = val;
+    });
+  })();
+
+  function switchMobilePane(pane) {
+    document.getElementById("mainContainer").dataset.activePane = pane;
+    document.getElementById("paneBtnControl").classList.toggle("active", pane === "control");
+    document.getElementById("paneBtnOutput").classList.toggle("active", pane === "output");
+  }
+
+  function getAuthToken() {
+    return localStorage.getItem("bridge_auth_token") || "";
+  }
+
+  function promptToken() {
+    const current = getAuthToken();
+    const input = window.prompt("BRIDGE_AUTH_TOKEN を入力してください:", current);
+    if (input !== null) {
+      localStorage.setItem("bridge_auth_token", input.trim());
+      appendLog("[システム] 認証トークンを更新しました。");
+    }
+  }
+
+  async function authFetch(url, options = {}) {
+    const token = getAuthToken();
+    const headers = {
+      ...(options.headers || {}),
+      ...(token ? { "Authorization": `Bearer ${token}` } : {})
+    };
+    const res = await fetch(url, { ...options, headers });
+    if (res.status === 401) {
+      appendLog("[認証エラー] トークンが無効または未設定です。右上の「トークン設定」から入力してください。");
+      promptToken();
+      throw new Error("Unauthorized");
+    }
+    return res;
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll(".mode-btn[data-mode]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+    document.getElementById("cliOptions").classList.toggle("hidden", mode !== "gemini_cli");
+    document.getElementById("adkOptions").classList.toggle("hidden", mode !== "adk_pipeline");
+  }
+
+  function setTargetType(type) {
+    currentTargetType = type;
+    document.querySelectorAll(".mode-btn[data-target]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.target === type);
+    });
+    document.getElementById("newFileFields").classList.toggle("hidden", type !== "new");
+    document.getElementById("existingFileFields").classList.toggle("hidden", type !== "existing");
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.tab === tab);
+    });
+    ["log", "diff", "code", "test"].forEach(id => {
+      document.getElementById("view-" + id).classList.toggle("hidden", id !== tab);
+    });
+  }
+
+  function appendLog(text) {
+    const logEl = document.getElementById("view-log");
+    logEl.textContent += text + "\n";
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function renderColoredDiff(diffText) {
+    rawDiffCache = diffText;
+    const diffEl = document.getElementById("view-diff");
+    diffEl.innerHTML = "";
+    if (!diffText) {
+      diffEl.textContent = "# 差分データはありません";
+      return;
+    }
+    diffText.split("\n").forEach(line => {
+      const span = document.createElement("span");
+      span.textContent = line;
+      if (line.startsWith("+") && !line.startsWith("+++")) {
+        span.className = "diff-add";
+      } else if (line.startsWith("-") && !line.startsWith("---")) {
+        span.className = "diff-del";
+      } else if (line.startsWith("@@")) {
+        span.className = "diff-hunk";
+      }
+      diffEl.appendChild(span);
+      if (!span.className) diffEl.appendChild(document.createTextNode("\n"));
+    });
+  }
+
+  function copyCurrentOutput() {
+    const text = currentTab === "diff"
+      ? rawDiffCache
+      : document.getElementById("view-" + currentTab).textContent;
+    navigator.clipboard.writeText(text);
+    const copyBtn = document.getElementById("copyBtn");
+    const orig = copyBtn.textContent;
+    copyBtn.textContent = "完了";
+    setTimeout(() => { copyBtn.textContent = orig; }, 1200);
+  }
+
+  function setRunningState(isRunning) {
+    const runBtn = document.getElementById("runBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const badge = document.getElementById("statusBadge");
+
+    if (isRunning) {
+      runBtn.classList.add("hidden");
+      stopBtn.classList.remove("hidden");
+      stopBtn.disabled = false;
+      stopBtn.textContent = "実行停止（強制終了）";
+      badge.textContent = "実行中...";
+      badge.classList.add("running");
+      switchMobilePane("output");
+    } else {
+      stopBtn.classList.add("hidden");
+      runBtn.classList.remove("hidden");
+      badge.textContent = "待機中";
+      badge.classList.remove("running");
+      currentTaskId = null;
+      streamAbortController = null;
+    }
+  }
+
+  async function loadGeneratedFiles(paramsObj) {
+    const params = new URLSearchParams(paramsObj);
+    const res = await authFetch(`/api/bridge/files?${params.toString()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("view-code").textContent = data.code || "# 生成されたコードはありません";
+    document.getElementById("view-test").textContent = data.test || "# 生成されたテストはありません";
+    renderColoredDiff(data.diff || "");
+
+    if (paramsObj.target_file && data.diff) {
+      switchTab("diff");
+    } else if (data.code) {
+      switchTab("code");
+    }
+  }
+
+  async function cancelTask() {
+    if (!currentTaskId) return;
+    const stopBtn = document.getElementById("stopBtn");
+    stopBtn.disabled = true;
+    stopBtn.textContent = "強制終了中...";
+    appendLog("\n[ユーザー操作] 実行中のプロセスへ強制終了シグナルを送信しています...");
+
+    try {
+      const res = await authFetch(`/api/bridge/cancel/${currentTaskId}`, { method: "POST" });
+      if (res.ok) {
+        const result = await res.json();
+        appendLog(`[システム] 停止完了 (${result.status}${result.method ? " / " + result.method : ""})`);
+      }
+    } catch (err) {
+      appendLog("[停止エラー] " + err.message);
+    } finally {
+      if (streamAbortController) streamAbortController.abort();
+      setRunningState(false);
+    }
+  }
+
+  async function executeTask() {
+    const prompt = document.getElementById("promptInput").value.trim();
+    if (!prompt) return;
+
+    const hydrogenModel = document.getElementById("hydrogenModel").value;
+    const primaryLocalModel = document.getElementById("primaryLocalModel").value.trim() || "openai/qwen2.5-coder:14b";
+    const primaryLocalBase = document.getElementById("primaryLocalBase").value.trim() || "http://127.0.0.1:11434/v1";
+    const secondaryLocalModel = document.getElementById("secondaryLocalModel").value.trim() || "openai/qwen2.5-coder:7b";
+    const secondaryLocalBase = document.getElementById("secondaryLocalBase").value.trim() || "http://127.0.0.1:11435/v1";
+
+    const outputDir = document.getElementById("outputDir").value.trim() || "./generated";
+    const moduleName = document.getElementById("moduleName").value.trim() || "solution";
+    const yolo = document.getElementById("yoloCheck").checked;
+
+    const repoDir = document.getElementById("repoDir").value.trim();
+    const repoUrl = document.getElementById("repoUrl").value.trim();
+    const branchName = document.getElementById("branchName").value.trim();
+    const createPr = document.getElementById("createPrCheck").checked;
+
+    const targetFile = (currentMode === "adk_pipeline" && currentTargetType === "existing")
+      ? document.getElementById("targetFile").value.trim()
+      : "";
+    const testFile = (currentMode === "adk_pipeline" && currentTargetType === "existing")
+      ? document.getElementById("testFile").value.trim()
+      : "";
+
+    if (currentMode === "adk_pipeline" && currentTargetType === "existing" && !targetFile) {
+      switchMobilePane("output");
+      appendLog("[入力エラー] 既存ファイル修正モードでは「修正対象Pythonパス」を入力してください。");
+      return;
+    }
+
+    localStorage.setItem("adk_primary_local_model", primaryLocalModel);
+    localStorage.setItem("adk_primary_local_base", primaryLocalBase);
+    localStorage.setItem("adk_secondary_local_model", secondaryLocalModel);
+    localStorage.setItem("adk_secondary_local_base", secondaryLocalBase);
+    localStorage.setItem("adk_repo_dir", repoDir);
+    localStorage.setItem("adk_repo_url", repoUrl);
+
+    setRunningState(true);
+    document.getElementById("view-log").textContent = "";
+    switchTab("log");
+
+    streamAbortController = new AbortController();
+
+    try {
+      const response = await authFetch("/api/bridge/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: streamAbortController.signal,
+        body: JSON.stringify({
+          mode: currentMode,
+          hydrogen_model: hydrogenModel,
+          primary_local_model: primaryLocalModel,
+          primary_local_api_base: primaryLocalBase,
+          secondary_local_model: secondaryLocalModel,
+          secondary_local_api_base: secondaryLocalBase,
+          prompt: prompt,
+          output_dir: outputDir,
+          module_name: moduleName,
+          target_file: targetFile,
+          test_file: testFile,
+          repo_dir: repoDir,
+          repo_url: repoUrl,
+          branch: branchName,
+          create_pr: createPr,
+          yolo: yolo
+        })
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split("\n\n");
+        buffer = lines.pop();
+
+        for (const chunk of lines) {
+          if (!chunk.startsWith("data: ")) continue;
+          const payload = JSON.parse(chunk.slice(6));
+          if (payload.type === "started") {
+            currentTaskId = payload.task_id;
+          } else if (payload.type === "info" || payload.type === "log") {
+            appendLog(payload.text);
+            if (payload.text.includes("GitHub PR URL  :")) {
+              const url = payload.text.split("GitHub PR URL  :")[1].trim();
+              const badge = document.getElementById("statusBadge");
+              badge.innerHTML = `<a href="${url}" target="_blank" style="color:inherit;text-decoration:underline;">PRを開く ↗</a>`;
+            }
+          } else if (payload.type === "error") {
+            appendLog("[ERROR] " + payload.text);
+          } else if (payload.type === "done") {
+            appendLog(`\n=== プロセス終了 (終了コード: ${payload.code}) ===`);
+            if (currentMode === "adk_pipeline" && payload.code === 0) {
+              await loadGeneratedFiles({
+                output_dir: outputDir,
+                module_name: moduleName,
+                target_file: targetFile,
+                test_file: testFile,
+                repo_dir: repoDir
+              });
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        appendLog("[通信エラー] " + err.message);
+      }
+    } finally {
+      setRunningState(false);
+    }
+  }
+</script>
+</body>
+</html>
