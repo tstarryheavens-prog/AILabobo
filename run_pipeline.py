@@ -12,6 +12,8 @@ if _ef.exists():
             if _v.strip():
                 os.environ[_k.strip()] = _v.strip().strip('"').strip("'")
 os.environ.setdefault("GEMINI_API_KEY", "local-adk-dummy-key")
+if os.environ.get("HYDROGEN_MODEL") in ("", "auto", None):
+    os.environ["HYDROGEN_MODEL"] = "gemini-2.5-flash"
 import re
 import shutil
 import subprocess
