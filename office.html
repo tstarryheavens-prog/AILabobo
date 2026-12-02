@@ -1887,27 +1887,42 @@
                 ${extra}
               </div>`;
             }).join("");
-        const pts = (d.logs || []).filter(l => Number(l.tps || 0) > 0).slice().reverse();
-        let chartSvg = `<div style="color:#9aa5ce;font-size:11px;padding:18px;text-align:center;">速度データなし</div>`;
-        if (pts.length >= 2) {
-          const W = 420, H = 140, padL = 32, padR = 10, padT = 10, padB = 18;
-          const maxTps = Math.max(...pts.map(x => Number(x.tps)), 10);
-          const minTps = 0;
-          const coords = pts.map((x, i) => {
-            const px = padL + (i / (pts.length - 1)) * (W - padL - padR);
-            const py = padT + (1 - (Number(x.tps) - minTps) / (maxTps - minTps)) * (H - padT - padB);
-            return `${px.toFixed(1)},${py.toFixed(1)}`;
+        const nowMs = Date.now();
+        const span24h = 24 * 3600 * 1000;
+        const startMs = nowMs - span24h;
+        const pts = (d.logs || [])
+          .filter(l => Number(l.tps || 0) > 0 && l.ts)
+          .map(l => ({ ...l, tMs: new Date(l.ts).getTime() }))
+          .filter(l => !isNaN(l.tMs) && l.tMs >= startMs)
+          .sort((a, b) => a.tMs - b.tMs);
+        let chartSvg = `<div style="color:#9aa5ce;font-size:11px;padding:18px;text-align:center;">直近24時間の速度データなし</div>`;
+        if (pts.length >= 1) {
+          const W = 420, H = 140, padL = 32, padR = 14, padT = 16, padB = 18;
+          const maxPt = pts.reduce((a, b) => Number(b.tps) > Number(a.tps) ? b : a, pts[0]);
+          const maxTps = Math.max(Number(maxPt.tps) * 1.1, 10);
+          const avgTps = pts.reduce((s, x) => s + Number(x.tps), 0) / pts.length;
+          const coords = pts.map(x => {
+            const px = padL + ((x.tMs - startMs) / span24h) * (W - padL - padR);
+            const py = padT + (1 - Number(x.tps) / maxTps) * (H - padT - padB);
+            return { px, py, tps: Number(x.tps), isMax: x === maxPt };
           });
-          const tFirst = String(pts[0].ts || "").slice(11, 16);
-          const tLast = String(pts[pts.length - 1].ts || "").slice(11, 16);
+          const polyPts = coords.map(c => `${c.px.toFixed(1)},${c.py.toFixed(1)}`).join(" ");
+          const avgY = padT + (1 - avgTps / maxTps) * (H - padT - padB);
+          const maxC = coords.find(c => c.isMax) || coords[0];
+          const maxLabelX = Math.min(Math.max(maxC.px - 18, padL + 2), W - padR - 54);
           chartSvg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;min-height:135px;flex:1;display:block;">
             <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#2b3558" stroke-width="1"/>
             <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#2b3558" stroke-width="1"/>
+            <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W-padR}" y2="${avgY.toFixed(1)}" stroke="#ffd166" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="${W-padR-58}" y="${Math.max(avgY - 3, padT + 8).toFixed(1)}" fill="#ffd166" font-size="9" font-weight="700">平均 ${avgTps.toFixed(1)}</text>
             <text x="2" y="${padT+8}" fill="#9aa5ce" font-size="9">${maxTps.toFixed(0)}</text>
             <text x="2" y="${H-padB}" fill="#9aa5ce" font-size="9">0</text>
-            <text x="${padL}" y="${H-3}" fill="#9aa5ce" font-size="9">${esc(tFirst)}</text>
-            <text x="${W-padR-28}" y="${H-3}" fill="#9aa5ce" font-size="9">${esc(tLast)}</text>
-            <polyline fill="none" stroke="#4deeea" stroke-width="1.8" points="${coords.join(" ")}" />
+            <text x="${padL}" y="${H-3}" fill="#9aa5ce" font-size="9">-24h</text>
+            <text x="${((padL+W-padR)/2 - 12).toFixed(0)}" y="${H-3}" fill="#9aa5ce" font-size="9">-12h</text>
+            <text x="${W-padR-22}" y="${H-3}" fill="#9aa5ce" font-size="9">現在</text>
+            ${coords.length >= 2 ? `<polyline fill="none" stroke="#4deeea" stroke-width="1.8" points="${polyPts}" />` : ""}
+            <circle cx="${maxC.px.toFixed(1)}" cy="${maxC.py.toFixed(1)}" r="3.2" fill="#70e000"/>
+            <text x="${maxLabelX.toFixed(1)}" y="${Math.max(maxC.py - 5, 10).toFixed(1)}" fill="#70e000" font-size="9.5" font-weight="800">最大 ${maxC.tps.toFixed(1)}</text>
           </svg>`;
         }
         body.innerHTML = `
