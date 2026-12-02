@@ -1872,8 +1872,32 @@
                 ${extra}
               </div>`;
             }).join("");
+        const pts = (d.logs || []).filter(l => Number(l.tps || 0) > 0).slice().reverse();
+        let chartSvg = `<div style="color:#9aa5ce;font-size:11px;padding:18px;text-align:center;">速度データなし</div>`;
+        if (pts.length >= 2) {
+          const W = 420, H = 96, padL = 32, padR = 10, padT = 10, padB = 18;
+          const maxTps = Math.max(...pts.map(x => Number(x.tps)), 10);
+          const minTps = 0;
+          const coords = pts.map((x, i) => {
+            const px = padL + (i / (pts.length - 1)) * (W - padL - padR);
+            const py = padT + (1 - (Number(x.tps) - minTps) / (maxTps - minTps)) * (H - padT - padB);
+            return `${px.toFixed(1)},${py.toFixed(1)}`;
+          });
+          const tFirst = String(pts[0].ts || "").slice(11, 16);
+          const tLast = String(pts[pts.length - 1].ts || "").slice(11, 16);
+          chartSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:96px;display:block;">
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#2b3558" stroke-width="1"/>
+            <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#2b3558" stroke-width="1"/>
+            <text x="2" y="${padT+8}" fill="#9aa5ce" font-size="9">${maxTps.toFixed(0)}</text>
+            <text x="2" y="${H-padB}" fill="#9aa5ce" font-size="9">0</text>
+            <text x="${padL}" y="${H-3}" fill="#9aa5ce" font-size="9">${esc(tFirst)}</text>
+            <text x="${W-padR-28}" y="${H-3}" fill="#9aa5ce" font-size="9">${esc(tLast)}</text>
+            <polyline fill="none" stroke="#4deeea" stroke-width="1.8" points="${coords.join(" ")}" />
+          </svg>`;
+        }
         body.innerHTML = `
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin-bottom:14px;align-items:stretch;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div style="background:#18203c;border:1px solid #2b3558;border-radius:8px;padding:10px 12px;">
               <div style="font-size:10px;color:#9aa5ce;">休止時間含む実稼働率 (観測${d.span_hours || 0}h)</div>
               <div style="font-size:20px;font-weight:800;color:#4deeea;">${Number(d.real_uptime_pct || 0).toFixed(2)}%</div>
@@ -1894,6 +1918,11 @@
               <div style="font-size:10px;color:#9aa5ce;">累計トークン数</div>
               <div style="font-size:18px;font-weight:800;color:#ffd166;">${Number(d.total_tokens || 0).toLocaleString()} tok</div>
             </div>
+          </div>
+          <div style="background:#18203c;border:1px solid #2b3558;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:10px;color:#9aa5ce;font-weight:700;">📈 推論速度推移（横軸: 時間 / 縦軸: tok/s）</div>
+            ${chartSvg}
+          </div>
           </div>
           <div style="font-weight:700;color:#c4b5fd;margin-bottom:6px;">📜 実行実績ログ（最新が上 / 1行表示）</div>
           <div style="background:#0b0f1d;border:1px solid #232b48;border-radius:8px;max-height:48vh;overflow-y:auto;">
