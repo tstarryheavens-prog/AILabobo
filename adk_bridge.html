@@ -679,6 +679,23 @@
       width: 100% !important;
     }
 
+  
+    /* Clear active state for mode-btn (Gemini CLI vs ADK TDD) */
+    #mainContainer button.mode-btn {
+      background: #131826 !important;
+      color: #94a3b8 !important;
+      border: 1px solid #2d3a59 !important;
+      opacity: 0.78;
+    }
+    #mainContainer button.mode-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border: 1px solid #60a5fa !important;
+      font-weight: 800 !important;
+      opacity: 1;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.4);
+    }
+
   </style>
 </head>
 <body>

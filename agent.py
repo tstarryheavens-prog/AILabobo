@@ -93,7 +93,10 @@ primary_worker_model = LiteLlm(
     timeout=45.0
 )
 
-fallback_genai_client = genai.Client()
+try:
+    fallback_genai_client = genai.Client()
+except Exception:
+    fallback_genai_client = None
 
 # ==========================================
 # 3. 2段階フォールバック & サーキットブレーカー
