@@ -759,6 +759,10 @@
   <script>
     const canvas = document.getElementById("officeCanvas");
     const ctx = canvas.getContext("2d");
+    const DPR = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = 960 * DPR;
+    canvas.height = 576 * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = false;
 
     const ZONES = {
