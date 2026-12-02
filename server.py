@@ -764,6 +764,30 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             except Exception:
                 lim = 50
             self.send_json_response(self.get_llm_history(eng, limit=lim))
+        elif url.path == "/api/browse_files":
+            qs = urllib.parse.parse_qs(url.query)
+            req_dir = (qs.get("dir", [""])[0] or "/home/miner/apps/AILabobo").strip()
+            target_dir = Path(req_dir).expanduser().resolve()
+            if not target_dir.exists() or not target_dir.is_dir():
+                target_dir = Path("/home/miner/apps/AILabobo")
+            items = []
+            try:
+                for entry in sorted(target_dir.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
+                    if entry.name.startswith(".") or entry.name == "__pycache__":
+                        continue
+                    items.append({
+                        "name": entry.name,
+                        "path": str(entry),
+                        "is_dir": entry.is_dir(),
+                    })
+            except Exception as e:
+                self.send_json_response({"dir": str(target_dir), "parent": str(target_dir.parent), "items": [], "error": str(e)})
+                return
+            self.send_json_response({
+                "dir": str(target_dir),
+                "parent": str(target_dir.parent),
+                "items": items[:300],
+            })
         elif url.path == "/api/antigravity_sessions":
             import sqlite3
             qs = urllib.parse.parse_qs(url.query)

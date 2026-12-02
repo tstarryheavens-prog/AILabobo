@@ -756,7 +756,10 @@
         <div id="existingFileFields" class="row-2 hidden">
           <div>
             <label for="targetFile">修正対象Pythonパス（必須）</label>
-            <input type="text" id="targetFile" value="/home/miner/apps/AILabobo/server.py" placeholder="src/auth/jwt_validator.py" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="targetFile" value="/home/miner/apps/AILabobo/server.py" placeholder="src/auth/jwt_validator.py" style="flex:1;min-width:0;" />
+              <button type="button" onclick="openFilePicker('targetFile')" style="white-space:nowrap;padding:4px 8px;font-size:11px;">📂 参照</button>
+            </div>
           </div>
           <div>
             <label for="testFile">既存テストパス（任意）</label>
@@ -1261,5 +1264,64 @@
 </script>
   </div>
 </div>
+
+<script>
+async function openFilePicker(inputId) {
+  let modal = document.getElementById("agyFilePickerModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "agyFilePickerModal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(7,10,20,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+    document.body.appendChild(modal);
+  }
+  modal.style.display = "flex";
+  const inp = document.getElementById(inputId);
+  let startDir = "/home/miner/apps/AILabobo";
+  if (inp && inp.value && inp.value.includes("/")) {
+    startDir = inp.value.replace(/\/[^/]*$/, "") || "/home/miner/apps/AILabobo";
+  }
+
+  async function loadDir(dirPath) {
+    modal.innerHTML = `<div style="background:#131826;border:1px solid #2d3a59;border-radius:10px;width:560px;max-width:95vw;max-height:75vh;display:flex;flex-direction:column;overflow:hidden;color:#e6edf3;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #26304a;background:#1b2234;">
+        <span style="font-size:13px;font-weight:700;">📂 ファイル参照</span>
+        <button type="button" id="fpClose" style="background:#26304a;color:#e6edf3;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;">✕</button>
+      </div>
+      <div id="fpPathBar" style="padding:8px 14px;font-size:11.5px;color:#60a5fa;border-bottom:1px solid #26304a;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${dirPath}</span>
+        <button type="button" id="fpUpBtn" style="background:#1e293b;color:#e6edf3;border:1px solid #3b4d75;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">⬆ 上へ</button>
+      </div>
+      <div id="fpList" style="flex:1;overflow-y:auto;padding:6px 10px;font-size:12.5px;">読み込み中...</div>
+    </div>`;
+    document.getElementById("fpClose").onclick = () => { modal.style.display = "none"; };
+    const res = await fetch("/api/browse_files?dir=" + encodeURIComponent(dirPath));
+    const d = await res.json();
+    document.getElementById("fpUpBtn").onclick = () => loadDir(d.parent || "/home/miner/apps");
+    const listEl = document.getElementById("fpList");
+    listEl.innerHTML = (d.items || []).map(it => {
+      const icon = it.is_dir ? "📁" : (it.name.endsWith(".py") ? "🐍" : "📄");
+      const color = it.is_dir ? "#fbbf24" : (it.name.endsWith(".py") ? "#34d399" : "#cbd5e1");
+      return `<div class="fp-item" data-path="${it.path}" data-dir="${it.is_dir ? "1" : "0"}" style="padding:5px 8px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:8px;color:${color};">
+        <span>${icon}</span><span>${it.name}</span>
+      </div>`;
+    }).join("") || '<div style="color:#8b949e;padding:10px;">空のディレクトリ</div>';
+    listEl.querySelectorAll(".fp-item").forEach(el => {
+      el.onmouseenter = () => { el.style.background = "#1b2234"; };
+      el.onmouseleave = () => { el.style.background = ""; };
+      el.onclick = () => {
+        if (el.dataset.dir === "1") {
+          loadDir(el.dataset.path);
+        } else {
+          if (inp) inp.value = el.dataset.path;
+          modal.style.display = "none";
+        }
+      };
+    });
+  }
+  loadDir(startDir);
+}
+</script>
+
 </body>
 </html>
