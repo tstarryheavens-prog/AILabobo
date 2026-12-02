@@ -1130,7 +1130,7 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             last_err = ""
             for url_ep, mdl in [
                 ("http://127.0.0.1:47832/v1/chat/completions", "qwen3.8-27b"),
-                ("http://127.0.0.1:18500/v1/chat/completions", "qwen3.8-flash-next-iq3_xxs"),
+                ("http://127.0.0.1:18500/v1/chat/completions", "inkling-2-mini-custom-inkling-2-mini-sqv2-20-chips"),
             ]:
                 try:
                     req = urllib.request.Request(
