@@ -3,6 +3,8 @@ import sys
 import subprocess
 import tempfile
 import os
+if os.environ.get("HYDROGEN_MODEL") in ("", "auto", None):
+    os.environ["HYDROGEN_MODEL"] = "gemini-2.5-flash"
 import re
 from pathlib import Path
 from typing import Optional, AsyncGenerator, List
