@@ -89,6 +89,8 @@ SECONDARY_LOCAL_MODEL = os.getenv("ADK_SECONDARY_LOCAL_MODEL", "openai/phi-4")
 SECONDARY_LOCAL_BASE = os.getenv("ADK_SECONDARY_LOCAL_BASE", "http://100.79.26.62:8080/v1")
 
 HYDROGEN_MODEL = os.getenv("ADK_ARCHITECT_MODEL", "gemini-2.5-flash")
+if not HYDROGEN_MODEL or HYDROGEN_MODEL == "auto":
+    HYDROGEN_MODEL = "gemini-2.5-flash"
 
 primary_worker_model = LiteLlm(
     model=PRIMARY_LOCAL_MODEL,
