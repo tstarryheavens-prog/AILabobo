@@ -833,7 +833,7 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             conn = sqlite3.connect(db_path, timeout=5.0)
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
-                "SELECT seq, role, ts, prompt_text FROM antigravity_prompts WHERE session_id = ? ORDER BY seq DESC",
+                "SELECT seq, role, ts, prompt_text FROM antigravity_prompts WHERE session_id = ? ORDER BY seq ASC",
                 (sid,),
             ).fetchall()
             conn.close()

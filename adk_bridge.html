@@ -1257,6 +1257,7 @@
               <div style="font-size:13px;line-height:1.6;color:#f1f5f9;white-space:pre-wrap;word-break:break-word;">${escHtml(p.prompt_text)}</div>
             </div>`;
           }).join("");
+          body.scrollTop = body.scrollHeight;
         };
       });
     } catch (e) {
