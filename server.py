@@ -764,6 +764,56 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
             except Exception:
                 lim = 50
             self.send_json_response(self.get_llm_history(eng, limit=lim))
+        elif url.path == "/api/antigravity_sessions":
+            import sqlite3
+            qs = urllib.parse.parse_qs(url.query)
+            q = (qs.get("q", [""])[0] or "").strip()
+            limit = min(int(qs.get("limit", ["300"])[0] or 300), 1000)
+            db_path = BASE_DIR / "dashboard" / "antigravity_prompts.db"
+            if not db_path.exists():
+                self.send_json_response({"sessions": [], "total_sessions": 0, "total_prompts": 0})
+                return
+            conn = sqlite3.connect(db_path, timeout=5.0)
+            conn.row_factory = sqlite3.Row
+            tot_s = conn.execute("SELECT COUNT(*) FROM antigravity_sessions").fetchone()[0]
+            tot_p = conn.execute("SELECT COUNT(*) FROM antigravity_prompts").fetchone()[0]
+            if q:
+                like = f"%{q}%"
+                rows = conn.execute(
+                    """SELECT session_id, updated_at, prompt_count, first_prompt, last_prompt
+                       FROM antigravity_sessions
+                       WHERE session_id LIKE ? OR first_prompt LIKE ? OR last_prompt LIKE ?
+                       ORDER BY updated_at DESC LIMIT ?""",
+                    (like, like, like, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """SELECT session_id, updated_at, prompt_count, first_prompt, last_prompt
+                       FROM antigravity_sessions ORDER BY updated_at DESC LIMIT ?""",
+                    (limit,),
+                ).fetchall()
+            conn.close()
+            self.send_json_response({
+                "total_sessions": tot_s,
+                "total_prompts": tot_p,
+                "sessions": [dict(r) for r in rows],
+            })
+        elif url.path == "/api/antigravity_prompts":
+            import sqlite3
+            qs = urllib.parse.parse_qs(url.query)
+            sid = (qs.get("session_id", [""])[0] or "").strip()
+            db_path = BASE_DIR / "dashboard" / "antigravity_prompts.db"
+            if not db_path.exists() or not sid:
+                self.send_json_response({"session_id": sid, "prompts": []})
+                return
+            conn = sqlite3.connect(db_path, timeout=5.0)
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT seq, ts, prompt_text FROM antigravity_prompts WHERE session_id = ? ORDER BY seq DESC",
+                (sid,),
+            ).fetchall()
+            conn.close()
+            self.send_json_response({"session_id": sid, "prompts": [dict(r) for r in rows]})
         elif url.path == "/api/llm_node_logs":
             import sqlite3
             qs = urllib.parse.parse_qs(url.query)

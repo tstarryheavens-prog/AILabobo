@@ -1,3 +1,4 @@
 __pycache__/
 .llm_usage_ledger.lock
 llm_usage.db*
+antigravity_prompts.db*
