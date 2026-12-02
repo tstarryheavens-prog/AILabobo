@@ -1449,18 +1449,30 @@ async function openEnvEditor() {
       <button type="button" id="agyEnvSaveBtn" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">💾 保存して即時反映</button>
     </div>
   </div>`;
-  const res = await fetch("/api/env_config");
-  const d = await res.json();
-  document.getElementById("agyEnvText").value = d.content || "GEMINI_API_KEY=\n";
   document.getElementById("agyEnvSaveBtn").onclick = async () => {
-    const content = document.getElementById("agyEnvText").value;
-    const r = await fetch("/api/env_config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content}) });
-    const rd = await r.json();
-    if (rd.ok) {
-      alert("保存して環境変数へ即時反映しました");
-      modal.style.display = "none";
+    try {
+      const btn = document.getElementById("agyEnvSaveBtn");
+      btn.textContent = "保存中...";
+      const content = document.getElementById("agyEnvText").value;
+      const r = await fetch("/api/env_config", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content}) });
+      const rd = await r.json();
+      if (rd.ok) {
+        alert("保存して環境変数へ即時反映しました");
+        modal.style.display = "none";
+      } else {
+        alert("保存エラー: " + JSON.stringify(rd));
+      }
+    } catch (e) {
+      alert("通信エラー: " + e);
     }
   };
+  try {
+    const res = await fetch("/api/env_config");
+    const d = await res.json();
+    document.getElementById("agyEnvText").value = d.content || "GEMINI_API_KEY=\n";
+  } catch (e) {
+    document.getElementById("agyEnvText").value = "GEMINI_API_KEY=\n";
+  }
 }
 async function restartServer() {
   if (!confirm("server.py を再起動しますか？")) return;
