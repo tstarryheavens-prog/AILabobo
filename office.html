@@ -1890,7 +1890,7 @@
         const pts = (d.logs || []).filter(l => Number(l.tps || 0) > 0).slice().reverse();
         let chartSvg = `<div style="color:#9aa5ce;font-size:11px;padding:18px;text-align:center;">速度データなし</div>`;
         if (pts.length >= 2) {
-          const W = 420, H = 96, padL = 32, padR = 10, padT = 10, padB = 18;
+          const W = 420, H = 140, padL = 32, padR = 10, padT = 10, padB = 18;
           const maxTps = Math.max(...pts.map(x => Number(x.tps)), 10);
           const minTps = 0;
           const coords = pts.map((x, i) => {
@@ -1900,7 +1900,7 @@
           });
           const tFirst = String(pts[0].ts || "").slice(11, 16);
           const tLast = String(pts[pts.length - 1].ts || "").slice(11, 16);
-          chartSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:96px;display:block;">
+          chartSvg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%;min-height:135px;flex:1;display:block;">
             <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#2b3558" stroke-width="1"/>
             <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#2b3558" stroke-width="1"/>
             <text x="2" y="${padT+8}" fill="#9aa5ce" font-size="9">${maxTps.toFixed(0)}</text>
