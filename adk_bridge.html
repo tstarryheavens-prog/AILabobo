@@ -745,18 +745,18 @@
         <div id="newFileFields" class="row-2">
           <div>
             <label for="outputDir">出力先ディレクトリ</label>
-            <input type="text" id="outputDir" value="./generated" />
+            <input type="text" id="outputDir" value="/home/miner/apps/AILabobo" />
           </div>
           <div>
             <label for="moduleName">モジュール名</label>
-            <input type="text" id="moduleName" value="solution" />
+            <input type="text" id="moduleName" value="AILabobo" />
           </div>
         </div>
 
         <div id="existingFileFields" class="row-2 hidden">
           <div>
             <label for="targetFile">修正対象Pythonパス（必須）</label>
-            <input type="text" id="targetFile" placeholder="src/auth/jwt_validator.py" />
+            <input type="text" id="targetFile" value="/home/miner/apps/AILabobo/server.py" placeholder="src/auth/jwt_validator.py" />
           </div>
           <div>
             <label for="testFile">既存テストパス（任意）</label>
@@ -768,10 +768,10 @@
           <label><span class="tier-badge">GitHub</span>リポジトリ連携・自動PR作成（任意）</label>
           <div class="row-2" style="margin-bottom: 6px;">
             <div>
-              <input type="text" id="repoDir" placeholder="ローカルリポジトリパス (~/work/repo)" />
+              <input type="text" id="repoDir" value="/home/miner/apps/AILabobo" placeholder="ローカルリポジトリパス (~/work/repo)" />
             </div>
             <div>
-              <input type="text" id="repoUrl" placeholder="未クローン時のGitHub URL" />
+              <input type="text" id="repoUrl" value="https://github.com/tstarryheavens-prog/AILabobo" placeholder="未クローン時のGitHub URL" />
             </div>
           </div>
           <div class="row-2">
