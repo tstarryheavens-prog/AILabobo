@@ -396,6 +396,25 @@
     #mainContainer > *:has(#promptInput) { order: -1 !important; }
     #promptInput { min-height: 130px !important; font-size: 13px !important; line-height: 1.55 !important; padding: 10px 12px !important; }
 
+  
+    /* Force vertical stack in right pane */
+    #mainContainer {
+      display: flex !important;
+      flex-direction: column !important;
+      grid-template-columns: none !important;
+      gap: 12px !important;
+    }
+    #controlPanel, #outputPanel {
+      width: 100% !important;
+      max-width: 100% !important;
+      flex: 0 0 auto !important;
+    }
+    #controlPanel .panel-body {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+
   </style>
 </head>
 <body>
