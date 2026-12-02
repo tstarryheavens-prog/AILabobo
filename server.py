@@ -1114,6 +1114,43 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
                 os.execv(sys.executable, [sys.executable] + sys.argv)
             threading.Thread(target=_do_restart, daemon=True).start()
             return
+        if url.path == "/api/local_chat":
+            prompt = str(body.get("prompt") or "").strip()
+            history = body.get("history") or []
+            if not prompt:
+                self.send_json_response({"error": "プロンプトが空です"}, status=400)
+                return
+            msgs = [{"role": "system", "content": "あなたはAntigravityのバックアップとして動作する2Dカンパニー開発アシスタントです。日本語で簡潔かつ正確に回答してください。"}]
+            for h in history[-6:]:
+                r = "assistant" if h.get("role") == "assistant" else "user"
+                msgs.append({"role": r, "content": str(h.get("prompt_text") or "")[:1500]})
+            msgs.append({"role": "user", "content": prompt})
+            reply = None
+            used_model = ""
+            last_err = ""
+            for url_ep, mdl in [
+                ("http://127.0.0.1:47832/v1/chat/completions", "qwen3.8-27b"),
+                ("http://127.0.0.1:18500/v1/chat/completions", "qwen3.8-flash-next-iq3_xxs"),
+            ]:
+                try:
+                    req = urllib.request.Request(
+                        url_ep,
+                        data=json.dumps({"model": mdl, "messages": msgs, "temperature": 0.3, "max_tokens": 1500}).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        res_data = json.loads(resp.read().decode("utf-8"))
+                        reply = res_data["choices"][0]["message"]["content"]
+                        used_model = mdl
+                        break
+                except Exception as e:
+                    last_err = str(e)
+            if reply is None:
+                self.send_json_response({"error": f"ローカルLLM接続失敗: {last_err}"}, status=500)
+                return
+            self.send_json_response({"ok": True, "reply": reply, "model": used_model})
+            return
         if url.path == "/api/bridge/run":
             if not self._bridge_authorized(url.query):
                 self.send_json_response({"error": "認証エラー: 有効な BRIDGE_AUTH_TOKEN が必要です。"}, status=401)

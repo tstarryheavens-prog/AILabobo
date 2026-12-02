@@ -761,6 +761,9 @@
       <div>
         <label>実行エンジン切替（Antigravity トークン非消費）</label>
         <div class="mode-switch">
+          <button type="button" class="mode-btn" data-mode="local_chat" onclick="setMode('local_chat')">
+            💬 ローカルチャット
+          </button>
           <button type="button" class="mode-btn active" data-mode="gemini_cli" onclick="setMode('gemini_cli')">
             Gemini CLI
           </button>
@@ -1108,6 +1111,35 @@
   }
 
   async function executeTask() {
+    if (currentMode === "local_chat") {
+      const prompt = document.getElementById("promptInput").value.trim();
+      if (!prompt) { alert("指示プロンプトを入力してください。"); return; }
+      const logEl = document.getElementById("logOutput");
+      if (logEl) logEl.textContent = "⏳ ローカルLLM (YASAKANI / Strata) で回答生成中...";
+      try {
+        const res = await fetch("/api/local_chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ prompt, history: window._agyCurrentPrompts || [] })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          if (logEl) logEl.textContent = `[${d.model}]\n\n${d.reply}`;
+          const body = document.getElementById("agyThreadBody");
+          if (body) {
+            const esc = (x) => String(x || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            body.innerHTML += `<div style="background:#162447;border:1px solid #3b82f6;border-radius:7px;padding:7px 10px;"><div style="font-size:10.5px;color:#60a5fa;font-weight:700;margin-bottom:3px;">👤 あなた</div><div style="font-size:12px;line-height:1.42;color:#f1f5f9;white-space:pre-wrap;">${esc(prompt)}</div></div>`;
+            body.innerHTML += `<div style="background:#111827;border:1px solid #2d3a59;border-radius:7px;padding:7px 10px;"><div style="font-size:10.5px;color:#34d399;font-weight:700;margin-bottom:3px;">🤖 ${esc(d.model)}</div><div style="font-size:12px;line-height:1.42;color:#f1f5f9;white-space:pre-wrap;">${esc(d.reply)}</div></div>`;
+            body.scrollTop = body.scrollHeight;
+          }
+        } else {
+          if (logEl) logEl.textContent = "❌ エラー: " + (d.error || JSON.stringify(d));
+        }
+      } catch (e) {
+        if (logEl) logEl.textContent = "❌ 通信エラー: " + e;
+      }
+      return;
+    }
     const prompt = document.getElementById("promptInput").value.trim();
     if (!prompt) return;
 
@@ -1264,7 +1296,7 @@
           body.innerHTML = '<div style="color:#8b949e;font-size:12px;">読み込み中...</div>';
           const pr = await fetch("/api/antigravity_prompts?session_id=" + encodeURIComponent(sid));
           const pd = await pr.json();
-          currentPrompts = pd.prompts || [];
+          currentPrompts = pd.prompts || []; window._agyCurrentPrompts = currentPrompts;
           body.innerHTML = currentPrompts.map(p => {
             const isUser = (p.role || "user") === "user";
             const bg = isUser ? "#162447" : "#111827";
