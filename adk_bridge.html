@@ -663,6 +663,22 @@
       margin: 0 !important;
     }
 
+  
+    /* Prevent right-edge clipping in #adkDetailsBody */
+    #adkDetailsBody, #adkDetailsBody * {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #adkDetailsBody .row-2 {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 8px !important;
+    }
+    #adkDetailsBody select, #adkDetailsBody input[type="text"] {
+      width: 100% !important;
+    }
+
   </style>
 </head>
 <body>
@@ -750,7 +766,7 @@
 
       <div id="adkOptions" class="box-group hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <button type="button" id="toggleAdkDetailsBtn" onclick="const el=document.getElementById('adkDetailsBody');const h=el.classList.toggle('hidden');this.textContent=h?'▶ 詳細設定（Tier0/1・対象・GitHub）を開く':'▼ 詳細設定（Tier0/1・対象・GitHub）を閉じる';" style="font-size:11px;padding:3px 9px;">▶ 詳細設定（Tier0/1・対象・GitHub）を開く</button>
+          <button type="button" id="toggleAdkDetailsBtn" onclick="const el=document.getElementById('adkDetailsBody');const h=el.classList.toggle('hidden');this.textContent=h?'▶ 詳細設定':'▼ 詳細設定';" style="font-size:11px;padding:3px 9px;">▶ 詳細設定</button>
         </div>
         <div id="adkDetailsBody" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
         <div class="row-2">
