@@ -78,11 +78,11 @@ class ReviewResult(BaseModel):
 # ==========================================
 # 2. 3層モデル定義（Tier 0 -> Tier 1 -> Tier 2 Hydrogen）
 # ==========================================
-PRIMARY_LOCAL_MODEL = os.getenv("ADK_PRIMARY_LOCAL_MODEL", "openai/qwen2.5-coder:14b")
-PRIMARY_LOCAL_BASE = os.getenv("ADK_PRIMARY_LOCAL_BASE", "http://127.0.0.1:11434/v1")
+PRIMARY_LOCAL_MODEL = os.getenv("ADK_PRIMARY_LOCAL_MODEL", "openai/qwen3.8-flash-next")
+PRIMARY_LOCAL_BASE = os.getenv("ADK_PRIMARY_LOCAL_BASE", "http://127.0.0.1:47832/v1")
 
-SECONDARY_LOCAL_MODEL = os.getenv("ADK_SECONDARY_LOCAL_MODEL", "openai/qwen2.5-coder:7b")
-SECONDARY_LOCAL_BASE = os.getenv("ADK_SECONDARY_LOCAL_BASE", "http://127.0.0.1:11435/v1")
+SECONDARY_LOCAL_MODEL = os.getenv("ADK_SECONDARY_LOCAL_MODEL", "openai/phi-4")
+SECONDARY_LOCAL_BASE = os.getenv("ADK_SECONDARY_LOCAL_BASE", "http://100.79.26.62:8080/v1")
 
 HYDROGEN_MODEL = os.getenv("ADK_ARCHITECT_MODEL", "gemini-hydrogen")
 

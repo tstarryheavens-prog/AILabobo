@@ -47,10 +47,10 @@ def verify_token(
 class ExecRequest(BaseModel):
     mode: str  # "gemini_cli" or "adk_pipeline"
     hydrogen_model: str = "gemini-hydrogen"
-    primary_local_model: str = "openai/qwen2.5-coder:14b"
-    primary_local_api_base: str = "http://127.0.0.1:11434/v1"
-    secondary_local_model: str = "openai/qwen2.5-coder:7b"
-    secondary_local_api_base: str = "http://127.0.0.1:11435/v1"
+    primary_local_model: str = "openai/qwen3.8-flash-next"
+    primary_local_api_base: str = "http://127.0.0.1:47832/v1"
+    secondary_local_model: str = "openai/phi-4"
+    secondary_local_api_base: str = "http://100.79.26.62:8080/v1"
     prompt: str
     output_dir: str = "./generated"
     module_name: str = "solution"

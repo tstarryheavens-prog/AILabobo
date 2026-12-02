@@ -4195,10 +4195,10 @@ class AICompanyHandler(SimpleHTTPRequestHandler):
         task_id = str(_uuid.uuid4())
         env = os.environ.copy()
         env["ADK_ARCHITECT_MODEL"] = hydrogen_model
-        env["ADK_PRIMARY_LOCAL_MODEL"] = str(body.get("primary_local_model") or "openai/qwen2.5-coder:14b")
-        env["ADK_PRIMARY_LOCAL_BASE"] = str(body.get("primary_local_api_base") or "http://127.0.0.1:11434/v1")
-        env["ADK_SECONDARY_LOCAL_MODEL"] = str(body.get("secondary_local_model") or "openai/qwen2.5-coder:7b")
-        env["ADK_SECONDARY_LOCAL_BASE"] = str(body.get("secondary_local_api_base") or "http://127.0.0.1:11435/v1")
+        env["ADK_PRIMARY_LOCAL_MODEL"] = str(body.get("primary_local_model") or "openai/qwen3.8-flash-next")
+        env["ADK_PRIMARY_LOCAL_BASE"] = str(body.get("primary_local_api_base") or "http://127.0.0.1:47832/v1")
+        env["ADK_SECONDARY_LOCAL_MODEL"] = str(body.get("secondary_local_model") or "openai/phi-4")
+        env["ADK_SECONDARY_LOCAL_BASE"] = str(body.get("secondary_local_api_base") or "http://100.79.26.62:8080/v1")
 
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
