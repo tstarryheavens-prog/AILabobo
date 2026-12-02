@@ -528,6 +528,32 @@
     #agySidebar > div:first-child { padding: 10px 10px 8px !important; gap: 6px !important; }
     #agySideList { padding: 6px !important; }
 
+  
+    /* Compact inline buttons, larger promptInput, zero vertical scroll in top pane */
+    #mainContainer { max-height: none !important; overflow: visible !important; padding: 8px 14px !important; }
+    #controlPanel .panel-body { overflow: visible !important; }
+    #mainContainer .actions, #mainContainer .btn-group, #mainContainer .button-row {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+    }
+    #mainContainer button, #mainContainer .btn {
+      width: auto !important;
+      flex: 0 0 auto !important;
+      padding: 4px 10px !important;
+      font-size: 11.5px !important;
+      min-height: 26px !important;
+      white-space: nowrap !important;
+    }
+    #promptInput {
+      min-height: 115px !important;
+      max-height: 200px !important;
+      width: 100% !important;
+      resize: vertical !important;
+    }
+
   </style>
 </head>
 <body>
